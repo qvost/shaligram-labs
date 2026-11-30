@@ -2,24 +2,24 @@ import { reifyMetrics } from "@/lib/research";
 
 const capabilities = [
   {
-    title: "One tool. A complete sequence.",
+    title: "Automatic REST workflows.",
     label: "Workflow macros",
-    text: "Bounded ExecutionSpec chains pass extracted fields from one step to the next through one atomic MCP tool interface. Sequential execution retains a single deadline and reports partial progress.",
+    text: "Adjacent successful REST exchanges become workflow_* tools when response values recur in related request fields. Bounded ExecutionSpec chains execute sequentially with one deadline and partial-progress results. Earlier writes cannot be rolled back.",
   },
   {
-    title: "Connections that stay useful.",
+    title: "Bounded, pooled transport.",
     label: "reify-transport",
     text: "Pooled HTTP/3, replay-safe QUIC 0-RTT for eligible anonymous reads, dual-stack Happy Eyeballs, and UDP-blackhole fallback. HTTP-aware concurrent SWR caching and adaptive circuit breaking keep the gateway resilient.",
   },
   {
-    title: "Credentials stay with their tenant.",
+    title: "Browser credentials and upstream content.",
     label: "Isolation & observability",
-    text: "A 64-partition Multi-Tenant Auth Vault scopes credentials through --tenant-tokens and X-Reify-Tenant. Opt-in OpenTelemetry (OTLP) and Prometheus /metrics expose operations when enabled.",
+    text: "The Chrome companion explicitly shares host-scoped browser credentials through reify-bridge. Tenant isolation uses --tenant-tokens and X-Reify-Tenant. <untrusted-upstream-content> delimiters distinguish upstream text from agent instructions. Opt-in OTLP and Prometheus expose operations.",
   },
   {
-    title: "Use the same core everywhere.",
+    title: "Eight Rust crates and three binding crates.",
     label: "Profiles & distribution",
-    text: "25 pre-warmed wire profiles mount in 9.0 µs. Pull signed community profiles with reify pull and configured registry trust. Native Python (PyO3 abi3) and TypeScript (NAPI-RS) source bindings embed the compiler and transport in-process.",
+    text: "The native engine includes 25 embedded profiles with 39 read operations. Python uses PyO3 abi3; Node uses napi-rs with generated TypeScript declarations. Shared bindings call the Rust compiler and transport in-process. Signed community profiles require configured trust.",
   },
 ];
 
@@ -38,15 +38,17 @@ export function SystemCapabilities() {
       <div className="capabilities-foot">
         <p>
           <code>reify install</code> connects Cursor, Claude Code, Windsurf, and
-          OpenCode in one command. <code>reify watch</code> runs canary checks
-          for drift and self-healing.
+          OpenCode. Passive 404 and drift recovery attempts live discovery and
+          invalidates cached profiles. <code>reify watch</code> also runs canary
+          checks. Binding verification passed 22 Rust tests, 14 Python wheel
+          tests, 14 Python source-rebuild tests, and 14 Node tests.
         </p>
         <span className="mono">
-          {reifyMetrics.verification.tests} passing tests /{" "}
-          {reifyMetrics.verification.clippyWarnings} Clippy warnings
+          {reifyMetrics.verification.tests.toLocaleString("en-US")} passing Rust tests /{" "}
+          {reifyMetrics.verification.failed} failed
           <br />
           <span className="muted">
-            Release verification / {reifyMetrics.verification.date}
+            {reifyMetrics.verification.revision} / {reifyMetrics.verification.date}
           </span>
         </span>
       </div>

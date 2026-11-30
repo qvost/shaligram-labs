@@ -6,28 +6,28 @@ import { Wire } from "./wire";
 
 const protocols = {
   "REST / JSON": {
-    input: "HTML state / XHR / Fetch",
-    heading: "The payload is already the interface.",
+    input: "OpenAPI / Swagger / HTML state / CDP",
+    heading: "Compile observed REST operations.",
     description:
-      "Read SSR hydration state without launching a browser, or capture live requests through CDP. Deterministic Draft 2020-12 schema induction turns observed JSON into task-scoped tools.",
+      "Synthesize typed REST tools from observed same-origin OpenAPI 3.x and Swagger 2.0 responses. SSR hydration and live Chromium CDP capture also supply payloads for deterministic Draft 2020-12 schema induction.",
     steps: [
-      "Sniff hydration or network traffic",
+      "Read a specification, hydration, or traffic",
       "Cluster paths; infer typed parameters",
       "Mount a minimal MCP tool set",
     ],
     code: 'search_stories({ query: "agent infrastructure" })\n→ { hits: [{ id: 420, title: "…" }] }',
-    fact: "14.8 ms",
-    caption: "Paper SSR compilation time",
+    fact: "0.532 ms",
+    caption: "catalog-v1 warm p50, 30 Nov 2026",
     detail:
-      "98.4% fewer schema tokens in the 20-app paper evaluation: 24,100 → 380.",
+      "Reify MCP versus 2.559 ms Chromium DOM. The earlier paper's 98.4% schema reduction describes a separate 20-app evaluation.",
   },
   GraphQL: {
-    input: "Introspection / operations / subscriptions",
-    heading: "One graph. Focused operations.",
+    input: "Introspection / persisted queries / subscriptions",
+    heading: "Discover and deduplicate GraphQL operations.",
     description:
-      "Discover typed queries and mutations through introspection and captured operations. Keep subscriptions live with Server-Sent Events or graphql-transport-ws.",
+      "Discover typed queries and mutations through introspection, captured operations, and automatic persisted queries, or APQ. Deduplicate by endpoint, operation kind, and root field. Subscribe with SSE or graphql-transport-ws.",
     steps: [
-      "Discover the graph and operations",
+      "Discover introspection and APQ operations",
       "Bind variables to a typed schema",
       "Return results or subscription events",
     ],
@@ -35,7 +35,7 @@ const protocols = {
     fact: "SSE / WS",
     caption: "GraphQL subscription transports",
     detail:
-      "Queries, mutations, and subscriptions share the task-scoped MCP interface.",
+      "Observed operations take precedence over introspection duplicates. tracker-v1 measures 0.907 / 1.260 ms warm p50 / p95 for Reify.",
   },
   "gRPC-Web": {
     input: "Binary / base64 text frames",
@@ -71,19 +71,35 @@ const protocols = {
   },
   Documents: {
     input: "Static HTML / no API traffic",
-    heading: "A quiet page still has something to say.",
+    heading: "Extract documents, links, and contacts.",
     description:
-      "When no relevant API frames are available, Reify synthesizes semantic document tools. It prunes HTML to Markdown, extracts links, and decodes Cloudflare-obfuscated email addresses.",
+      "Extract Markdown, links, open shadow DOM content, and Cloudflare XOR-obfuscated email addresses. inspect_page returns text, links, and contacts in one fetch. Upstream text uses <untrusted-upstream-content> prompt-injection delimiters.",
     steps: [
       "Classify the static document",
       "Extract text, links, and contacts",
       "Publish tools, Resources, and Prompts",
     ],
-    code: "read_document / list_links / get_contact_points\nresources/read → reify://…\nprompts/list → task prompts",
-    fact: "3 fallback tools",
-    caption: "A successful mount never yields tools: []",
+    code: "inspect_page → Markdown + links + contacts\nread_document / list_links / get_contact_points\nresources/read → reify://…",
+    fact: "1 fetch",
+    caption: "inspect_page document inspection",
     detail:
-      "Document fallback creates a useful interface; it does not invent an upstream API.",
+      "docs-v1 measures 0.836 / 1.107 ms warm p50 / p95. Content delimiters identify untrusted text; they do not guarantee model resistance to injection.",
+  },
+  Workflows: {
+    input: "Adjacent successful REST exchanges",
+    heading: "Compile a sequence into one tool.",
+    description:
+      "Reify detects response values reused in later requests with related field names. It automatically synthesizes workflow_* macros that bind intermediate results and expose the remaining typed inputs.",
+    steps: [
+      "Detect response-to-request dependencies",
+      "Bind extracted values across REST steps",
+      "Execute sequentially with one deadline",
+    ],
+    code: "search → $.items[0].id → reserve\nworkflow_* → bounded ExecutionSpec chain\n→ result or partial progress",
+    fact: "1 / 3",
+    caption: "booking-v1 round trips, Reify / DOM",
+    detail:
+      "booking-v1 warm p50 is 0.797 ms for Reify and 3.679 ms for Chromium. A failed later step cannot roll back earlier upstream writes.",
   },
 };
 
@@ -94,6 +110,7 @@ const options: Protocol[] = [
   "gRPC-Web",
   "WebSockets",
   "Documents",
+  "Workflows",
 ];
 
 export function ProtocolExplorer() {

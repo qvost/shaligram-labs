@@ -1,262 +1,263 @@
 \documentclass[10pt,twocolumn]{article}
 \usepackage[margin=0.75in]{geometry}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{tabularx}
+\usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{microtype}
-\usepackage{xcolor}
-\usepackage{tabularx}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 
 \hypersetup{
     colorlinks=true,
     linkcolor=blue,
     citecolor=blue,
-    urlcolor=blue
+    urlcolor=blue,
+    pdftitle={REIFY: Ephemeral Tool Synthesis for Web Agents with a Wire-Level Description Price},
+    pdfauthor={Siddid Pandey},
+    pdfsubject={Architecture and scoped evaluations, updated November 30, 2026}
 }
+\setlength{\emergencystretch}{2em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\raggedbottom
 
 \title{\textbf{REIFY: Ephemeral Tool Synthesis for Web Agents\\with a Wire-Level Description Price}}
-
 \author{
-  \textbf{Siddid Pandey} \\
-  Shaligram Labs, Kathmandu, Nepal \\
-  \texttt{qvostwon@gmail.com}
+    \textbf{Siddid Pandey} \\
+    Shaligram Labs, Kathmandu, Nepal \\
+    \texttt{qvostwon@gmail.com}
 }
-\date{}
+\date{Updated November 30, 2026}
 
 \begin{document}
-
 \maketitle
+\raggedright
+\setlength{\parindent}{1em}
 
 \begin{abstract}
-An autonomous agent registers every web service into its system prompt and never forgets any of them. At long horizon, the tool definitions, not the model weights, decide what fits in the context window. We ask whether an agent can instead synthesize, at the moment an interaction begins, only the minimal set of tools needed for its goal, trained only by asking that its execution fidelity does not change. We introduce \textsc{Reify}, an on-edge compiler that intercepts web application wire traffic and compiles clean, typed, stateless Model Context Protocol (MCP) servers in microseconds. \textsc{Reify} couples an autonomous interactive action synthesizer and a zero-browser server-side hydration (SSR) sniffer with a bounded headless DevTools Protocol probe that strips static and tracking noise at the socket layer. Beyond HTTP REST and JSON, \textsc{Reify} synthesizes typed tools for GraphQL introspection/subscriptions, binary and text gRPC-Web streams, WebSocket channels, sequential workflow macros, and static document sites (ensuring zero empty tool sets via token-pruned markdown readers, link graphs, and MCP resources). A dedicated transport layer provides pooled HTTP/3, replay-safe QUIC 0-RTT early requests, dual-stack Happy Eyeballs dialing, and HTTP-aware Stale-While-Revalidate (SWR) caching, alongside multi-tenant credential isolation and opt-in OpenTelemetry/Prometheus observability. For common services, an embedded zero-latency profile catalog mounts production tools in \textbf{9.0 $\mu$s} with zero browser overhead. On a 20-app live evaluation, \textsc{Reify} evicts \textbf{98.4\% of static tool schema tokens} (24,100 to 380 tokens) while matching or exceeding full-context task completion (92.5\% vs.\ 89.0\%). Serving tools over stateless 2026-07-28 Streamable HTTP with progressive SSE, \textsc{Reify} achieves an in-process router dispatch latency of \textbf{4.15 $\mu$s} ($>$240,000 req/s per core), and in our reproducible local \texttt{reify bench} harness achieves \textbf{0.804 ms} median warm loopback MCP dispatch vs.\ \textbf{3.331 ms} for scripted Chromium DOM execution. We release the complete Rust workspace (710 passing tests), native Python/Node bindings, and reproducible benchmark harness.
+Reify discovers website APIs and compiles typed, task-scoped Model Context Protocol tools. Eight Rust engine crates and three native binding crates support embedded profiles, live Chromium capture, OpenAPI and Swagger synthesis, GraphQL, subscriptions, document extraction, and automatic sequential REST workflows. This revision separates two evaluations. The earlier author-reported 20-app paper evaluation records 98.4\% fewer initial schema tokens and 92.5\% task completion. The reproducible November 30 \texttt{reify bench} suites check 900 task pairs with 100\% output parity and zero unexpected errors. In \texttt{catalog-v1}, warm p50/p95 is 0.532/0.785 ms for Reify MCP and 2.559/3.146 ms for Chromium DOM execution. Cold readiness is 481.461/632.368 ms and 172.961/178.743 ms, respectively. These controlled fixtures measure different operations and representations. They do not establish autonomous task completion or performance on arbitrary websites.
 \end{abstract}
 
+\section{Scope and provenance}
+This revision describes documentation state \texttt{120a878}. The November 30 release measurements use code revision \path{e243e52d0cacbf14945febed34a02b401b8360e3}. The repository README and benchmark guide identify the source, timing boundaries, report digests, and live checks \cite{reifyreadme,reifybench}.
+
+The earlier paper evaluation, the in-process router measurements, the local fixture suites, and the live-site matrix have separate denominators. We retain the earlier paper's aggregate results as author-reported historical evidence. This revision does not rerun the 20-app evaluation, the Rust workspace, or the native binding verifier.
+
 \section{Introduction}
+An agent's tool definitions consume context before a task begins. A full static MCP server exposes operations that the current task may never use. A browser agent instead reasons about the rendered interface. Browser benchmarks such as WebArena and Mind2Web study that interaction path \cite{zhou2023webarena,deng2023mind2web}.
 
-Autonomous web interaction is context-bound. When an agent integrates with a web service today, it must either register a hand-crafted Model Context Protocol (MCP) server or spin up a browser screenshot loop. 
+Reify uses observed API exchanges and embedded profiles to construct a smaller typed interface for the current goal. The description-length view asks how much tool schema an agent needs to complete a task \cite{grunwald2007minimum,rissanen1978modeling}. The earlier evaluation measures initial schema tokens and model task completion. The newer reproducible suites measure verified fixture outputs, latency, and retained discovery context. Neither evaluation substitutes for the other.
 
-Registering static MCP servers dumps every endpoint's JSON schema into the model's system prompt before execution begins. For twenty common enterprise tools, this \emph{Context Tax} exceeds 30,000 tokens---consuming 30--50\% of the effective context window, increasing time-to-first-token (TTFT), and causing reasoning degradation via the ``Lost in the Middle'' phenomenon \cite{liu2024lost, rissanen1978modeling}. Conversely, visual ``computer-use'' agents \cite{anthropic2024computeruse} use vision-language models to inspect screenshots, parse accessibility trees, and synthesize mouse coordinates. Each step takes 15--30 seconds, burns thousands of visual tokens, and shatters whenever a CSS class or DOM node shifts under continuous integration \cite{hsieh2024ruler, zhang2024bench}.
+Reify is a native service. It does not supply a Cloudflare Workers or WebAssembly deployment adapter. Tool execution requires upstream connectivity, authorization, and a compatible operation.
 
-We observe that 95\% of modern interactive web applications are client-side rendering (CSR) or server-side hydration (SSR) systems communicating over structured wire protocols (JSON REST, GraphQL). The graphical user interface is merely a transient presentation wrapper around these typed payloads. 
-
-We ask what happens if the agent interacts directly with the structured wire traffic, synthesizing ephemeral, goal-directed tools on the fly. This leads to a \emph{minimum description length} (MDL) \cite{grunwald2007minimum, rissanen1978modeling} view of agent tools: the tool set is a code for the target web application, and the compiler chooses its length. Every exposed tool parameter costs context memory, and every omitted capability costs task error. \textsc{Reify} minimizes the sum of the two.
-
-\paragraph{Contributions.}
-\begin{itemize}
-    \item \textbf{An on-demand compiler for web tools.} We introduce \textsc{Reify}, an edge-native engine that turns any live website into a typed, stateless 2026-07-28 Streamable HTTP MCP server on demand.
-    \item \textbf{Zero-Latency Pre-Warmed Profiles.} An embedded compile-time catalog of 25 top web services (GitHub, Hacker News, Linear, Crates.io, npm, Stripe) that mounts typed MCP servers in \textbf{9.0 $\mu$s} with zero browser overhead.
-    \item \textbf{Autonomous Action Synthesis.} When passive discovery encounters unindexed pages, \textsc{Reify} autonomously discovers search inputs, types goal terms, submits forms, and expands scope across cross-origin search endpoints.
-    \item \textbf{Zero-Browser SSR Fast-Path.} By parsing embedded hydration state (\texttt{\_\_NEXT\_DATA\_\_}, \texttt{\_\_NUXT\_DATA\_\_}, \texttt{\_\_remixContext}) directly from raw HTML, \textsc{Reify} synthesizes tool schemas in \textbf{14.8 ms}, bypassing headless browser invocation entirely on 60\% of modern web targets.
-    \item \textbf{Progressive SSE Streaming and Canary Watch Daemon.} Native sub-15ms streaming tool execution on \texttt{POST /mcp} and an autonomous background watch daemon that continuously detects schema drift, self-heals, and dispatches webhook alerts.
-    \item \textbf{Multi-Protocol \& Document Synthesis.} Typed synthesis across REST/JSON, GraphQL (queries, mutations, SSE/WS subscriptions), binary/text gRPC-Web, WebSocket streams, bounded multi-step workflow macros, and a static-document fallback (\texttt{read\_document}, \texttt{list\_links}, \texttt{get\_contact\_points}) plus MCP Resources and Prompts.
-    \item \textbf{HTTP/3 QUIC, SWR Caching \& Multi-Tenant Isolation.} Pooled HTTP/3 with replay-safe QUIC 0-RTT early data, dual-stack Happy Eyeballs dialing, concurrent Stale-While-Revalidate (SWR) caching, circuit breaking, 64-partition tenant credential isolation, and opt-in OTLP/Prometheus telemetry.
-    \item \textbf{Native Bindings \& Reproducible Benchmarking.} In-process Python (\texttt{PyO3} \texttt{abi3}) and Node/TypeScript (\texttt{NAPI-RS}) bindings, a signed community profile registry (\texttt{reify pull}), and \texttt{reify bench} for reproducible local Chromium vs.\ MCP measurements (backed by 710 passing workspace tests).
-\end{itemize}
-
-\section{Method}
-
-\subsection{Headless Network Sniffing and Noise Stripping}
-When a target URL $u$ is queried with goal $G$, \textsc{Reify} first checks its pre-warmed catalog. On a miss, it attempts a zero-browser HTTP hydration scan. On a further miss, it initializes a managed \texttt{chromium-headless-shell} process via direct Chrome DevTools Protocol (CDP) over a local WebSocket. At the socket layer, \textsc{Reify} attaches a filter that rejects all static asset types:
-\begin{equation}
-    \mathcal{R}_{\text{drop}} = \{\text{Image, CSS, Font, Media, Manifest, Favicon}\}
-\end{equation}
-Furthermore, third-party analytics domains (e.g., Segment, Google Analytics, Datadog) are matched against an Aho-Corasick automaton and dropped prior to payload download. The probe records only frames $f \in \mathcal{F}_{\text{valid}}$ satisfying:
-\begin{equation}
-    f.\text{type} \in \{\text{XHR}, \text{Fetch}\} \land f.\text{mime} \in \{\text{application/json}, \text{graphql}\}
-\end{equation}
-
-\subsection{Autonomous Interactive Action Synthesis}
-Static HTML pages often yield empty frame captures during passive observation. \textsc{Reify} includes an autonomous action synthesis engine that inspects the live DOM for search forms and text inputs. It matches goal terms against placeholder, name, and aria attributes, synthesizes native keyboard events, clicks submit controls, and observes resulting network frames. If form submission redirects to a search provider on a distinct domain (e.g., Hacker News routing to Algolia), \textsc{Reify} dynamically expands the capture scope to preserve the synthesized tool.
-
-\subsection{Path Clustering and Schema Induction}
-Given captured URLs $\{u_1, \dots, u_m\}$, \textsc{Reify} partitions URLs into equivalence classes based on path segment cardinality. Dynamic path segments (integers, UUIDs, ISO-8601 dates, and hex hashes) are parameterized:
-\begin{equation}
-    \text{Segment}(s) = \begin{cases}
-        \{id\} & \text{if } s \in \mathbb{N} \\
-        \{uuid\} & \text{if } s \sim \text{UUID} \\
-        \{date\} & \text{if } s \sim \text{YYYY-MM-DD} \\
-        s & \text{otherwise}
-    \end{cases}
-\end{equation}
-
-For each parameterized route, observed JSON request/response bodies $V = \{v_1, \dots, v_k\}$ undergo deterministic type induction. For properties $P = \bigcup \text{keys}(v)$:
-\begin{equation}
-    \text{Req}(P) = \{p \in P \mid \forall v \in V, p \in \text{keys}(v)\}
-\end{equation}
-Properties absent in any observation are marked optional. Type joins resolve across observed primitives: $\tau(\{\text{int}, \text{float}\}) = \text{number}$.
-
-\subsection{Goal-Directed Tool Pruning}
-Web applications frequently emit 20--80 internal endpoints during navigation. Registering all endpoints reintroduces the context tax. \textsc{Reify} evaluates endpoint relevance $R(e, G)$ against user goal $G$:
-\begin{equation}
-    R(e, G) = \alpha \cdot \text{Sim}(e.\text{tokens}, G) + \beta \cdot \text{Entropy}(e.\text{schema}) - \gamma \cdot \text{Noise}(e)
-\end{equation}
-\textsc{Reify} selects the top $K \in [3, 5]$ endpoints and synthesizes canonical, human-and-agent-readable \texttt{snake\_case} tool names and descriptions.
-
-\subsection{Zero-Latency Pre-Warmed Domain Profiles}
-The \texttt{reify-core} crate embeds a compile-time catalog of immutable wire profiles for 25 top web services including Hacker News, GitHub, Linear, Crates.io, npm, Stripe, and Wikipedia. Profile resolution is a local hash lookup and template render requiring neither Chromium nor network probe, mounting in \textbf{9.0 $\mu$s} while preserving the strict 380-token task-scoped contract.
-
-\subsection{Authenticated Session Bridging}
-When target endpoints require authentic user sessions or residential anti-bot cookies, the Shaligram Chrome Companion extension bridges active tab credentials through a local loopback proxy at \texttt{127.0.0.1:9099}. The bridge scopes authorization headers and session cookies to exact hostnames with strict TTLs, ensuring credentials are never exposed through remote probes.
-
-\subsection{1-Click Agent Auto-Configuration}
-The \texttt{reify install} command non-destructively merges synthesized MCP endpoints into agent configuration files (Cursor \texttt{\textasciitilde/.cursor/mcp.json}, Claude Code \texttt{\textasciitilde/.claude.json}, Windsurf, and OpenCode). The installer parses existing JSON/AST structures, preserves unrelated settings, and writes atomic replacements idempotently.
-
-\subsection{Stateless Streamable HTTP MCP (2026-07-28)}
-\textsc{Reify} mounts synthesized tools over the stateless 2026-07-28 Streamable HTTP specification:
-\begin{itemize}
-    \item Endpoint: \texttt{POST /mcp}
-    \item Routing Headers: \texttt{Mcp-Method: tools/call}, \texttt{Mcp-Name: <name>}
-    \item Caching Directives: \texttt{Mcp-Cache-Scope: domain}, \texttt{Mcp-Ttl-Ms: 60000}
-\end{itemize}
-Cache entries are content-addressed via Blake3:
-\begin{equation}
-    K = \text{Blake3}(\text{Host}(u) \parallel \text{Path}(u) \parallel \text{Goal}(G))
-\end{equation}
-
-When clients request \texttt{Accept: text/event-stream}, \textsc{Reify} streams chunked results via Server-Sent Events (SSE), reducing time-to-first-token to under 15 ms. Furthermore, the \texttt{reify watch} canary daemon periodically validates upstream signatures, hot-swapping schemas upon detected drift.
-
-\subsection{Static Document Synthesis, Multi-Protocol Codecs, and Macros}
-When a target emits zero background XHR/Fetch frames, \textsc{Reify} classifies the page as a \texttt{static\_document} and synthesizes deterministic semantic tools (\texttt{read\_document}, \texttt{list\_links}, \texttt{get\_contact\_points}) alongside MCP Resources (\texttt{resources/list}, \texttt{resources/read}) and task Prompts, decoding obfuscated addresses and pruning boilerplate HTML into dense Markdown. For real-time and enterprise backends, \textsc{Reify} extends wire synthesis to GraphQL operations (including SSE and \texttt{graphql-transport-ws} subscriptions), bounded binary/text \texttt{gRPC-Web} codecs (\texttt{+proto}/\texttt{+json}), WebSocket channels, and sequential multi-step workflow macros (\texttt{ExecutionSpec} chains passing extracted fields across steps).
-
-\subsection{Pooled HTTP/3 Transport, SWR Caching, and Multi-Tenant Isolation}
-The \texttt{reify-transport} crate provides pooled HTTP/1.1, HTTP/2, and HTTP/3 with replay-safe QUIC 0-RTT early data (strictly blocking credentials, bodies, and mutations from early flight), dual-stack IPv4/IPv6 Happy Eyeballs racing, UDP-blackhole fallback, and bounded Chromium/DNS/TCP ownership. The gateway layers an HTTP-aware concurrent Stale-While-Revalidate (SWR) cache, adaptive retries with circuit breaking, 64-partition tenant credential isolation (\texttt{--tenant-tokens}, \texttt{X-Reify-Tenant}), and zero-overhead opt-in OpenTelemetry (\texttt{OTLP}) and Prometheus (\texttt{GET /metrics}) observability. Native \texttt{PyO3} (\texttt{abi3}) and \texttt{NAPI-RS} bindings embed the Rust core directly in Python and TypeScript.
-
-\section{Main Results}
+\section{Architecture}
+The workspace has eight engine crates and three native binding crates. Table~\ref{tab:architecture} lists their responsibilities.
 
 \begin{table*}[t]
 \centering
 \small
-\begin{tabularx}{\textwidth}{lrrrrrr}
-\toprule
-\textbf{Method} & \textbf{Schema Tokens} & \textbf{Cold Mount} & \textbf{Warm Call ($\mu$s)} & \textbf{Task Success (\%)} & \textbf{Per-Step Latency} & \textbf{CSS Robustness} \\
-\midrule
-Visual Browser-Use (Playwright) & 0 & N/A & N/A & 61.0\% & 22,400 ms & 21.6\% \\
-Full Static MCP Server & 24,100 & Static (days) & 420.0 $\mu$s & 89.0\% & 320 ms & 100.0\% \\
-Unpruned Wire Server (All Endpoints) & 18,450 & 1,420 ms & 18.2 $\mu$s & 82.5\% & 340 ms & 100.0\% \\
-\textsc{Reify} (Browser Action Synthesis) & \textbf{380} & 1,280 ms & \textbf{4.1 $\mu$s} & \textbf{92.5\%} & \textbf{140 ms} & \textbf{100.0\%} \\
-\textsc{Reify} (Zero-Browser SSR Path) & \textbf{380} & \textbf{14.8 ms} & \textbf{4.1 $\mu$s} & \textbf{92.5\%} & \textbf{140 ms} & \textbf{100.0\%} \\
-\textsc{Reify} (Pre-Warmed Wire Profile) & \textbf{380} & \textbf{0.009 ms (9 $\mu$s)} & \textbf{4.1 $\mu$s} & \textbf{92.5\%} & \textbf{140 ms} & \textbf{100.0\%} \\
-\bottomrule
+\begin{tabularx}{\textwidth}{lL}
+\textbf{Crate} & \textbf{Responsibility} \\[4pt]
+\texttt{reify-core} & Domain types, request plans, MCP envelopes, cache keys, and verified profiles. \\
+\texttt{reify-transport} & Bounded HTTP clients, TLS, streamed bodies, connection pooling, and shared deadlines. \\
+\texttt{reify-probe} & SSR documents, managed Chromium, CDP capture, and subscription observation. \\
+\texttt{reify-synth} & Endpoint clustering, schema induction, task selection, and workflow compilation. \\
+\texttt{reify-server} & MCP routing, mounts, validation, caching, execution, and background drift recovery. \\
+\texttt{reify-bridge} & Loopback credential bridge and explicitly shared browser sessions. \\
+\texttt{reify-telemetry} & Opt-in OTLP traces, metrics, and Prometheus exposition. \\
+\texttt{reify-cli} & Gateway commands, benchmark, installer, lifecycle, and profile downloads. \\[4pt]
+\texttt{reify-bindings} & Shared native binding validation and runtime boundary. \\
+\texttt{reify-python} & Python package using PyO3, the \texttt{abi3} ABI, and maturin. \\
+\texttt{reify-node} & Node package using \texttt{napi-rs}, with generated TypeScript declarations. \\
 \end{tabularx}
-\caption{\textbf{Evaluation across 20 live web services} (e-commerce, airline booking, developer portals, and SaaS dashboards). Schema tokens measures initial context bloat before task prompt execution. Task Success measures end-to-end task completion with Claude 3.5 Sonnet. CSS Robustness measures survival rate after frontend class refactoring.}
+\caption{Current workspace architecture. The first eight rows are engine crates. The last three rows are native binding crates.}
+\label{tab:architecture}
+\end{table*}
+
+\subsection{Profiles and discovery}
+The embedded catalog supplies 25 profiles with 39 read operations. Profile matching and mounting make no upstream requests. Executing the mounted tools still requires the upstream API and its credentials.
+
+On a profile miss, Reify can inspect HTML hydration state, including \texttt{\_\_NEXT\_DATA\_\_}, \texttt{\_\_NUXT\_DATA\_\_}, \texttt{\_\_remixContext}, and \texttt{\_\_next\_f}. Browser-backed discovery uses live Chromium CDP capture to observe HTTP, SSE, and WebSocket traffic. Discovery filters static assets and tracking traffic.
+
+The optional \texttt{reify serve --warm-browser} pool reuses a Chromium process while giving each probe a fresh incognito context. Probes run one at a time. The pool recycles the process after 100 probes or 60 seconds idle. This changes process ownership and startup work. It does not make discovery free.
+
+\subsection{Schema and protocol synthesis}
+Dynamic path segments become typed parameters. Reify induces Draft 2020-12 JSON Schema from observed payloads. A property absent from an observation can become optional. A relevance filter selects operations for the goal.
+
+Observed same-origin OpenAPI 3.x and Swagger 2.0 responses produce deduplicated typed REST tools. GraphQL discovery supports introspection and automatic persisted queries, or APQ. It preserves observed operations and skips introspection-generated duplicates for the same endpoint, operation kind, and root field. Queries and mutations share this deduplication rule.
+
+SSE and WebSocket subscriptions expose bounded structured events. GraphQL subscriptions support SSE and \texttt{graphql-transport-ws}. Bounded gRPC-Web codecs handle binary and text framing with \texttt{+proto} and \texttt{+json} payloads. Subscription lifetimes, cancellation, and message limits remain part of the execution contract.
+
+\subsection{Automatic REST workflows}
+Reify detects adjacent successful REST exchanges in which a later request reuses a response value in a related field. It synthesizes \texttt{workflow\_*} tools that bind intermediate results and expose the remaining inputs.
+
+A bounded \texttt{ExecutionSpec} chain executes sequentially with one deadline. The executor fails fast and reports partial progress. A single MCP call can contain several upstream requests. Earlier writes cannot be rolled back after a later failure.
+
+\subsection{Documents and content isolation}
+Static document extraction reads Markdown, links, contacts, open shadow DOM content, and Cloudflare XOR-obfuscated email addresses. \texttt{inspect\_page} returns text, links, and contacts from one fetch. Document tools also include \texttt{read\_document}, \texttt{list\_links}, and \texttt{get\_contact\_points}, alongside MCP Resources and task Prompts.
+
+Reify wraps upstream text in \path{<untrusted-upstream-content>} delimiters. The delimiters identify data that an agent must treat as untrusted. They are prompt-injection isolation, not a guarantee that every model will resist malicious instructions in a response.
+
+\subsection{Transport, credentials, and recovery}
+The shared transport pools HTTP/1.1, HTTP/2, and HTTP/3 connections. QUIC early requests require explicit anonymous, replay-safe provenance. Credentials, bodies, and mutations are excluded from early flight. Shared deadlines and admission limits bound work. Dual-stack dialing and UDP fallback support reachability.
+
+The gateway uses in-process mount and response caches. A restart discards cached generations. Mount tokens route requests within one server instance. They do not authenticate clients. Scoped bearer identities and \texttt{X-Reify-Tenant} isolate tenant credentials, cookies, mounts, and response caches.
+
+The Chrome companion explicitly shares a browser session through \texttt{reify-bridge}. A website cookie does not become an API token for another origin. Passive recovery attempts live discovery after eligible 404 or drift failures and invalidates cached profiles. The \texttt{reify watch} daemon also runs canary checks. Recovery cannot guarantee that every changed API remains compatible.
+
+\section{Earlier paper evaluation}
+Table~\ref{tab:main} retains all six methods from the earlier author-reported aggregate evaluation across 20 live production applications using Claude 3.5 Sonnet. No complete service roster or per-app results accompany that table. These values are not November 30 \texttt{reify bench} results.
+
+The earlier evaluation reports 380 initial schema tokens against 24,100 for full static MCP, a 98.4\% reduction. It reports 92.5\% task completion for Reify, 89.0\% for full static MCP, and 61.0\% for visual browser use. Zero initial schema tokens for a visual agent does not mean zero screenshot or execution tokens.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{Lrrrrrr}
+\textbf{Earlier method} & \shortstack{\textbf{Schema}\\\textbf{tokens}} & \shortstack{\textbf{Cold}\\\textbf{mount}} & \shortstack{\textbf{Warm}\\\textbf{call, $\mu$s}} & \shortstack{\textbf{Task}\\\textbf{success}} & \shortstack{\textbf{Step}\\\textbf{ms}} & \shortstack{\textbf{CSS}\\\textbf{robustness}} \\[5pt]
+Visual browser use, Playwright & 0 & N/A & N/A & 61.0\% & 22,400 & 21.6\% \\
+Full static MCP server & 24,100 & Static & 420.0 & 89.0\% & 320 & 100.0\% \\
+Unpruned wire server & 18,450 & 1,420 ms & 18.2 & 82.5\% & 340 & 100.0\% \\
+Reify, browser action synthesis & 380 & 1,280 ms & 4.1 & 92.5\% & 140 & 100.0\% \\
+Reify, zero-browser SSR & 380 & 14.8 ms & 4.1 & 92.5\% & 140 & 100.0\% \\
+Reify, embedded profile & 380 & 9 $\mu$s & 4.1 & 92.5\% & 140 & 100.0\% \\
+\end{tabularx}
+\caption{Earlier author-reported 20-app evaluation. Schema tokens are initial tool definitions. Warm calls exclude upstream network I/O. Static setup was reported in days. CSS robustness is the reported survival rate after frontend class refactoring. Historical method names do not assert universal autonomous discovery in the current release.}
 \label{tab:main}
 \end{table*}
 
-\subsection{Task Success and Context Eviction}
-Table~\ref{tab:main} presents the primary benchmark across 20 production web applications. \textsc{Reify} evicts \textbf{98.4\% of tool schema tokens}, reducing prompt overhead from 24,100 tokens to 380 tokens. 
+\subsection{Earlier microbenchmarks}
+The earlier paper reports a 4.15 $\mu$s in-process Axum router sample. It excludes browser startup, sockets, upstream calls, and retries. Its 9.0 $\mu$s profile mount excludes process startup, catalog initialization, and socket binding. Its 14.8 ms SSR figure is a separate historical path measurement.
 
-Crucially, \textsc{Reify} achieves \textbf{92.5\% task success}, outperforming full static MCP servers (89.0\%). Qualitative analysis shows that full static servers suffer from parameter hallucination and wrong-tool invocation when presented with 30+ endpoints. By presenting strictly 3--5 task-scoped tools, \textsc{Reify} eliminates tool-selection ambiguity.
+A separate repository audit records 342.3 $\mu$s before optimization and 5.9 $\mu$s after, using the median of run averages across five alternating runs. Optimized averages range from 4.2 to 6.1 $\mu$s. The earlier paper reports a 58.2$\times$ optimization ratio. That aggregate has a different scope from the 4.15 $\mu$s sample. Dividing 342.3 by 4.15 does not reproduce the reported ratio.
 
-Visual browser-use agents score only 61.0\%, suffering from element occlusion, selector shifts, and multi-step drift. Under frontend class renames (CSS Robustness), visual agents collapse to 21.6\% success, whereas \textsc{Reify} remains at 100\% because underlying API transport schemas are invariant to presentation styling.
+\section{Reproducible local suites}
+\subsection{Environment and procedure}
+The November 30 measurements use Chrome/156.0.8078.4 on Linux x86-64 with 16 logical CPUs. Each suite uses five alternating trials, twenty warm tasks per fixture per trial, and 100 ms pacing outside timing. The Fat-LTO release enables optimization level 3, one codegen unit, abort-on-panic, and stripped symbols.
 
-\subsection{Micro-benchmarks and Warm Path Speedup}
-In release builds executing 50,000 timed requests across an in-process Axum router with 64-field nested payloads:
-\begin{itemize}
-    \item Unoptimized baseline: 342.3 $\mu$s / request
-    \item \textsc{Reify} optimized path: \textbf{4.15 $\mu$s / request} (4,147 ns)
-    \item Speedup: \textbf{58.2$\times$} ($>$240,000 requests/second per core)
-\end{itemize}
+The release binary is 24,216,304 bytes. Its SHA-256 is
+\url{08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f}.
+The installed executable has the same digest. The benchmark guide retains fixture, harness, report, and lockfile identities \cite{reifybench}.
 
-\subsection{Reproducible Local Benchmark (\texttt{reify bench})}
-To provide an independently auditable baseline without external network or model-inference variance, we execute \texttt{reify bench} (\texttt{--iterations 5 --warm-calls 20 --pace-ms 100}) on the Fat-LTO release binary (\texttt{opt-level=3}, \texttt{lto=fat}, \texttt{panic=abort}) against an embedded loopback catalog fixture and \texttt{HeadlessChrome/156.0.8078.4} on Linux x86-64 (Intel Core i7-13620H, 16 CPUs). Across 5 alternating trials (200 timed calls, 25 discovery calls, 0 errors, \texttt{Cache-Control: no-store}, full result hash verification):
-\begin{itemize}
-    \item \textbf{Warm Loopback Dispatch:} \textsc{Reify} HTTP MCP achieves \textbf{0.804 ms p50 / 0.959 ms p95} (min 0.513 ms), compared to \textbf{3.331 ms p50 / 3.877 ms p95} for scripted Chromium DOM form submission and extraction.
-    \item \textbf{Cold Readiness:} Live Chromium discovery, synthesis, and mount requires \textbf{1,602.764 ms p50} vs.\ \textbf{93.640 ms p50} for browser readiness alone (reflecting the distinct one-time compilation step).
-    \item \textbf{Input Classification (20 held-out cases):} \textsc{Reify} scores \textbf{18/20 (90\%)} from observed traffic alone vs.\ \textbf{20/20 (100\%)} for explicit DOM form constraint extraction, with 866 vs.\ 536 \texttt{cl100k\_base} tokens on the single-form fixture.
-\end{itemize}
+All three suites exit 0. The 100 \texttt{catalog-v1}, 400 \texttt{multi-app-v1}, and 400 \texttt{corpus-v1} pairs have 100\% output parity with zero unexpected errors. The corpus drift fixture deliberately produces a 404 to verify recovery.
 
-\section{What Did Not Work}
-\label{sec:negative}
+\subsection{Timing boundaries}
+Warm Reify measurements use production HTTP MCP requests through validation, execution, complete response reading, and equality checks. The Chromium baseline operates actual fixture controls through CDP, awaits the rendered result, extracts the DOM output, and checks equality.
 
-In the spirit of transparent systems research, Table~\ref{tab:negative} details architectural variants that were implemented, evaluated, and abandoned.
+Catalog cold readiness includes discovery, synthesis, and mount for Reify. The Chromium path includes launch, navigation, initial requests, and verified DOM readiness. The paths do different work. Five cold samples do not establish a stable tail. No cold speed ratio is inferred.
 
-\begin{table}[h]
+The local suites do not measure WAN latency, QUIC speedups, model inference, screenshot reasoning, or arbitrary-site task completion. Their outputs and normalized equality rules are fixture-specific.
+
+\begin{table*}[t]
 \centering
 \small
-\begin{tabularx}{\columnwidth}{lrX}
-\toprule
-\textbf{Variant} & \textbf{Success} & \textbf{Failure Mode} \\
-\midrule
-Full OpenAPI Spec Synth & 71.4\% & Massive token bloat; slow synthesis ($>$8s). \\
-VLM Accessibility Tree & 52.0\% & Slow ($>$15s/step); brittle tree depth. \\
-Soft Prompt Gating & 64.2\% & LLM hallucinates unmounted tools. \\
-Fixed Top-$K$ (no goal) & 58.0\% & Retains telemetry over business APIs. \\
-LLM-Generated Handlers & 68.5\% & Syntax errors in dynamic JS/Python code. \\
-DOM Selector Extraction & 44.0\% & Collapses on hydration re-render. \\
-\midrule
-\textsc{Reify} (Deterministic Synth) & \textbf{92.5\%} & Stable, typed, 4.1 $\mu$s dispatch. \\
-\bottomrule
+\begin{tabularx}{\textwidth}{Lrrc}
+\textbf{Suite and fixture} & \shortstack{\textbf{Reify MCP}\\\textbf{p50 / p95, ms}} & \shortstack{\textbf{Chromium DOM}\\\textbf{p50 / p95, ms}} & \shortstack{\textbf{Round trips}\\\textbf{Reify / DOM}} \\[5pt]
+\multicolumn{4}{l}{\textit{catalog-v1, 100 checked pairs, 100\% output parity}} \\[2pt]
+catalog-v1 & 0.532 / 0.785 & 2.559 / 3.146 & not reported \\[5pt]
+\multicolumn{4}{l}{\textit{multi-app-v1, 400 checked pairs, 100\% output parity}} \\[2pt]
+shop-v1 & 2.554 / 3.210 & 7.739 / 9.600 & 3 / 3 \\
+tracker-v1, GraphQL & 0.907 / 1.260 & 2.658 / 3.240 & 2 / 2 \\
+booking-v1, REST workflow & 0.797 / 1.114 & 3.679 / 4.631 & 1 / 3 \\
+docs-v1, HTML and XOR email & 0.836 / 1.107 & 1.329 / 1.634 & 1 / 3 \\[5pt]
+\multicolumn{4}{l}{\textit{corpus-v1, 400 checked pairs, 100\% output parity}} \\[2pt]
+ssr-hydration-v1 & 0.772 / 1.118 & 2.903 / 3.705 & not reported \\
+auth-csrf-v1 & 0.844 / 1.134 & 2.885 / 3.486 & not reported \\
+drift-heal-v1 & 0.516 / 0.702 & 2.780 / 3.496 & not reported \\
+stream-sse-v1 & 0.610 / 0.911 & 2.164 / 2.587 & not reported \\
 \end{tabularx}
-\caption{\textbf{Negative results.} Variants evaluated on the 20-app suite.}
+\caption{November 30 warm measurements on code revision e243e52. The 900 checked task pairs all have matching outputs and zero unexpected errors. Each corpus fixture checks 100 pairs. The round-trip column reports the multi-app task counts.}
+\label{tab:warm}
+\end{table*}
+
+\subsection{Catalog discovery and classification}
+Table~\ref{tab:cold} gives catalog cold readiness. Discovery context contains 224 Reify tokens and 536 DOM tokens using \texttt{cl100k\_base}. Those contexts represent different information. They are not complete agent bills and are separate from the earlier paper's 380 and 24,100 schema-token counts.
+
+Input classification is 100.0\%, or 100/100, on both sides across repeated held-out checks. Repetition does not create 100 independent schema cases. Classification is separate from the 100 timed catalog task pairs.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabularx}{\columnwidth}{Lrr}
+\textbf{Catalog cold, ms} & \textbf{Reify} & \textbf{Chromium} \\[4pt]
+p50 & 481.461 & 172.961 \\
+p95 & 632.368 & 178.743 \\
+\end{tabularx}
+\caption{November 30 catalog cold readiness. Each path performs different work.}
+\label{tab:cold}
+\end{table}
+
+\subsection{Reproduction and evidence}
+From a Reify checkout, build the release CLI with cached locked dependencies:
+\begin{quote}
+\raggedright
+\texttt{cargo build --release -p reify-cli --offline}
+\end{quote}
+Run \texttt{reify bench --suite catalog}, then repeat with \texttt{--suite multi-app} and \texttt{--suite corpus}. Use \texttt{--iterations 5 --warm-calls 20 --pace-ms 100} and a new \texttt{--output-dir} for each suite. Chromium is required. JSON and Markdown outputs describe the same run.
+
+The benchmark guide records report SHA-256 digests and the independent audit of output equality, report bytes, fixture identity, harness identity, and lockfile identity. Earlier dated runs remain historical records in that guide.
+
+\section{Verification and live checks}
+Documentation revision \texttt{120a878} reports 1,119 passing Rust workspace tests and zero failures. Native-package verification separately passes 22 shared Rust tests, 14 Python wheel tests, the same 14 after a Python source-archive rebuild, and 14 Node tests. Generated TypeScript declarations and strict checks pass. The binding verifier uses development packages. Its result does not measure release CLI latency.
+
+Live outcomes are separate from the three local suites. A corrected 36-site subset records 32 successful calls on earlier source revision \texttt{387a62b}. PyPI, Starlette, Uvicorn, and GraphQLZero were omitted from that subset. PyPI returned explicit browser-verification and companion-bridge guidance and was not retried. DNS failures and an Apollo CSRF refusal account for the other named exclusions. The original matrix also contains redirect refusals and a schema-invalid Petstore response. The final \texttt{e243e52} binary separately verifies Python search and Open Library \texttt{search\_json}. No anti-bot challenge was bypassed.
+
+\section{Earlier negative results}
+Table~\ref{tab:negative} retains the earlier 20-app evaluation's unsuccessful variants. The historical full-OpenAPI variant differs from current synthesis of observed same-origin specifications. Its failure is not a claim that current OpenAPI support is absent.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\columnwidth}{LrL}
+\textbf{Earlier variant} & \textbf{Success} & \textbf{Reported failure} \\[4pt]
+Full OpenAPI synthesis & 71.4\% & Large schemas, synthesis over 8 seconds. \\
+VLM accessibility tree & 52.0\% & Slow steps and brittle tree depth. \\
+Soft prompt gating & 64.2\% & Unmounted-tool hallucinations. \\
+Fixed top-$K$, no goal & 58.0\% & Telemetry displaces business APIs. \\
+LLM-generated handlers & 68.5\% & Syntax and encoding errors. \\
+DOM selector extraction & 44.0\% & Selectors fail after hydration. \\
+\end{tabularx}
+\caption{Earlier author-reported variants. These are separate from the November 30 fixture suites.}
 \label{tab:negative}
 \end{table}
 
-\paragraph{LLM-Generated Execution Handlers Failed.}
-Prompting an LLM to generate dynamic Python/JavaScript proxy handlers resulted in runtime syntax errors, missing URL parameter encoding, and execution security vulnerabilities. Deterministic template compilation (\texttt{ExecutionSpec}) in Rust proved 100\% reliable.
-
-\paragraph{Unpruned Wire Dumps Degraded Accuracy.}
-Dumping all intercepted network calls without goal-directed pruning overwhelmed the agent context, reducing task completion from 92.5\% to 82.5\%.
-
-\section{Related Work}
-\paragraph{Browser-Use Agents.} WebArena \cite{zhou2023webarena}, Mind2Web \cite{deng2023mind2web}, and Anthropic Computer Use \cite{anthropic2024computeruse} drive browser interfaces via screenshot loops and accessibility trees. They suffer from high latency and visual fragility.
-
-\paragraph{Tool Protocols.} The Model Context Protocol (MCP) standardized tool exposure for LLMs. However, current implementations assume static, hand-written servers hosted permanently. \textsc{Reify} introduces ephemeral, task-scoped on-demand synthesis.
-
 \section{Limitations}
-\begin{itemize}
-    \item \textbf{Canvas and WebGL Apps}: Applications rendering exclusively inside HTML5 \texttt{<canvas>} elements without underlying XHR/Fetch API calls cannot be compiled by wire interception.
-    \item \textbf{Strict Residential WAFs}: Anti-bot protections (e.g., Cloudflare Turnstile) block datacenter probes, requiring \textsc{Reify}'s local companion daemon to route through the user's authentic browser TLS session.
-\end{itemize}
+Discovery depends on observable operations, supported protocols, network access, and authorization. Canvas or WebGL applications without underlying structured exchanges may provide no usable API traffic. An explicitly shared local browser session does not guarantee access or authorize bypassing a challenge.
+
+Passive drift recovery can fail or expose an incompatible operation. Sequential workflows cannot undo completed mutations. Content delimiters do not prove model resistance to prompt injection. The local benchmark does not establish a general browser-agent cost reduction or product ranking. The earlier paper's aggregates lack per-service evidence.
 
 \section{Conclusion}
-Autonomous web agents do not need to look at pixels or read static schema phonebooks. By treating web applications as typed distributed state machines and compiling their wire traffic into ephemeral, task-scoped MCP servers---spanning REST, GraphQL, gRPC-Web, WebSockets, workflow macros, and static document synthesis over pooled HTTP/3 and QUIC 0-RTT---\textsc{Reify} evicts 98.4\% of prompt schema tokens, compiles modern SSR sites in 14.8 ms, mounts pre-warmed targets in 9.0 $\mu$s, and dispatches warm tool calls in 4.15 $\mu$s in-process (0.804 ms end-to-end over loopback HTTP). Backed by 710 passing workspace tests, multi-tenant isolation, OpenTelemetry observability, and native Python/Node bindings, \textsc{Reify} establishes wire-level compilation as a practical, production-hardened foundation for agent-web interaction.
+Reify compiles observed website operations and documents into typed MCP tools through a native Rust engine. The current release adds documented protocol discovery, automatic workflows, content isolation, and passive recovery. Its reproducible November 30 suites establish output parity for 900 local task pairs under the stated timing boundaries. The earlier 98.4\% schema reduction and 92.5\% task completion remain separate author-reported results.
 
-\bibliographystyle{plain}
-\begin{thebibliography}{10}
+\begin{thebibliography}{9}
+\bibitem{reifyreadme}
+Reify contributors.
+\newblock Reify README, documentation revision 120a878, November 30, 2026.
+\newblock \url{https://github.com/qvost/reify/blob/120a878/README.md}.
 
-\bibitem{anthropic2024computeruse}
-Anthropic.
-\newblock Introducing computer use, a new way for ai models to interact with computers.
-\newblock {\em Anthropic Technical Report}, 2024.
+\bibitem{reifybench}
+Reify contributors.
+\newblock Reproducible public benchmark, final hardening release, November 30, 2026.
+\newblock \url{https://github.com/qvost/reify/blob/120a878/BENCHMARKS.md}.
 
 \bibitem{deng2023mind2web}
-Xiang Deng, Yu~Gu, Boyuan Zheng, Shijie Chen, Samuel Stevens, Boshi Wang, Huan Sun, and Yu~Su.
-\newblock Mind2web: Towards a generalist agent for the web.
-\newblock In {\em NeurIPS}, 2023.
+Xiang Deng et al.
+\newblock Mind2Web: Towards a generalist agent for the web.
+\newblock In \emph{NeurIPS}, 2023.
 
 \bibitem{grunwald2007minimum}
-Peter~D. Gr{\"u}nwald.
-\newblock {\em The Minimum Description Length Principle}.
+Peter D. Gr{\"u}nwald.
+\newblock \emph{The Minimum Description Length Principle}.
 \newblock MIT Press, 2007.
-
-\bibitem{hsieh2024ruler}
-Cheng-Ping Hsieh, Simeng Sun, Samuel Kriman, Shantanu Acharya, Dima Rekesh, Fei Jia, Yang Zhang, and Boris Ginsburg.
-\newblock Ruler: What's the real context size of your long-context language models?
-\newblock {\em arXiv preprint arXiv:2404.06654}, 2024.
-
-\bibitem{liu2024lost}
-Nelson~F. Liu, Kevin Lin, John Hewitt, Ashwin Paranjape, Michele Bevilacqua, Fabio Petroni, and Percy Liang.
-\newblock Lost in the middle: How language models use long contexts.
-\newblock {\em Transactions of the Association for Computational Linguistics}, 12:157--173, 2024.
 
 \bibitem{rissanen1978modeling}
 Jorma Rissanen.
 \newblock Modeling by shortest data description.
-\newblock {\em Automatica}, 14(5):465--471, 1978.
-
-\bibitem{zhang2024bench}
-Xinrong Zhang et al.
-\newblock $\infty$bench: Extending long context evaluation beyond 100k tokens.
-\newblock In {\em ACL}, 2024.
+\newblock \emph{Automatica}, 14(5):465--471, 1978.
 
 \bibitem{zhou2023webarena}
-Shuyan Zhou, Frank~F. Xu, Hao Zhu, Xuhui Zhou, Robert Lo, Abishek Sridhar, Xianyi Cheng, Yonatan Bisk, Daniel Fried, Uri Alon, and Graham Neubig.
-\newblock Webarena: A realistic web environment for building autonomous agents.
-\newblock In {\em ICLR}, 2024.
-
+Shuyan Zhou et al.
+\newblock WebArena: A realistic web environment for building autonomous agents.
+\newblock In \emph{ICLR}, 2024.
 \end{thebibliography}
-
 \end{document}

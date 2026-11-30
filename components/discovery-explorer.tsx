@@ -13,9 +13,9 @@ const tiers = {
     label: "Profile match",
     description: (
       <>
-        Mount one of 25 curated profiles with 39 read operations in{" "}
-        {reifyMetrics.profileMount.value}. Matching and mounting make no network
-        requests. Tool calls still use the upstream API.
+        Match one of 25 embedded profiles with 39 read operations. The earlier
+        paper reports a {reifyMetrics.profileMount.value} mount. Matching and
+        mounting make no network requests. Tool calls still use the upstream API.
       </>
     ),
     result: "Reify mounts the matching profile.",
@@ -30,8 +30,9 @@ const tiers = {
     description: (
       <>
         On a cache miss, Reify reads live HTML for <code>__NEXT_DATA__</code>,{" "}
-        <code>__remixContext</code>, or <code>__NUXT_DATA__</code>. It infers
-        Draft 2020-12 JSON Schemas. The paper reports 14.8 ms for this path.
+        <code>__remixContext</code>, <code>__NUXT_DATA__</code>, or{" "}
+        <code>__next_f</code>. It infers Draft 2020-12 JSON Schemas. The earlier
+        paper reports 14.8 ms for this path.
       </>
     ),
     result: "Reify compiles the page's embedded data.",
@@ -46,15 +47,15 @@ const tiers = {
     description: (
       <>
         If hydration state and static HTML cannot resolve the task, Reify
-        captures traffic through Chrome DevTools Protocol. The project reports
-        filtering out 99% of visual and tracking noise at the socket.
+        captures HTTP, SSE, and WebSocket traffic through live Chromium CDP.
+        Static assets and tracking traffic are filtered during discovery.
       </>
     ),
     result: "Reify compiles captured network requests.",
     detail: "The HTTP path cannot resolve the task. A browser probe captures structured requests and responses for schema inference.",
     checks: ["No match", "No usable state", "Traffic captured"],
-    value: "99%",
-    measurement: "Project-reported noise filtering",
+    value: "CDP",
+    measurement: "Live Chromium capture",
   },
 } satisfies Record<Tier, {
   title: string;

@@ -21,11 +21,11 @@ The landing page presents Shaligram Labs, one concise project preview, and the l
 
 ## Content and typography
 
-Reify's current PDF is `public/paper.pdf`; `public/research/reify/paper.pdf` is an identical compatibility copy. Both PDFs and `public/reify_paper.tex` come from the supplied November 28 documents. `public/research/reify/benchmarks.md` is copied from the local Reify checkout. The separate earlier router audit remains at `public/research/reify/performance.md`.
+Reify's current PDF is `public/paper.pdf`; `public/research/reify/paper.pdf` is an identical compatibility copy. The source and both compiled PDFs were revised November 30 against Reify documentation revision `120a878` and measured code revision `e243e52`. The earlier paper evaluation remains historical author-reported evidence. `public/research/reify/benchmarks.md` is the current read-only source snapshot copied from the local Reify checkout. The separate earlier router audit remains at `public/research/reify/performance.md`.
 
 The horizontal GSAP compilation pipeline, SVG tradeoff plot, and five-step booking playback restore interactions present before the publication-catalog migration. The playback explains architecture and does not claim recorded booking times or costs. The paper retains all six method rows from its aggregate 20-service evaluation, the budget scrubber, negative results, and BibTeX copy. No individual service results are invented.
 
-`components/protocol-explorer.tsx` presents architecture examples for REST/JSON, GraphQL, gRPC-Web, WebSockets, and static documents. `components/latency-bench.tsx` switches between recorded p50/p95 and cold-readiness observations; it does not execute a benchmark. Shared tabs have unique panel relationships, arrow/Home/End navigation, and an indicator that follows wrapped mobile rows. All new motion respects reduced motion.
+`components/protocol-explorer.tsx` presents architecture examples for REST/JSON, GraphQL, gRPC-Web, WebSockets, static documents, and automatic REST workflows. `components/latency-bench.tsx` switches between the November 30 catalog warm and cold percentiles and displays all nine fixtures across three suites. It does not execute a benchmark. The earlier 20-app evaluation and router measurements retain separate labels. Shared tabs have unique panel relationships, arrow/Home/End navigation, and an indicator that follows wrapped mobile rows. All new motion respects reduced motion.
 
 Barlow Condensed, Manrope, and IBM Plex Mono are self-hosted in `public/fonts/`, with their SIL Open Font Licenses. They replace the previous external typefaces, whose host returned HTTP 403 during this update.
 

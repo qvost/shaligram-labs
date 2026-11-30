@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { publicationPath, reify, reifyMetrics } from "@/lib/research";
+import { publicationPath, reify, reifyBenchmarks, reifyMetrics } from "@/lib/research";
 import { Copy } from "./copy";
 import { Wire } from "./wire";
 import { IntegrationTabs } from "./research-controls";
@@ -43,17 +43,17 @@ const languages: Language[] = [
 ];
 
 const setup =
-  "cargo install --path crates/reify-cli && reify serve --host 127.0.0.1 --port 8080";
+  "cargo install --locked --path crates/reify-cli\nreify serve";
 const mount = 'reify https://news.ycombinator.com "search stories"';
 const snippets = {
   "Claude Code":
-    "reify install --agent claude --dry-run\nreify install --agent claude",
+    "reify install --agent claude --local --dry-run\nreify install --agent claude --local",
   Cursor:
-    "reify install --agent cursor --dry-run\nreify install --agent cursor",
+    "reify install --agent cursor --local --dry-run\nreify install --agent cursor --local",
   Windsurf:
-    "reify install --agent windsurf --dry-run\nreify install --agent windsurf",
+    "reify install --agent windsurf --local --dry-run\nreify install --agent windsurf --local",
   OpenCode:
-    "reify install --agent opencode --dry-run\nreify install --agent opencode",
+    "reify install --agent opencode --local --dry-run\nreify install --agent opencode --local",
 };
 const clients: Array<keyof typeof snippets> = [
   "Claude Code",
@@ -63,9 +63,21 @@ const clients: Array<keyof typeof snippets> = [
 ];
 
 const metrics = [
-  reifyMetrics.schemaTokens,
-  reifyMetrics.taskCompletion,
-  reifyMetrics.warmDispatch,
+  {
+    value: "900/900",
+    label: "fixture task pairs with output parity",
+    context: "catalog, multi-app, and corpus suites",
+  },
+  {
+    value: `${reifyBenchmarks.warm[0].reify.p50.toFixed(3)} ms`,
+    label: "catalog-v1 warm p50",
+    context: "vs 2.559 ms Chromium DOM",
+  },
+  {
+    value: reifyMetrics.verification.tests.toLocaleString("en-US"),
+    label: "passing Rust workspace tests",
+    context: "upstream verification / 120a878",
+  },
 ];
 
 export function Quickstart() {
@@ -91,9 +103,9 @@ export function Quickstart() {
           <div>
             <p>
               Reify is an on-demand compiler for task-scoped MCP tools. It
-              checks 25 pre-warmed wire profiles first, then compiles REST,
-              GraphQL, gRPC-Web, WebSocket, or static-document tools from the
-              live site when there is no match.
+              checks 25 embedded profiles with 39 read operations first. Live
+              discovery compiles REST, OpenAPI, GraphQL, streaming, document,
+              and multi-step workflow tools when there is no profile match.
             </p>
             <div className="link-pair">
               <Link className="button" href={publicationPath(reify)}>
@@ -116,7 +128,10 @@ export function Quickstart() {
             </div>
           ))}
         </div>
-        <p className="note">Author-reported results from the Reify paper.</p>
+        <p className="note">
+          November 30 release records. The earlier paper&apos;s schema-token
+          and task-completion results are a separate evaluation.
+        </p>
         <Wire compact />
       </section>
       <section className="system-section page-width" id="protocols">
@@ -208,7 +223,9 @@ export function Quickstart() {
           <h3>Connect an agent</h3>
           <p>
             Preview the configuration with <code>--dry-run</code>. Run the
-            second command to save it.
+            second command to save it. Keep the gateway running separately.
+            The client must support MCP revision <code>2026-07-28</code> and
+            per-request metadata.
           </p>
           <IntegrationTabs
             options={clients}

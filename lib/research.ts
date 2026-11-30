@@ -48,21 +48,49 @@ export type Publication = {
 export const reifyMetrics = {
   schemaTokens: {
     value: "98.4%",
-    label: "fewer schema tokens",
+    label: "fewer schema tokens in earlier paper",
     context: "380 vs 24,100",
   },
   taskCompletion: {
     value: "92.5%",
-    label: "task completion",
+    label: "task completion in earlier paper",
     context: "vs 61.0% visual",
   },
   warmDispatch: {
     value: "4.15 µs",
     label: "warm in-process dispatch",
-    context: "Axum microbenchmark",
+    context: "Earlier Axum microbenchmark",
   },
-  profileMount: { value: "9.0 µs", label: "profile mount" },
-  verification: { tests: 710, clippyWarnings: 0, date: "27 Nov 2026" },
+  profileMount: { value: "9.0 µs", label: "profile mount in earlier paper" },
+  verification: { tests: 1119, failed: 0, date: "30 Nov 2026", revision: "120a878" },
+};
+
+export const reifyBenchmarks = {
+  date: "30 Nov 2026",
+  codeRevision: "e243e52",
+  checkedPairs: 900,
+  unexpectedErrors: 0,
+  catalog: {
+    cold: { reify: { p50: 481.461, p95: 632.368 }, chromium: { p50: 172.961, p95: 178.743 } },
+    discoveryTokens: { reify: 224, chromium: 536 },
+    classification: { correct: 100, total: 100 },
+  },
+  suites: [
+    { name: "catalog-v1", pairs: 100 },
+    { name: "multi-app-v1", pairs: 400 },
+    { name: "corpus-v1", pairs: 400 },
+  ],
+  warm: [
+    { suite: "catalog-v1", fixture: "catalog-v1", reify: { p50: 0.532, p95: 0.785 }, chromium: { p50: 2.559, p95: 3.146 }, roundTrips: null },
+    { suite: "multi-app-v1", fixture: "shop-v1", reify: { p50: 2.554, p95: 3.210 }, chromium: { p50: 7.739, p95: 9.600 }, roundTrips: { reify: 3, chromium: 3 } },
+    { suite: "multi-app-v1", fixture: "tracker-v1", reify: { p50: 0.907, p95: 1.260 }, chromium: { p50: 2.658, p95: 3.240 }, roundTrips: { reify: 2, chromium: 2 } },
+    { suite: "multi-app-v1", fixture: "booking-v1", reify: { p50: 0.797, p95: 1.114 }, chromium: { p50: 3.679, p95: 4.631 }, roundTrips: { reify: 1, chromium: 3 } },
+    { suite: "multi-app-v1", fixture: "docs-v1", reify: { p50: 0.836, p95: 1.107 }, chromium: { p50: 1.329, p95: 1.634 }, roundTrips: { reify: 1, chromium: 3 } },
+    { suite: "corpus-v1", fixture: "ssr-hydration-v1", reify: { p50: 0.772, p95: 1.118 }, chromium: { p50: 2.903, p95: 3.705 }, roundTrips: null },
+    { suite: "corpus-v1", fixture: "auth-csrf-v1", reify: { p50: 0.844, p95: 1.134 }, chromium: { p50: 2.885, p95: 3.486 }, roundTrips: null },
+    { suite: "corpus-v1", fixture: "drift-heal-v1", reify: { p50: 0.516, p95: 0.702 }, chromium: { p50: 2.780, p95: 3.496 }, roundTrips: null },
+    { suite: "corpus-v1", fixture: "stream-sse-v1", reify: { p50: 0.610, p95: 0.911 }, chromium: { p50: 2.164, p95: 2.587 }, roundTrips: null },
+  ],
 };
 
 export const reify: Publication = {
@@ -83,7 +111,7 @@ export const reify: Publication = {
   title:
     "Ephemeral Tool Synthesis for Web Agents with a Wire-Level Description Price",
   summary:
-    "Reify compiles REST, GraphQL, gRPC-Web, WebSocket, and document interfaces into typed, task-scoped MCP tools.",
+    "Reify compiles website APIs and documents into typed MCP tools. The November 30 benchmark suites report output parity across 900 task pairs.",
   year: 2026,
   category: "Agent infrastructure",
   tags: ["Tool synthesis", "MCP", "Multi-protocol", "Web agents"],
@@ -98,8 +126,9 @@ export const reify: Publication = {
   ],
   abstract: [
     "Tool definitions use space in an agent's context window. Reify synthesizes tools for the current task and measures their schema size, execution cost, and task completion.",
-    "An embedded wire-profile catalog, a zero-browser hydration scanner, and a headless network probe feed deterministic Draft 2020-12 schema induction. REST/JSON, GraphQL, gRPC-Web, WebSocket streams, and sequential workflows share a stateless MCP interface. Static documents receive semantic tools, Resources, and Prompts rather than an empty tool set.",
-    "Across 20 live production web applications, the paper reports 380 initial schema tokens instead of 24,100, with 92.5% task completion versus 89.0% for full static MCP servers. Pre-warmed profiles mount in 9.0 µs; the SSR path takes 14.8 ms; in-process router dispatch takes 4.15 µs. A separate reproducible loopback benchmark measures 0.804 ms p50 HTTP MCP dispatch versus 3.331 ms for scripted Chromium.",
+    "The current engine has eight Rust crates and three native binding crates. Its 25 embedded profiles cover 39 read operations. Live Chromium CDP capture, OpenAPI and Swagger synthesis, GraphQL discovery, SSR hydration, and document extraction supply typed tools and automatic sequential workflows.",
+    "The earlier 20-app paper evaluation reports 380 initial schema tokens instead of 24,100, with 92.5% task completion versus 89.0% for full static MCP servers. Those author-reported results are distinct from the reproducible reify bench suites below.",
+    "Measured on November 30, 2026, the catalog-v1, multi-app-v1, and corpus-v1 suites check 900 task pairs with 100% output parity and zero unexpected errors. Catalog warm p50 is 0.532 ms for Reify MCP and 2.559 ms for Chromium DOM. These controlled local fixtures do not measure completion by an autonomous model on arbitrary websites.",
   ],
   sections: [
     {
@@ -107,10 +136,10 @@ export const reify: Publication = {
       id: "method",
       title: "How compilation works.",
       paragraphs: [
-        "First, resolve a matching pre-warmed profile. On a miss, fetch HTML and extract embedded state such as __NEXT_DATA__, __NUXT_DATA__, __remixContext, or __INITIAL_STATE__. When this path cannot resolve the target, a Chrome DevTools Protocol probe captures structured traffic while filtering static assets and trackers.",
-        "Dynamic path segments become parameters. A deterministic type join infers JSON Schema from observed payloads, making a property optional when it is missing from any observation. A relevance filter retains the endpoints that match the task.",
-        "The resulting request plans mount behind POST /mcp. Sequential workflow macros compile bounded ExecutionSpec chains, passing extracted fields into later steps through one atomic MCP tool interface. Steps execute in order and can report partial progress; upstream mutations are not transactional.",
-        "GraphQL introspection, queries, mutations, SSE and graphql-transport-ws subscriptions sit alongside binary/text gRPC-Web codecs (+proto/+json) and real-time WebSocket stream tools. When no relevant API frames exist, read_document, list_links, and get_contact_points expose the page, including Cloudflare email decoding, reify:// Resources, and task Prompts. Successful synthesis never returns tools: [].",
+        "Resolve a matching embedded profile first. On a miss, fetch HTML and extract __NEXT_DATA__, __NUXT_DATA__, __remixContext, and __next_f hydration state. Live Chromium CDP capture observes structured HTTP, SSE, and WebSocket traffic when browser discovery is needed. Document extraction also reads open shadow DOM and Cloudflare XOR-obfuscated email addresses.",
+        "Dynamic path segments become parameters. A deterministic type join infers Draft 2020-12 JSON Schema from observed payloads. Same-origin OpenAPI 3.x and Swagger 2.0 responses supply deduplicated REST tools. GraphQL discovery supports introspection and automatic persisted queries, and deduplicates queries and mutations by endpoint, operation kind, and root field.",
+        "Adjacent successful REST exchanges can automatically become workflow_* tools when a later request reuses a response value in a related field. Bounded ExecutionSpec chains pass extracted fields into subsequent requests through one MCP call. Execution is sequential and fail-fast, with one deadline and partial-progress results. Earlier upstream writes cannot be rolled back.",
+        "GraphQL supports SSE and graphql-transport-ws subscriptions alongside bounded gRPC-Web codecs and WebSocket stream tools. Static pages receive inspect_page for Markdown, links, and contacts in one fetch, plus read_document, list_links, get_contact_points, MCP Resources, and task Prompts. Upstream content is wrapped in <untrusted-upstream-content> delimiters to isolate it from agent instructions. This does not guarantee that a model will resist every prompt injection.",
       ],
     },
     {
@@ -121,9 +150,9 @@ export const reify: Publication = {
     {
       kind: "benchmarks",
       id: "evaluation",
-      title: "Schema size and task completion.",
+      title: "Earlier paper evaluation.",
       description:
-        "Table 1 of the supplied paper. Aggregate evaluation across 20 live web services using Claude 3.5 Sonnet; these are author-reported results.",
+        "Earlier author-reported evaluation across 20 live web services using Claude 3.5 Sonnet. The 98.4% schema-token reduction and 92.5% task completion belong to this dataset. The newer reify bench suites measure fixture output parity, latency, and discovery context separately.",
       rows: [
         {
           name: "Visual browser-use (Playwright)",
@@ -180,29 +209,30 @@ export const reify: Publication = {
       id: "reproducible-bench",
       title: "Reproducible reify bench evaluation.",
     },
-    { kind: "trace", id: "trace", title: "Same goal. A shorter path." },
+    { kind: "trace", id: "trace", title: "Illustrative booking workflow." },
     {
       kind: "text",
       id: "implementation",
       title: "Implementation.",
       paragraphs: [
-        "The current Rust workspace includes 25 embedded service profiles and 39 read operations. Matching and mounting do not make network requests; executing a tool still depends on the upstream API, its access rules, and any required credentials.",
+        "Documentation revision 120a878 describes eight engine crates: reify-core, reify-transport, reify-probe, reify-synth, reify-server, reify-bridge, reify-telemetry, and reify-cli. The three native binding crates are reify-bindings, reify-python, and reify-node. The embedded catalog has 25 profiles and 39 read operations. Profile matching makes no network requests; executing tools still requires upstream access.",
         "The reify-transport crate pools HTTP/1.1, HTTP/2, and HTTP/3 connections, with replay-safe QUIC 0-RTT early data for eligible anonymous reads. Credentials, bodies, and mutations are excluded from early flight. Dual-stack Happy Eyeballs dialing and UDP-blackhole fallback preserve reachability.",
         "HTTP-aware concurrent Stale-While-Revalidate caching and adaptive circuit breaking manage upstream load. A 64-partition multi-tenant Auth Vault isolates credentials using --tenant-tokens and X-Reify-Tenant. OpenTelemetry OTLP export and Prometheus /metrics are opt-in.",
-        "Native Python (PyO3 abi3) and TypeScript (NAPI-RS) bindings call the Rust compiler and transport in-process. Build the source packages locally; the bindings are not published to PyPI or npm. The signed Community Profile Registry supports reify pull with configured trust; no hosted public registry is assumed.",
-        "The reify install command merges the gateway into Cursor, Claude Code, Windsurf, and OpenCode configurations. A loopback bridge accepts explicitly shared browser credentials, scoped to the appropriate host. The reify watch canary daemon detects upstream drift and supports self-healing. The November 27 release verification reports 710 passing workspace tests and zero Clippy warnings.",
+        "Native Python bindings use PyO3 abi3. Node bindings use napi-rs and generated TypeScript declarations. The package verifier passed 22 shared Rust tests, 14 tests against the Python wheel, the same 14 after a source rebuild, and 14 Node tests. These development-package checks are separate from release CLI timings. Signed community profiles require configured registry trust.",
+        "The reify install command connects Cursor, Claude Code, Windsurf, and OpenCode. The Chrome companion shares browser credentials explicitly through the loopback reify-bridge, scoped to the upstream host. Passive recovery attempts live discovery after eligible 404 or drift failures and invalidates cached profiles. The reify watch daemon also runs canary checks. Recovery cannot guarantee compatibility after every API change.",
+        "Release verification at documentation revision 120a878 reports 1,119 passing Rust workspace tests and zero failures. The measured code revision is e243e52. Its Fat-LTO binary is 24,216,304 bytes with SHA-256 08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f. These are upstream verification records, not Rust tests rerun by this website.",
       ],
     },
     {
       kind: "table",
       id: "negative-results",
-      title: "What did not work.",
+      title: "Earlier paper's negative results.",
       columns: ["Variant", "Task success", "Observed failure"],
       rows: [
         [
           "Full OpenAPI synthesis",
           "71.4%",
-          "Large schemas; synthesis over 8 seconds",
+          "Earlier full-spec variant: large schemas; synthesis over 8 seconds. Distinct from current observed-spec synthesis.",
         ],
         ["VLM accessibility tree", "52.0%", "Slow steps; brittle tree depth"],
         ["Soft prompt gating", "64.2%", "Hallucinated unmounted tools"],
@@ -220,10 +250,11 @@ export const reify: Publication = {
       id: "measurement-notes",
       title: "Measurement scope.",
       paragraphs: [
-        "The 4.15 µs in-process Axum router microbenchmark excludes browser startup, network sockets, upstream API calls, and retries. The 9.0 µs profile figure excludes process startup, catalog initialization, and socket binding. Neither figure describes an end-to-end remote task.",
-        "The paper reports a 58.2× optimization speedup. The separate repository audit measures a median of run averages of 5.9 µs after optimization versus 342.3 µs before, across five alternating runs per side, with an optimized range of 4.2–6.1 µs. The 58.2× claim and the 4.15 µs microbenchmark have different reporting scopes; the ratio cannot be derived from 342.3 / 4.15.",
-        "The November 27 reify bench run uses a Fat-LTO release binary, five alternating trials, 100 warm calls per side, 100 ms pacing, 10 warmups, and 25 discovery calls. All 200 timed calls complete with zero errors and matching full-result hashes. HTTP MCP measures 0.804 / 0.959 ms p50 / p95; scripted Chromium measures 3.331 / 3.877 ms. No WAN, TLS, QUIC, model inference, or screenshot loop is measured.",
-        "The single-form benchmark retains 866 MCP context tokens versus 536 DOM tokens and classifies 18/20 inputs versus 20/20. These are different representations and a separate workload from the 20-app paper evaluation. The paper does not provide individual app measurements or a complete service roster. Zero initial schema tokens for visual agents does not imply zero screenshot or execution tokens.",
+        "The earlier paper's 4.15 µs in-process Axum router sample excludes browser startup, network sockets, upstream API calls, and retries. Its 9.0 µs profile figure excludes process startup, catalog initialization, and socket binding. Neither is a November 30 end-to-end measurement.",
+        "The earlier paper reports a 58.2× optimization ratio. A separate repository audit records 342.3 to 5.9 µs across five alternating runs, with optimized averages between 4.2 and 6.1 µs. That aggregate differs from the 4.15 µs sample. Dividing 342.3 by 4.15 does not reproduce the reported ratio.",
+        "The November 30 suites use Chrome/156.0.8078.4 on Linux x86-64 with 16 logical CPUs. Each uses five alternating trials, twenty warm tasks per fixture per trial, and 100 ms pacing outside timed calls. The 100 catalog, 400 multi-app, and 400 corpus pairs all have matching outputs and zero unexpected errors. The deliberate drift-fixture 404 is a recovery check, not an unexpected error.",
+        "Catalog cold readiness measures different work on each side. Reify includes discovery, synthesis, and mount; Chromium includes launch, navigation, and verified DOM readiness. Discovery context uses cl100k_base and measures different retained representations, not a complete agent bill. Input classification is 100/100 on each side across repeated held-out checks, not 100 independent schema cases. No suite measures WAN, QUIC speedups, model inference, or a screenshot reasoning loop.",
+        "The live matrix is separate from all three local suites. A corrected 36-site subset on earlier code revision 387a62b records 32 successful calls. PyPI returned explicit browser-verification and bridge guidance. No challenge or anti-bot gate was bypassed. The final e243e52 build separately verified Python search and Open Library search_json. The earlier paper supplies no per-app results or complete 20-service roster.",
       ],
     },
     {
@@ -232,7 +263,7 @@ export const reify: Publication = {
       title: "Limitations.",
       paragraphs: [
         "Canvas and WebGL applications with no underlying structured traffic provide no API surface for interception. Anti-bot systems can block remote discovery; a local companion depends on an accessible, explicitly shared user session.",
-        "The paper describes autonomous form interaction. The current probe documentation describes navigation and capture rather than goal-driven clicking. The benchmark labels above preserve the paper’s terminology; they do not assert that every research behavior is implemented in the current source.",
+        "Live discovery depends on observed operations, supported protocols, network availability, and authorization. The earlier paper's browser-action labels are historical evaluation names. A local fixture's successful scripted form submission does not prove autonomous completion on an arbitrary website. Reify is a native service; this release has no Cloudflare Workers or WebAssembly adapter.",
       ],
     },
   ],

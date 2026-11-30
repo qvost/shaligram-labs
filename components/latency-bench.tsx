@@ -1,36 +1,49 @@
 "use client";
 
 import { useId, useState } from "react";
+import { reifyBenchmarks, reifyMetrics } from "@/lib/research";
 import { Copy } from "./copy";
 import { IntegrationTabs } from "./research-controls";
 
+const catalog = reifyBenchmarks.warm[0];
 const observations = {
   "Warm p50": {
-    reify: 0.804,
-    browser: 3.331,
+    reify: catalog.reify.p50,
+    browser: catalog.chromium.p50,
     max: 4,
     scale: "4 ms",
-    note: "100 timed calls per side across five alternating trials. Both paths read the complete result from the local fixture.",
+    note: "catalog-v1: 100 checked task pairs across five alternating trials. Both paths read and compare the complete result from the local fixture.",
   },
   "Warm p95": {
-    reify: 0.959,
-    browser: 3.877,
+    reify: catalog.reify.p95,
+    browser: catalog.chromium.p95,
     max: 4,
     scale: "4 ms",
     note: "Nearest-rank p95 of the same warm samples. Each successful call performs exactly one upstream request; Cache-Control: no-store.",
   },
-  "Cold readiness": {
-    reify: 1602.764,
-    browser: 93.64,
-    max: 1700,
-    scale: "1,700 ms",
-    note: "Different work: Reify includes Chromium discovery, synthesis, and mount. Browser readiness includes launch and navigation. Five cold samples per side; no cold speed ratio is inferred.",
+  "Cold p50": {
+    reify: reifyBenchmarks.catalog.cold.reify.p50,
+    browser: reifyBenchmarks.catalog.cold.chromium.p50,
+    max: 700,
+    scale: "700 ms",
+    note: "catalog-v1 cold readiness. Reify includes discovery, synthesis, and mount. Chromium includes launch, navigation, and verified DOM readiness. These operations do different work; no cold speed ratio is inferred.",
+  },
+  "Cold p95": {
+    reify: reifyBenchmarks.catalog.cold.reify.p95,
+    browser: reifyBenchmarks.catalog.cold.chromium.p95,
+    max: 700,
+    scale: "700 ms",
+    note: "Nearest-rank cold p95 is the maximum of five cold samples per side. This sample count does not establish a stable tail. The two cold paths do different work.",
   },
 };
 type Observation = keyof typeof observations;
-const options: Observation[] = ["Warm p50", "Warm p95", "Cold readiness"];
-const command =
-  "cargo build --release -p reify-cli --locked\n./target/release/reify bench --iterations 5 --warm-calls 20 --pace-ms 100 \\\n  --format json --output-dir /tmp/reify-bench-run";
+const options: Observation[] = ["Warm p50", "Warm p95", "Cold p50", "Cold p95"];
+const command = [
+  "cargo build --release -p reify-cli --offline",
+  "for suite in catalog multi-app corpus; do",
+  '  ./target/release/reify bench --suite "$suite" --iterations 5 --warm-calls 20 --pace-ms 100 --format json --output-dir "/tmp/reify-bench-${suite}"',
+  "done",
+].join("\n");
 
 export function LatencyBench() {
   const [selected, setSelected] = useState<Observation>("Warm p50");
@@ -42,7 +55,7 @@ export function LatencyBench() {
     <div className="latency-bench">
       <div className="inspector-heading">
         <code>reify bench</code>
-        <span>Verified release run / 27 Nov 2026</span>
+        <span>{reifyBenchmarks.date} / code {reifyBenchmarks.codeRevision}</span>
       </div>
       <IntegrationTabs
         options={options}
@@ -95,33 +108,76 @@ export function LatencyBench() {
       </div>
       <div className="bench-run-facts">
         <span>
-          <strong>200</strong> timed calls
+          <strong>{reifyBenchmarks.checkedPairs}/900</strong> task pairs with output parity
         </span>
         <span>
-          <strong>0</strong> errors
+          <strong>{reifyBenchmarks.unexpectedErrors}</strong> unexpected errors
         </span>
         <span>
           <strong>Fat LTO</strong> release binary
         </span>
         <span>
-          <strong>710</strong> workspace tests passing
-        </span>
-        <span>
-          <strong>0</strong> Clippy warnings
+          <strong>{reifyMetrics.verification.tests.toLocaleString("en-US")}</strong> workspace tests passing
         </span>
       </div>
+      <p className="note">
+        Five alternating trials and twenty warm tasks per fixture per trial.
+        Pacing is 100 ms outside timing. Chrome/156.0.8078.4, Linux x86-64,
+        16 logical CPUs. Output parity measures local fixture results. The
+        earlier paper&apos;s 98.4% schema reduction and 92.5% task completion
+        describe a separate 20-app evaluation.
+      </p>
+      {reifyBenchmarks.suites.map((suite) => (
+        <div
+          className="table-scroll"
+          role="region"
+          aria-label={`${suite.name} warm latency`}
+          tabIndex={0}
+          key={suite.name}
+        >
+          <table className="[&_th]:border-0 [&_td]:border-0">
+            <caption>
+              {suite.name}: {suite.pairs} checked pairs, 100% output parity
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Fixture</th>
+                <th scope="col">Reify p50 / p95 (ms)</th>
+                <th scope="col">Chromium p50 / p95 (ms)</th>
+                {suite.name === "multi-app-v1" && <th scope="col">Round trips, Reify / DOM</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {reifyBenchmarks.warm.filter((row) => row.suite === suite.name).map((row) => (
+                <tr key={row.fixture}>
+                  <th scope="row">{row.fixture}</th>
+                  <td>{row.reify.p50.toFixed(3)} / {row.reify.p95.toFixed(3)}</td>
+                  <td>{row.chromium.p50.toFixed(3)} / {row.chromium.p95.toFixed(3)}</td>
+                  {row.roundTrips && <td>{row.roundTrips.reify} / {row.roundTrips.chromium}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+      <p className="note">
+        tracker-v1 exercises GraphQL, booking-v1 a multi-step REST workflow,
+        and docs-v1 static HTML with XOR email extraction. corpus-v1 checks
+        SSR hydration, cookie and CSRF propagation, passive drift recovery,
+        and SSE delivery. Its deliberate 404 checks recovery.
+      </p>
       <div className="bench-micro">
         <div>
           <strong>4.15 µs</strong>
-          <span>In-process router dispatch</span>
+          <span>Earlier paper&apos;s router dispatch</span>
           <small>
-            Paper microbenchmark; &gt;240,000 req/s per core. Excludes network
-            I/O.
+            In-process microbenchmark. Excludes sockets, upstream calls,
+            and retries.
           </small>
         </div>
         <div>
           <strong>9.0 µs</strong>
-          <span>Pre-warmed profile mount</span>
+          <span>Earlier paper&apos;s profile mount</span>
           <small>
             25 services. Excludes process startup and upstream tool calls.
           </small>
@@ -142,8 +198,9 @@ export function LatencyBench() {
           <pre>{command}</pre>
         </div>
         <p className="note">
-          Run from a Reify checkout with Rust and Chromium installed. Use a new
-          output directory. JSON and Markdown reports describe the same run.
+          Run from a Reify checkout with Rust and Chromium installed. Offline
+          builds require cached dependencies. Use new output directories.
+          Each suite&apos;s JSON and Markdown reports describe the same run.
         </p>
         <div
           className="table-scroll"
@@ -153,7 +210,7 @@ export function LatencyBench() {
         >
           <table>
             <caption>
-              Single-form fixture / 20 unique held-out input cases
+              catalog-v1 discovery context and repeated held-out classification
             </caption>
             <thead>
               <tr>
@@ -165,24 +222,24 @@ export function LatencyBench() {
             <tbody>
               <tr>
                 <th scope="row">Discovery context (cl100k_base tokens)</th>
-                <td>866</td>
-                <td>536</td>
+                <td>{reifyBenchmarks.catalog.discoveryTokens.reify}</td>
+                <td>{reifyBenchmarks.catalog.discoveryTokens.chromium}</td>
               </tr>
               <tr>
                 <th scope="row">Input classification</th>
-                <td>18/20 (90%)</td>
-                <td>20/20 (100%)</td>
+                <td>100.0% (100/100)</td>
+                <td>100.0% (100/100)</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p className="note">
-          Reify misses the nonempty-query and category-enum constraints. This
-          fixture has no model inference, screenshots, WAN, TLS, or QUIC; it
-          does not measure agent task completion or transport speedups. Host:
-          Linux x86-64, Intel Core i7-13620H, 16 logical CPUs, HeadlessChrome
-          156.0.8078.4. The 710-test and warning-denied Clippy gates preceded
-          the reported release run.
+          Classification repeats the held-out cases across trials. It is
+          separate from the 100 timed catalog task pairs. Context counts use
+          cl100k_base on different retained representations, not complete
+          agent token usage. These local suites exclude model inference,
+          screenshots, WAN, and QUIC speedup measurements. Upstream release
+          verification and binding checks were not rerun by this website.
         </p>
       </details>
       <div className="bench-sources">

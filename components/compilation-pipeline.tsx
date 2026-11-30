@@ -14,17 +14,17 @@ const stages = [
   },
   {
     title: "Find the structure",
-    text: "Cluster dynamic paths into parameters. Infer Draft 2020-12 schemas from the payloads that actually cross the wire.",
+    text: "Infer Draft 2020-12 schemas from observed payloads. Synthesize observed OpenAPI 3.x and Swagger 2.0 documents, and deduplicate GraphQL queries and mutations.",
     code: "/stories/420 → /stories/{id}\n{ id: integer, title: string }",
   },
   {
     title: "Compose the task",
-    text: "Keep a focused tool set, or bind extracted fields across a bounded sequential ExecutionSpec workflow into one MCP tool.",
+    text: "Detect response values reused in later REST requests. Automatically synthesize workflow_* tools that bind fields across a bounded sequential ExecutionSpec chain.",
     code: "search → $.items[0].id → read\none tool / sequential execution",
   },
   {
     title: "Mount and maintain",
-    text: "Serve stateless MCP with pooled transport, SWR caching, tenant isolation, and canary self-healing. Static pages receive document tools.",
+    text: "Serve MCP with pooled transport and tenant isolation. Passive 404 and drift recovery attempts live discovery. Document tools delimit untrusted upstream text.",
     code: "POST /mcp → typed result\nreify watch → detect drift → heal",
   },
 ];

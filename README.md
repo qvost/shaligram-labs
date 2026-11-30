@@ -32,11 +32,13 @@ The homepage introduces the lab and links to its work. Reify's protocol explorer
 
 ## Reify sources
 
-The current publication uses the supplied November 28 `REIFY_ResearchPaper.pdf` at `public/paper.pdf`, with the previous PDF path retained as an identical copy. Its matching LaTeX source is `public/reify_paper.tex`. All six aggregate methods from the paper's 20-app evaluation remain available; no per-service measurements or complete service roster were supplied.
+The current paper source is `public/reify_paper.tex`, revised November 30, 2026 against Reify documentation revision `120a878`. Its compiled PDF is `public/paper.pdf`, with an identical compatibility copy at `public/research/reify/paper.pdf`. The legacy `/reify` route also opens the system page and declares `/systems/reify` as canonical.
 
-Paper results are labeled as author-reported. The 4.15 µs in-process router sample, 9.0 µs pre-warmed mount, and 58.2× reported optimization ratio have distinct scopes. The repository performance audit at `public/research/reify/performance.md` records a separate five-run aggregate (342.3 → 5.9 µs).
+The earlier 20-app evaluation remains author-reported historical evidence. Its 98.4% reduction in initial schema tokens and 92.5% model task completion are separate from the reproducible local suites. The earlier 4.15 µs router sample, 9.0 µs profile mount, and reported 58.2× optimization ratio also have distinct scopes. The separate router audit remains at `public/research/reify/performance.md`.
 
-`public/research/reify/benchmarks.md` preserves the local workspace's reproducible benchmark specification and November 27 release evidence: 0.804/0.959 ms HTTP MCP versus 3.331/3.877 ms scripted Chromium p50/p95, 200 timed calls, zero errors, 710 passing workspace tests, and warning-denied Clippy. These are reported Reify release gates, not a Rust suite rerun by this website project. The UI also exposes cold readiness, input classification, context counts, and measurement boundaries. Interactive values are recorded observations, not a benchmark running in the visitor's browser.
+`public/research/reify/benchmarks.md` preserves the current Reify benchmark guide, including dated historical runs and the final November 30 hardening release. The measured code revision is `e243e52`. The catalog, multi-app, and corpus suites check 100, 400, and 400 task pairs, respectively, with 100% output parity and zero unexpected errors. Catalog warm p50/p95 is 0.532/0.785 ms for Reify MCP versus 2.559/3.146 ms for Chromium DOM. All nine fixtures, catalog cold percentiles, discovery context, classification, and multi-app round trips are visible on the system and paper pages.
+
+Release verification reports 1,119 passing Rust tests and zero failures. Native binding checks separately pass 22 Rust, 14 Python wheel, 14 Python source-rebuild, and 14 Node tests. The 24,216,304-byte Fat-LTO binary has SHA-256 `08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f`. These are upstream records, not suites rerun by this website. Interactive values are recorded observations, not benchmarks executing in a visitor's browser. The live 32-success matrix subset and its source revision are separate from the three local suites.
 
 ## Typography
 

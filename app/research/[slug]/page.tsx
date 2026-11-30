@@ -35,7 +35,9 @@ function SectionContent({ section }: { section: ResearchSection }) {
       return <LatencyBench />;
     case "text":
       return section.paragraphs.map((paragraph) => (
-        <p key={paragraph}>{paragraph}</p>
+        <p className="[overflow-wrap:anywhere]" key={paragraph}>
+          {paragraph}
+        </p>
       ));
     case "benchmarks":
       return (

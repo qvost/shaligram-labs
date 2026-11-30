@@ -26,6 +26,8 @@ npm run lint
 
 ## Publish research
 
+Search metadata, canonical URLs, structured data, and the steps to request indexing after deployment are documented in [search visibility](docs/seo.md).
+
 Add a publication to `lib/research.ts` and place its PDF and supporting artifacts in `public/research/<slug>/`. The archive, filters, counts, metadata, and static paper route use this catalog. See [the publishing guide](docs/research-publishing.md) for a complete example.
 
 The homepage introduces the lab and links to its work. Reify's protocol explorer, compilation pipeline, architecture, benchmarks, and setup belong on `/systems/reify`; detailed evaluations and research widgets belong on `/research/reify`. The project preview uses the shared publication catalog.

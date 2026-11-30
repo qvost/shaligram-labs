@@ -96,9 +96,8 @@ export function Quickstart() {
         </h1>
         <div className="system-intro">
           <h2 data-motion-title>
-            From the live web
-            <br />
-            to typed tools.
+            <span>Compile websites</span>{" "}
+            <span className="block">into typed tools.</span>
           </h2>
           <div>
             <p>
@@ -109,11 +108,11 @@ export function Quickstart() {
             </p>
             <div className="link-pair">
               <Link className="button" href={publicationPath(reify)}>
-                Read the paper <span aria-hidden="true">↗</span>
+                Read the paper
               </Link>
               {reify.source && (
                 <a className="text-link" href={reify.source}>
-                  Browse source <span aria-hidden="true">↗</span>
+                  Browse source
                 </a>
               )}
             </div>
@@ -136,7 +135,7 @@ export function Quickstart() {
       </section>
       <section className="system-section page-width" id="protocols">
         <div className="section-heading">
-          <h2 data-motion-title>A protocol for every surface.</h2>
+          <h2 data-motion-title>Supported protocols.</h2>
         </div>
         <ProtocolExplorer />
       </section>
@@ -149,13 +148,13 @@ export function Quickstart() {
       <CompilationPipeline />
       <section className="system-section page-width" id="bench">
         <div className="section-heading">
-          <h2 data-motion-title>Measure the actual boundary.</h2>
+          <h2 data-motion-title>Latency and measurement scope.</h2>
         </div>
         <LatencyBench />
       </section>
       <section className="system-section page-width" id="architecture">
         <div className="section-heading">
-          <h2 data-motion-title>The system around the tool.</h2>
+          <h2 data-motion-title>Reify architecture.</h2>
         </div>
         <SystemCapabilities />
       </section>
@@ -216,7 +215,7 @@ export function Quickstart() {
             className="text-link"
             href={`${reify.source}/tree/main/${nativeExamples[language].href}`}
           >
-            Build and API guide ↗
+            Build and API guide
           </a>
         </div>
         <div className="integration">
@@ -248,7 +247,7 @@ export function Quickstart() {
               className="text-link"
               href={`${reify.source}/tree/main/crates/reify-cli`}
             >
-              Full CLI guide <span aria-hidden="true">↗</span>
+              Full CLI guide
             </a>
           )}
         </div>

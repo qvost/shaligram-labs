@@ -244,10 +244,10 @@ export function LatencyBench() {
       </details>
       <div className="bench-sources">
         <a href="/research/reify/benchmarks.md">
-          Benchmark method and evidence ↗
+          Benchmark method and evidence
         </a>
         <a href="/research/reify/performance.md">
-          In-process performance audit ↗
+          In-process performance audit
         </a>
       </div>
     </div>

@@ -1,19 +1,9 @@
 "use client";
 
 /**
- * Interactive ASCII Logo — a logo dissolved into a live grid of ASCII glyphs.
- *
- * A source image is sampled onto a dot grid drawn on a <canvas>; cells bright
- * enough to clear the threshold light up as ASCII characters that flicker in
- * place. The cursor shoves nearby glyphs outward with a little spring physics
- * (push, then ease back), so the wordmark scatters and reforms as you move
- * through it. No animation library — just canvas 2D and a rAF loop.
- *
- * Fills its container, so drop it into any bounded, relatively-positioned box
- * (or a full-screen section). Pass your own `src`; the pixels are read back off
- * a canvas, so it must be same-origin or CORS-enabled.
- *
- * BLANK — aryank.space
+ * Draws an interactive ASCII logo on a canvas. The source image must be served
+ * from the same origin or allow CORS so the canvas can sample its pixels.
+ * Component source: BLANK, aryank.space.
  */
 
 import { useEffect, useRef } from "react";
@@ -411,7 +401,6 @@ export default function AsciiLogo({
       tabIndex={0}
       aria-label="Scatter and reform the logo. Move across the mark, or press Enter or Space."
     >
-      <style>{styles}</style>
       <canvas ref={canvasRef} aria-hidden="true" />
       <div className="al-logo" style={{ width: `${logoScale}%` }}>
         <img ref={imgRef} src={src} alt="" crossOrigin="anonymous" />
@@ -419,34 +408,3 @@ export default function AsciiLogo({
     </div>
   );
 }
-
-const styles = `
-.al-root {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.al-root canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.al-root .al-logo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-}
-
-.al-root .al-logo img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  display: block;
-  visibility: hidden;
-}
-`;

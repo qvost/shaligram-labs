@@ -29,9 +29,8 @@ export function Research() {
       <section className="archive-hero">
         <span className="section-kicker">The research library</span>
         <h1 data-motion-title>
-          Research on
-          <br />
-          web agents.
+          <span>Research on</span>{" "}
+          <span className="block">web agents.</span>
         </h1>
         <div className="archive-intro">
           <p>Papers, methods, and experimental results from Shaligram Labs.</p>
@@ -44,10 +43,10 @@ export function Research() {
         </div>
         <div className="link-pair research-downloads">
           <a className="button" href={reify.pdf} download>
-            Download Research Paper (PDF) <span aria-hidden="true">↓</span>
+            Download research paper (PDF) <span aria-hidden="true">↓</span>
           </a>
           <a className="text-link" href="/reify_paper.tex" download>
-            Download LaTeX Source <span aria-hidden="true">↓</span>
+            Download LaTeX source <span aria-hidden="true">↓</span>
           </a>
         </div>
       </section>
@@ -120,14 +119,14 @@ export function Research() {
               </div>
               <div className="publication-actions">
                 <Link className="button" href={publicationPath(paper)}>
-                  Read paper <span aria-hidden="true">↗</span>
+                  Read paper
                 </Link>
                 <a href={paper.pdf}>
-                  PDF <span aria-hidden="true">↗</span>
+                  PDF
                 </a>
                 {paper.source && (
                   <a href={paper.source}>
-                    Code <span aria-hidden="true">↗</span>
+                    Code
                   </a>
                 )}
               </div>
@@ -153,7 +152,7 @@ export function Research() {
       <div className="archive-end">
         <LabNote />
         <a className="text-link" href="mailto:qvostwon@gmail.com">
-          Email the lab <span aria-hidden="true">↗</span>
+          Email the lab
         </a>
       </div>
     </div>

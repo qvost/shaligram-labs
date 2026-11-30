@@ -2,17 +2,22 @@ import Link from "next/link";
 import { LabMark } from "@/components/lab-mark";
 import { ManifestoContract } from "@/components/manifesto-contract";
 import { publicationPath, reify } from "@/lib/research";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata = { title: "Manifesto" };
+export const metadata = pageMetadata({
+  title: "Manifesto",
+  description:
+    "Shaligram Labs builds typed tools for web agents and publishes code, methods, measurements, and failed approaches. Read our research principles.",
+  path: "/manifesto",
+});
 
 export default function Page() {
   return (
     <>
       <section className="manifesto-hero section">
         <h1 className="display" data-motion-title>
-          Agents need
-          <br />
-          reliable tools.
+          <span>Agents need</span>{" "}
+          <span className="block">reliable tools.</span>
         </h1>
         <p className="lead">
           We build the interfaces that let agents use websites.
@@ -81,7 +86,7 @@ export default function Page() {
                 className="text-link"
                 href={publicationPath(reify) + "#evaluation"}
               >
-                Read the evaluation <span aria-hidden="true">↗</span>
+                Read the evaluation
               </Link>
             </div>
           </details>
@@ -89,12 +94,12 @@ export default function Page() {
         <section id="our-name">
           <h2 data-motion-title>Shaligram.</h2>
           <p>
-            Our name comes from the stones of Nepal’s Kali Gandaki. We are an
+            Our name comes from the stones of Nepal&apos;s Kali Gandaki. We are an
             independent research venture in Kathmandu.
           </p>
           <p>
             Reify is our first system. It discovers data in websites, infers
-            schemas, and exposes tools for an agent’s current task. The paper
+            schemas, and exposes tools for an agent&apos;s current task. The paper
             and source code document its methods and limits.
           </p>
           <Link className="button" href="/research">

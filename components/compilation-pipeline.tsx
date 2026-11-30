@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -32,7 +32,7 @@ const stages = [
 export function CompilationPipeline() {
   const root = useRef<HTMLElement>(null);
   const track = useRef<HTMLOListElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = root.current;
     const rail = track.current;
     if (!section || !rail) return;
@@ -68,7 +68,7 @@ export function CompilationPipeline() {
     >
       <div className="page-width section-heading">
         <h2 id="pipeline-title" data-motion-title>
-          From signal to system.
+          How Reify compiles tools.
         </h2>
         <span className="mono muted">The compilation pipeline</span>
       </div>
@@ -77,7 +77,6 @@ export function CompilationPipeline() {
           <li key={stage.title} className="pipeline-card">
             <div className="pipeline-index">
               <span>0{index + 1}</span>
-              <span aria-hidden="true">↗</span>
             </div>
             <h3>{stage.title}</h3>
             <pre>{stage.code}</pre>

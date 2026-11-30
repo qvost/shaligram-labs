@@ -1,9 +1,12 @@
 import { Research } from "@/components/research";
-export const metadata = {
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
   title: "Research",
   description:
-    "Research on web agents from Shaligram Labs. Read the Reify paper and inspect its measurements and source code.",
-};
+    "Web agent research by Siddid Pandey, qvost, at Shaligram Labs. Read the Reify paper, inspect its measurements, and download the source materials.",
+  path: "/research",
+});
 export default function Page() {
   return <Research />;
 }

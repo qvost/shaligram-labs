@@ -96,7 +96,7 @@ export const reifyBenchmarks = {
 export const reify: Publication = {
   abstractTitle: "How Reify compiles tools for a task.",
   resources: [
-    { label: "Download LaTeX Source", href: "/reify_paper.tex" },
+    { label: "Download LaTeX source", href: "/reify_paper.tex" },
     {
       label: "Reproducible benchmark method",
       href: "/research/reify/benchmarks.md",
@@ -262,7 +262,7 @@ export const reify: Publication = {
       id: "limitations",
       title: "Limitations.",
       paragraphs: [
-        "Canvas and WebGL applications with no underlying structured traffic provide no API surface for interception. Anti-bot systems can block remote discovery; a local companion depends on an accessible, explicitly shared user session.",
+        "Canvas and WebGL applications with no underlying structured traffic provide no API traffic to intercept. Anti-bot systems can block remote discovery; a local companion depends on an accessible, explicitly shared user session.",
         "Live discovery depends on observed operations, supported protocols, network availability, and authorization. The earlier paper's browser-action labels are historical evaluation names. A local fixture's successful scripted form submission does not prove autonomous completion on an arbitrary website. Reify is a native service; this release has no Cloudflare Workers or WebAssembly adapter.",
       ],
     },

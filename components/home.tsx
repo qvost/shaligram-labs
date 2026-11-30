@@ -16,16 +16,15 @@ export function Home() {
         <div className="lab-hero-grid">
           <div>
             <h2 data-motion-title>
-              Research for
-              <br />
-              web agents.
+              <span>Research for</span>{" "}
+              <span className="block">web agents.</span>
             </h2>
             <p>
-              We investigate how agents use the web, then build the
-              infrastructure that makes those interactions reliable.
+              Shaligram Labs is an independent research lab in Kathmandu,
+              Nepal. We build open tools that let agents use websites.
             </p>
             <Link className="button" href="/research">
-              Explore our research <span aria-hidden="true">↗</span>
+              Explore our research
             </Link>
           </div>
           <InteractiveMark />
@@ -44,7 +43,7 @@ export function Home() {
             <h2 data-motion-title>Research in practice.</h2>
           </div>
           <Link className="text-link" href="/research">
-            Research library <span aria-hidden="true">↗</span>
+            Research library
           </Link>
         </div>
         <article className="featured-paper lab-project">
@@ -68,15 +67,15 @@ export function Home() {
               <Link href="/systems/reify">{reify.name}</Link>
             </h3>
             <p>
-              Our first system turns live websites into focused tools for
-              agents, giving each task an interface it can use.
+              Reify compiles website data and network traffic into typed
+              tools for an agent&apos;s current task.
             </p>
             <div className="link-pair">
               <Link className="text-link" href="/systems/reify">
-                Explore Reify <span aria-hidden="true">↗</span>
+                Explore Reify
               </Link>
               <Link className="text-link" href={publicationPath(reify)}>
-                Read the paper <span aria-hidden="true">↗</span>
+                Read the paper
               </Link>
             </div>
           </div>
@@ -87,9 +86,8 @@ export function Home() {
         <div>
           <span className="section-kicker">Our approach</span>
           <h2 data-motion-title>
-            Built to be
-            <br />
-            understood.
+            <span>Built to be</span>{" "}
+            <span className="block">understood.</span>
           </h2>
         </div>
         <div>
@@ -97,9 +95,13 @@ export function Home() {
             We develop working systems and publish the evidence behind them:
             code, methods, measurements, and the approaches that failed.
           </p>
-          <p>Our work is open to inspection, use, and further research.</p>
+          <p>
+            Siddid Pandey, known online as{" "}
+            <a className="text-link" href="https://github.com/qvost">qvost</a>,
+            builds the lab&apos;s website and develops Reify.
+          </p>
           <Link className="text-link" href="/manifesto">
-            Read our manifesto <span aria-hidden="true">↗</span>
+            Read our manifesto
           </Link>
         </div>
       </section>

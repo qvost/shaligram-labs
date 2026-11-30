@@ -2,7 +2,7 @@
 
 import gsap from "gsap";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type MouseEvent, type RefObject } from "react";
 
 export function usePageCurtain(curtain: RefObject<HTMLDivElement | null>, path: string) {
   const router = useRouter();
@@ -60,7 +60,16 @@ export function usePageCurtain(curtain: RefObject<HTMLDivElement | null>, path: 
     });
   }, [clear, curtain, path]);
 
-  return (event: { preventDefault: () => void }, href: string) => {
+  return (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      (event.currentTarget.target && event.currentTarget.target !== "_self")
+    ) return;
     const cover = curtain.current;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !cover) return;
     if (href === path && !destination.current) return;

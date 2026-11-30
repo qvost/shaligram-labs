@@ -1,14 +1,19 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Shell } from "@/components/shell";
+import { pageMetadata, siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
+  ...pageMetadata({ title: siteTitle, description: siteDescription, path: "/" }),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: "Shaligram Labs | Web agent research",
-    template: "%s · Shaligram Labs",
+    default: siteTitle,
+    template: "%s | Shaligram Labs",
   },
-  description:
-    "Shaligram Labs is an independent research lab in Kathmandu building open tools and infrastructure for web agents.",
+  applicationName: "Shaligram Labs",
+  authors: [{ name: "Siddid Pandey", url: "https://github.com/qvost" }],
+  creator: "Siddid Pandey, qvost",
+  publisher: "Shaligram Labs",
   manifest: "/site.webmanifest",
   icons: {
     icon: [

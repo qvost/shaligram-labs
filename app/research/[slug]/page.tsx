@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { publications, type ResearchSection } from "@/lib/research";
+import { publicationPath, publications, type ResearchSection } from "@/lib/research";
+import { pageMetadata } from "@/lib/seo";
 import { Benchmarks } from "@/components/benchmarks";
 import { Copy } from "@/components/copy";
 import { PaperNavigation } from "@/components/paper-navigation";
@@ -21,7 +22,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const paper = publications.find((item) => item.slug === slug);
   return paper
-    ? { title: `${paper.name} · Research`, description: paper.summary }
+    ? pageMetadata({
+        title: `${paper.name} research paper by ${paper.author}`,
+        description: paper.summary,
+        path: publicationPath(paper),
+      })
     : {};
 }
 
@@ -115,7 +120,7 @@ export default async function Page({
           </div>
           <div className="paper-resources">
             <a className="button" href={paper.pdf} download>
-              Download Research Paper (PDF) <span aria-hidden="true">↓</span>
+              Download research paper (PDF) <span aria-hidden="true">↓</span>
             </a>
             {paper.resources
               .filter((resource) => resource.href.endsWith(".tex"))
@@ -131,12 +136,12 @@ export default async function Page({
               ))}
             {paper.source && (
               <a className="text-link" href={paper.source}>
-                Source code <span aria-hidden="true">↗</span>
+                Source code
               </a>
             )}
             {paper.system && (
               <Link className="text-link" href={paper.system}>
-                Use {paper.name} <span aria-hidden="true">↗</span>
+                Use {paper.name}
               </Link>
             )}
           </div>

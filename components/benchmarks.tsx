@@ -72,7 +72,7 @@ export function Benchmarks({ rows }: { rows: Benchmark[] }) {
             }}
           >
             <option value="success">Success ↓</option>
-            <option value="tokens">Tokens ↑</option>
+            <option value="tokens">Tokens, low to high</option>
             <option value="name">Method A–Z</option>
           </select>
         </label>
@@ -114,7 +114,7 @@ export function Benchmarks({ rows }: { rows: Benchmark[] }) {
       </div>
       <p className="note" role="status">
         {filtered.length} of {rows.length} benchmark methods
-        {query && ` matching “${query}”`}.
+        {query && ` matching "${query}"`}.
       </p>
       <p className="note">
         Cold mount and warm call measure different operations. Warm calls

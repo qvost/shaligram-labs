@@ -17,7 +17,7 @@ export function TradeoffCurve() {
   return (
     <div className="tradeoff-figure">
       <p>
-        Move the budget to inspect the paper’s tradeoff between initial schema
+        Move the budget to inspect the paper&apos;s tradeoff between initial schema
         size and task completion across 20 services.
       </p>
       <svg

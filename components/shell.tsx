@@ -42,7 +42,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <header>
-        <Link className="brand" href="/" onNavigate={(e) => navigate(e, "/")}>
+        <Link className="brand" href="/" onClick={(e) => navigate(e, "/")}>
           <LabMark /> SHALIGRAM LABS
         </Link>
         <nav aria-label="Main navigation">
@@ -57,7 +57,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 path === url || path.startsWith(`${url}/`) ? "page" : undefined
               }
               href={url}
-              onNavigate={(e) => navigate(e, url)}
+              onClick={(e) => navigate(e, url)}
             >
               {label}
             </Link>

@@ -62,7 +62,28 @@ export const reifyMetrics = {
     context: "Earlier Axum microbenchmark",
   },
   profileMount: { value: "9.0 µs", label: "profile mount in earlier paper" },
-  verification: { tests: 1119, failed: 0, date: "30 Nov 2026", revision: "120a878" },
+  verification: {
+    tests: 1319,
+    failed: 0,
+    ignored: 34,
+    date: "11 Dec 2026",
+    source: "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+  },
+};
+
+export const reifyRuntime = {
+  date: "11 Dec 2026",
+  report: "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+  pairs: 5,
+  scoredCalls: 32000,
+  mixedCalls: 12000,
+  cachedCalls: 20000,
+  pacedControlCalls: 2000,
+  errors: 0,
+  cached: {
+    cpu: { baseline: 0.345, candidate: 0.285, reductionPercent: 17.4 },
+    pooledP50: { baseline: 0.625, candidate: 0.550, reductionPercent: 12.0 },
+  },
 };
 
 export const reifyBenchmarks = {
@@ -98,7 +119,11 @@ export const reify: Publication = {
   resources: [
     { label: "Download LaTeX source", href: "/reify_paper.tex" },
     {
-      label: "Reproducible benchmark method",
+      label: "December 11 runtime report and evidence",
+      href: reifyRuntime.report,
+    },
+    {
+      label: "November 30 benchmark method",
       href: "/research/reify/benchmarks.md",
     },
     {
@@ -111,7 +136,7 @@ export const reify: Publication = {
   title:
     "Ephemeral Tool Synthesis for Web Agents with a Wire-Level Description Price",
   summary:
-    "Reify compiles website APIs and documents into typed MCP tools. The November 30 benchmark suites report output parity across 900 task pairs.",
+    "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
   year: 2026,
   category: "Agent infrastructure",
   tags: ["Tool synthesis", "MCP", "Multi-protocol", "Web agents"],
@@ -129,6 +154,7 @@ export const reify: Publication = {
     "The current engine has eight Rust crates and three native binding crates. Its 25 embedded profiles cover 39 read operations. Live Chromium CDP capture, OpenAPI and Swagger synthesis, GraphQL discovery, SSR hydration, and document extraction supply typed tools and automatic sequential workflows.",
     "The earlier 20-app paper evaluation reports 380 initial schema tokens instead of 24,100, with 92.5% task completion versus 89.0% for full static MCP servers. Those author-reported results are distinct from the reproducible reify bench suites below.",
     "Measured on November 30, 2026, the catalog-v1, multi-app-v1, and corpus-v1 suites check 900 task pairs with 100% output parity and zero unexpected errors. Catalog warm p50 is 0.532 ms for Reify MCP and 2.559 ms for Chromium DOM. These controlled local fixtures do not measure completion by an autonomous model on arbitrary websites.",
+    "The December 11, 2026 runtime study completes 32,000 useful calls with zero errors across five alternating pairs: 12,000 mixed calls and 20,000 cached large-document calls, covering JSON and SSE. On cached large documents, median gateway CPU falls from 0.345 to 0.285 ms per call, 17.4% lower, and pooled complete-call p50 falls from 0.625 to 0.550 ms, 12.0% lower. Both frozen builds identify as v0.2.9. No general mixed-throughput or production speedup is demonstrated.",
   ],
   sections: [
     {
@@ -207,7 +233,7 @@ export const reify: Publication = {
     {
       kind: "latency",
       id: "reproducible-bench",
-      title: "Reproducible reify bench evaluation.",
+      title: "Runtime and fixture measurements.",
     },
     { kind: "trace", id: "trace", title: "Illustrative booking workflow." },
     {
@@ -218,9 +244,9 @@ export const reify: Publication = {
         "Documentation revision 120a878 describes eight engine crates: reify-core, reify-transport, reify-probe, reify-synth, reify-server, reify-bridge, reify-telemetry, and reify-cli. The three native binding crates are reify-bindings, reify-python, and reify-node. The embedded catalog has 25 profiles and 39 read operations. Profile matching makes no network requests; executing tools still requires upstream access.",
         "The reify-transport crate pools HTTP/1.1, HTTP/2, and HTTP/3 connections, with replay-safe QUIC 0-RTT early data for eligible anonymous reads. Credentials, bodies, and mutations are excluded from early flight. Dual-stack Happy Eyeballs dialing and UDP-blackhole fallback preserve reachability.",
         "HTTP-aware concurrent Stale-While-Revalidate caching and adaptive circuit breaking manage upstream load. A 64-partition multi-tenant Auth Vault isolates credentials using --tenant-tokens and X-Reify-Tenant. OpenTelemetry OTLP export and Prometheus /metrics are opt-in.",
-        "Native Python bindings use PyO3 abi3. Node bindings use napi-rs and generated TypeScript declarations. The package verifier passed 22 shared Rust tests, 14 tests against the Python wheel, the same 14 after a source rebuild, and 14 Node tests. These development-package checks are separate from release CLI timings. Signed community profiles require configured registry trust.",
+        "Native Python bindings use PyO3 abi3. Node bindings use napi-rs and generated TypeScript declarations. The November 30 package verifier passed 22 shared Rust tests, 14 tests against the Python wheel, the same 14 after a source rebuild, and 14 Node tests. These development-package checks are separate from release CLI timings. Signed community profiles require configured registry trust.",
         "The reify install command connects Cursor, Claude Code, Windsurf, and OpenCode. The Chrome companion shares browser credentials explicitly through the loopback reify-bridge, scoped to the upstream host. Passive recovery attempts live discovery after eligible 404 or drift failures and invalidates cached profiles. The reify watch daemon also runs canary checks. Recovery cannot guarantee compatibility after every API change.",
-        "Release verification at documentation revision 120a878 reports 1,119 passing Rust workspace tests and zero failures. The measured code revision is e243e52. Its Fat-LTO binary is 24,216,304 bytes with SHA-256 08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f. These are upstream verification records, not Rust tests rerun by this website.",
+        "The December 11 workspace verification reports 1,319 passing Rust tests, zero failures, and 34 ignored opt-in tests. Clippy with warnings denied and formatting passed. The ignored tests were not executed. These are upstream verification records, not Rust tests rerun by this website. The November 30 fixture timings remain tied to code revision e243e52 and its 24,216,304-byte Fat-LTO binary, SHA-256 08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f.",
       ],
     },
     {
@@ -250,6 +276,7 @@ export const reify: Publication = {
       id: "measurement-notes",
       title: "Measurement scope.",
       paragraphs: [
+        "The December 11 comparison uses frozen current-baseline and document-formatting candidate builds, both v0.2.9, rather than two public release tags. Its 32,000 scored calls exclude a separate 2,000-call paced investigation. The report retains two original mixed-stratum regression guard signals. The paced investigation found no material measured regression on those paths but does not replace the original score. Shared-host synthetic measurements do not establish production capacity or WAN performance.",
         "The earlier paper's 4.15 µs in-process Axum router sample excludes browser startup, network sockets, upstream API calls, and retries. Its 9.0 µs profile figure excludes process startup, catalog initialization, and socket binding. Neither is a November 30 end-to-end measurement.",
         "The earlier paper reports a 58.2× optimization ratio. A separate repository audit records 342.3 to 5.9 µs across five alternating runs, with optimized averages between 4.2 and 6.1 µs. That aggregate differs from the 4.15 µs sample. Dividing 342.3 by 4.15 does not reproduce the reported ratio.",
         "The November 30 suites use Chrome/156.0.8078.4 on Linux x86-64 with 16 logical CPUs. Each uses five alternating trials, twenty warm tasks per fixture per trial, and 100 ms pacing outside timed calls. The 100 catalog, 400 multi-app, and 400 corpus pairs all have matching outputs and zero unexpected errors. The deliberate drift-fixture 404 is a recovery check, not an unexpected error.",

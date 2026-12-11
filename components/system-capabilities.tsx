@@ -40,16 +40,18 @@ export function SystemCapabilities() {
           <code>reify install</code> connects Cursor, Claude Code, Windsurf, and
           OpenCode. Passive 404 and drift recovery attempts live discovery and
           invalidates cached profiles. <code>reify watch</code> also runs canary
-          checks. Binding verification passed 22 Rust tests, 14 Python wheel
-          tests, 14 Python source-rebuild tests, and 14 Node tests.
+          checks. November 30 binding verification passed 22 Rust tests,
+          14 Python wheel tests, 14 Python source-rebuild tests, and 14 Node tests.
         </p>
         <span className="mono">
           {reifyMetrics.verification.tests.toLocaleString("en-US")} passing Rust tests /{" "}
           {reifyMetrics.verification.failed} failed
           <br />
           <span className="muted">
-            {reifyMetrics.verification.revision} / {reifyMetrics.verification.date}
+            {reifyMetrics.verification.ignored} ignored, not run / {reifyMetrics.verification.date}
           </span>
+          <br />
+          <a href={reifyMetrics.verification.source}>Verification receipt</a>
         </span>
       </div>
     </div>

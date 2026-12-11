@@ -1,0 +1,24 @@
+
+noUncaughtExceptions was violated:
+
+as of 00:00.000, it should always be the case that:
+
+() => uncaughtExceptions.current.every((e) => !e.startsWith("Uncaught") 
+  || e.startsWith("Uncaught (in promise)"))
+
+however at 00:00.000:
+
+uncaughtExceptions = 
+  - "Uncaught ChunkLoadError: Loading chunk 977 failed.\n    at r.f.j (https://shaligram-labs.localhost:8443/_next/static/chunks/webpack-74c939c87fa0092a.js:243:32)\n    at (https://shaligram-labs.localhost:8443/_next/static/chunks/webpack-74c939c87fa0092a.js:123:80)\n    at r.e (https://shaligram-labs.localhost:8443/_next/static/chunks/webpack-74c939c87fa0092a.js:123:56)\n    at c (https://shaligram-labs.localhost:8443/_next/static/chunks/493-f46ab8a0644f7d5d.js:7912:298)\n    at (https://shaligram-labs.localhost:8443/_next/static/chunks/493-f46ab8a0644f7d5d.js:9420:18)\n    at t (https://shaligram-labs.localhost:8443/_next/static/chunks/493-f46ab8a0644f7d5d.js:9561:9)"
+
+
+Test finished, finding 1 violation!
+
+Inspect the test results using:
+
+  bombadil browser inspect docs/verification/reify-stats-2026-12-12/bombadil-mobile.bin
+
+Reproduce this test using:
+
+  bombadil browser test 'https://shaligram-labs.localhost:8443/systems/reify#bench' docs/verification/reify-stats-2026-12-12/scoped-spec.mjs --width 390 --height 844 --allow-url 'https://shaligram-labs.localhost:8443/systems/reify*' --headless --reproduce docs/verification/reify-stats-2026-12-12/bombadil-mobile.bin
+

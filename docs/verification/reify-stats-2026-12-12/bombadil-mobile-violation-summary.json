@@ -1,0 +1,49 @@
+{
+  "states": 1,
+  "actions": {
+    "initial": 1
+  },
+  "violations": [
+    {
+      "index": 0,
+      "violations": [
+        {
+          "name": "noUncaughtExceptions",
+          "violation": {
+            "Always": {
+              "violation": {
+                "False": {
+                  "time": 1797031074323930,
+                  "condition": "() => uncaughtExceptions.current.every((e) => !e.startsWith(\"Uncaught\") \n  || e.startsWith(\"Uncaught (in promise)\"))",
+                  "snapshots": [
+                    {
+                      "index": 10,
+                      "name": "uncaughtExceptions",
+                      "value": [
+                        "Uncaught ChunkLoadError: Loading chunk 977 failed.\n    at r.f.j (https://shaligram-labs.localhost:8443/_next/static/chunks/webpack-74c939c87fa0092a.js:243:32)\n    at (https://shaligram-labs.localhost:8443/_next/static/chunks/webpack-74c939c87fa0092a.js:123:80)\n    at r.e (https://shaligram-labs.localhost:8443/_next/static/chunks/webpack-74c939c87fa0092a.js:123:56)\n    at c (https://shaligram-labs.localhost:8443/_next/static/chunks/493-f46ab8a0644f7d5d.js:7912:298)\n    at (https://shaligram-labs.localhost:8443/_next/static/chunks/493-f46ab8a0644f7d5d.js:9420:18)\n    at t (https://shaligram-labs.localhost:8443/_next/static/chunks/493-f46ab8a0644f7d5d.js:9561:9)"
+                      ],
+                      "time": 1797031074323930
+                    }
+                  ]
+                }
+              },
+              "subformula": {
+                "Thunk": {
+                  "function": "() => uncaughtExceptions.current.every((e) => !e.startsWith(\"Uncaught\") \n  || e.startsWith(\"Uncaught (in promise)\"))",
+                  "negated": false
+                }
+              },
+              "start": 1797031074323930,
+              "end": null,
+              "time": 1797031074323930
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "urls": [
+    "https://shaligram-labs.localhost:8443/systems/reify#bench"
+  ],
+  "completedAtTimeLimit": false
+}

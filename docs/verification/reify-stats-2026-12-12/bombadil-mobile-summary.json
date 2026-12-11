@@ -1,0 +1,15 @@
+{
+  "states": 181,
+  "actions": {
+    "initial": 1,
+    "ScrollDown": 165,
+    "Click": 12,
+    "ScrollUp": 3
+  },
+  "violations": [],
+  "urls": [
+    "https://shaligram-labs.localhost:8443/systems/reify#bench"
+  ],
+  "completedAtTimeLimit": true,
+  "instrumentation": "inline only; external bundle unchanged"
+}

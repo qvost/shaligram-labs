@@ -68,7 +68,8 @@ export function Home() {
             </h3>
             <p>
               Reify compiles website data and network traffic into typed
-              tools for an agent&apos;s current task.
+              tools for an agent&apos;s current task. The December 11 runtime
+              study validates 32,000 complete useful calls with zero errors.
             </p>
             <div className="link-pair">
               <Link className="text-link" href="/systems/reify">

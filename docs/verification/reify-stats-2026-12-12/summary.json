@@ -1,0 +1,23 @@
+{
+  "production_build": "passed",
+  "lint": "passed",
+  "typescript": "passed",
+  "page_viewport_checks": 18,
+  "local_link_checks": 26,
+  "keyboard": [
+    "latency arrows/Home/End",
+    "visible focus",
+    "horizontal table scroll",
+    "native disclosure Enter"
+  ],
+  "archive_search_cached": "1 updated publication",
+  "public_report_opened": true,
+  "public_verification_receipt_opened": true,
+  "site_source_only": "Shaligram Labs",
+  "historical_assets_changed": false,
+  "styles_or_dependencies_changed": false,
+  "new_commits": false,
+  "new_pushes": false,
+  "deployments": false,
+  "gap": "Intermittent local ChunkLoadError, absent on retained replay and fresh system-page session. Root cause unresolved. Full external-script instrumentation unverified."
+}

@@ -1,0 +1,106 @@
+{
+  "#main": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/research": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/systems/reify": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/manifesto": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#selected-research": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/research/reify": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/research/reify/benchmarks.md": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/research/reify/performance.md": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/paper.pdf": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/reify_paper.tex": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#abstract": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#method": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#tradeoff": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#evaluation": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#reproducible-bench": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#trace": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#implementation": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#negative-results": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#measurement-notes": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#limitations": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#citation": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#working-interfaces": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#measured-results": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "#our-name": {
+    "exists": true,
+    "anchorValid": true
+  },
+  "/research/reify#evaluation": {
+    "exists": true,
+    "anchorValid": true
+  }
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { reifyBenchmarks, reifyMetrics } from "@/lib/research";
+import { reifyBenchmarks, reifyRuntime } from "@/lib/research";
 import { Copy } from "./copy";
 import { IntegrationTabs } from "./research-controls";
 
@@ -53,6 +53,59 @@ export function LatencyBench() {
 
   return (
     <div className="latency-bench">
+      <h3>Cached large-document formatting.</h3>
+      <p className="bench-context">
+        December 11, 2026. {reifyRuntime.pairs} alternating pairs completed{" "}
+        {reifyRuntime.scoredCalls.toLocaleString("en-US")} scored useful calls
+        with {reifyRuntime.errors} errors: {reifyRuntime.mixedCalls.toLocaleString("en-US")} mixed
+        calls and {reifyRuntime.cachedCalls.toLocaleString("en-US")} cached
+        large-document calls. JSON and SSE are both represented.
+      </p>
+      <div
+        className="table-scroll"
+        role="region"
+        aria-label="December 11 cached large-document measurements"
+        tabIndex={0}
+      >
+        <table className="[&_th]:border-0 [&_td]:border-0">
+          <thead>
+            <tr>
+              <th scope="col">Cached large documents</th>
+              <th scope="col">Current baseline</th>
+              <th scope="col">Formatting candidate</th>
+              <th scope="col">Reduction</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Median gateway CPU (ms/call)</th>
+              <td>{reifyRuntime.cached.cpu.baseline.toFixed(3)}</td>
+              <td>{reifyRuntime.cached.cpu.candidate.toFixed(3)}</td>
+              <td>{reifyRuntime.cached.cpu.reductionPercent.toFixed(1)}%</td>
+            </tr>
+            <tr>
+              <th scope="row">Pooled complete-call p50 (ms)</th>
+              <td>{reifyRuntime.cached.pooledP50.baseline.toFixed(3)}</td>
+              <td>{reifyRuntime.cached.pooledP50.candidate.toFixed(3)}</td>
+              <td>{reifyRuntime.cached.pooledP50.reductionPercent.toFixed(1)}%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p className="note">
+        Both frozen builds identify as v0.2.9. This compares the current
+        baseline with a formatting optimization. The gains apply to cached
+        large documents on the synthetic workload. Mixed throughput remained
+        admission-limited; no production speedup was demonstrated.
+      </p>
+      <p className="note">
+        Two original mixed-stratum regression guard signals remain in the
+        report. A separate {reifyRuntime.pacedControlCalls.toLocaleString("en-US")}-call
+        paced investigation found no material measured regression on those
+        paths. It is excluded from the scored sample. <a href={reifyRuntime.report}>
+          Read the runtime report and evidence
+        </a>.
+      </p>
       <div className="inspector-heading">
         <code>reify bench</code>
         <span>{reifyBenchmarks.date} / code {reifyBenchmarks.codeRevision}</span>
@@ -117,7 +170,7 @@ export function LatencyBench() {
           <strong>Fat LTO</strong> release binary
         </span>
         <span>
-          <strong>{reifyMetrics.verification.tests.toLocaleString("en-US")}</strong> workspace tests passing
+          <strong>5</strong> alternating fixture trials
         </span>
       </div>
       <p className="note">
@@ -244,7 +297,7 @@ export function LatencyBench() {
       </details>
       <div className="bench-sources">
         <a href="/research/reify/benchmarks.md">
-          Benchmark method and evidence
+          November 30 benchmark method and evidence
         </a>
         <a href="/research/reify/performance.md">
           In-process performance audit

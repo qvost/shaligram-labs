@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { publicationPath, reify, reifyBenchmarks, reifyMetrics } from "@/lib/research";
+import { publicationPath, reify, reifyMetrics, reifyRuntime } from "@/lib/research";
 import { Copy } from "./copy";
 import { Wire } from "./wire";
 import { IntegrationTabs } from "./research-controls";
@@ -64,19 +64,19 @@ const clients: Array<keyof typeof snippets> = [
 
 const metrics = [
   {
-    value: "900/900",
-    label: "fixture task pairs with output parity",
-    context: "catalog, multi-app, and corpus suites",
+    value: reifyRuntime.scoredCalls.toLocaleString("en-US"),
+    label: "scored complete useful calls",
+    context: "five alternating pairs / zero errors",
   },
   {
-    value: `${reifyBenchmarks.warm[0].reify.p50.toFixed(3)} ms`,
-    label: "catalog-v1 warm p50",
-    context: "vs 2.559 ms Chromium DOM",
+    value: `${reifyRuntime.cached.cpu.reductionPercent.toFixed(1)}%`,
+    label: "less gateway CPU on cached large documents",
+    context: "0.345 to 0.285 ms per call",
   },
   {
     value: reifyMetrics.verification.tests.toLocaleString("en-US"),
     label: "passing Rust workspace tests",
-    context: "upstream verification / 120a878",
+    context: `${reifyMetrics.verification.date} / ${reifyMetrics.verification.ignored} ignored`,
   },
 ];
 
@@ -128,8 +128,9 @@ export function Quickstart() {
           ))}
         </div>
         <p className="note">
-          November 30 release records. The earlier paper&apos;s schema-token
-          and task-completion results are a separate evaluation.
+          December 11 synthetic JSON/SSE workload. Cached-document pooled
+          complete-call p50 fell 12.0%. No mixed-throughput or production speedup
+          was demonstrated. <a href={reifyRuntime.report}>Read the runtime report</a>.
         </p>
         <Wire compact />
       </section>

@@ -1,0 +1,20 @@
+[
+  {
+    "path": "docs/performance/evidence/measured-runtime-2026-12-11/result-analysis.json",
+    "sha256": "e7a22c1aa6cf73f214cae49e077981a848498b6917af3798eda878cd06d0484f",
+    "matchesManifest": true
+  },
+  {
+    "path": "docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+    "sha256": "99d34179fe1210242ae8480134d119b2c2cdc1c4d561c0a24234b11d611523da",
+    "matchesManifest": true
+  },
+  {
+    "path": "/home/qvost/Projects/reify/docs/performance/measured-runtime-2026-12-11.md",
+    "sha256": "36ce651b954d7fdbfcb4f94cfe06c1fd854f084a149cf0f5271286753b97b20a"
+  },
+  {
+    "path": "/home/qvost/Projects/reify/docs/performance/README.md",
+    "sha256": "ae52b386cdb8a47aca20a9a68ad3809b6b18793f73ca4212fc1242613c76363d"
+  }
+]

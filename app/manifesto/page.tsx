@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { LabMark } from "@/components/lab-mark";
 import { ManifestoContract } from "@/components/manifesto-contract";
-import { publicationPath, reify } from "@/lib/research";
+import { publicationPath, reify, reifyRuntime } from "@/lib/research";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -78,9 +78,10 @@ export default function Page() {
                 ))}
               </div>
               <p className="note">
-                Author-reported paper results. Profile mount time excludes
+                Earlier author-reported paper results. Profile mount time excludes
                 process startup and network I/O; task completion is measured
-                separately.
+                separately. The December 11 runtime study validates 32,000
+                complete useful calls with zero errors.
               </p>
               <Link
                 className="text-link"
@@ -88,6 +89,10 @@ export default function Page() {
               >
                 Read the evaluation
               </Link>
+              {" "}
+              <a className="text-link" href={reifyRuntime.report}>
+                Read the runtime report
+              </a>
             </div>
           </details>
         </section>

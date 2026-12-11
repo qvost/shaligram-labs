@@ -1,0 +1,869 @@
+[
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/",
+    "clientWidth": 1425,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": false,
+    "hasNewCallCount": true,
+    "hasNewCpu": false,
+    "hasNewLatency": false,
+    "metadata": "Shaligram Labs is an independent research lab in Kathmandu, Nepal. Siddid Pandey, known online as qvost, develops open tools for web agents, including Reify.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/",
+    "reportLinks": [],
+    "scrollWidth": 1425,
+    "tableWidths": [],
+    "width": 1440
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/systems/reify",
+    "clientWidth": 1425,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/systems/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+        "label": "Verification receipt"
+      }
+    ],
+    "scrollWidth": 1425,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 1207,
+        "width": 1207
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/research",
+    "clientWidth": 1425,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": false,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": false,
+    "metadata": "Web agent research by Siddid Pandey, qvost, at Shaligram Labs. Read the Reify paper, inspect its measurements, and download the source materials.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/research",
+    "reportLinks": [],
+    "scrollWidth": 1425,
+    "tableWidths": [],
+    "width": 1440
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/research/reify",
+    "clientWidth": 1425,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/research/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "December 11 runtime report and evidence"
+      }
+    ],
+    "scrollWidth": 1425,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 886,
+        "width": 886
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 886,
+        "width": 886
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 886,
+        "width": 886
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 886,
+        "width": 886
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 886,
+        "width": 886
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/manifesto",
+    "clientWidth": 1425,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": false,
+    "hasNewLatency": false,
+    "metadata": "Shaligram Labs builds typed tools for web agents and publishes code, methods, measurements, and failed approaches. Read our research principles.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/manifesto",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      }
+    ],
+    "scrollWidth": 1425,
+    "tableWidths": [],
+    "width": 1440
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/systems/reify",
+    "clientWidth": 1425,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+        "label": "Verification receipt"
+      }
+    ],
+    "scrollWidth": 1425,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 1207,
+        "width": 1207
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 1207,
+        "width": 1207
+      }
+    ],
+    "width": 1440
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/",
+    "clientWidth": 753,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": false,
+    "hasNewCallCount": true,
+    "hasNewCpu": false,
+    "hasNewLatency": false,
+    "metadata": "Shaligram Labs is an independent research lab in Kathmandu, Nepal. Siddid Pandey, known online as qvost, develops open tools for web agents, including Reify.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/",
+    "reportLinks": [],
+    "scrollWidth": 753,
+    "tableWidths": [],
+    "width": 768
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/systems/reify",
+    "clientWidth": 753,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/systems/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+        "label": "Verification receipt"
+      }
+    ],
+    "scrollWidth": 753,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 628,
+        "width": 628
+      }
+    ],
+    "width": 768
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/research",
+    "clientWidth": 753,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": false,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": false,
+    "metadata": "Web agent research by Siddid Pandey, qvost, at Shaligram Labs. Read the Reify paper, inspect its measurements, and download the source materials.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/research",
+    "reportLinks": [],
+    "scrollWidth": 753,
+    "tableWidths": [],
+    "width": 768
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/research/reify",
+    "clientWidth": 753,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/research/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "December 11 runtime report and evidence"
+      }
+    ],
+    "scrollWidth": 753,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 562,
+        "width": 440
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 440
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 620,
+        "width": 440
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 440
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 540,
+        "width": 440
+      }
+    ],
+    "width": 768
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/manifesto",
+    "clientWidth": 753,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": false,
+    "hasNewLatency": false,
+    "metadata": "Shaligram Labs builds typed tools for web agents and publishes code, methods, measurements, and failed approaches. Read our research principles.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/manifesto",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      }
+    ],
+    "scrollWidth": 753,
+    "tableWidths": [],
+    "width": 768
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/systems/reify",
+    "clientWidth": 753,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+        "label": "Verification receipt"
+      }
+    ],
+    "scrollWidth": 753,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 628,
+        "width": 628
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 628,
+        "width": 628
+      }
+    ],
+    "width": 768
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/",
+    "clientWidth": 375,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": false,
+    "hasNewCallCount": true,
+    "hasNewCpu": false,
+    "hasNewLatency": false,
+    "metadata": "Shaligram Labs is an independent research lab in Kathmandu, Nepal. Siddid Pandey, known online as qvost, develops open tools for web agents, including Reify.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/",
+    "reportLinks": [],
+    "scrollWidth": 375,
+    "tableWidths": [],
+    "width": 390
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/systems/reify",
+    "clientWidth": 375,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/systems/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+        "label": "Verification receipt"
+      }
+    ],
+    "scrollWidth": 375,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 562,
+        "width": 297
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 297
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 620,
+        "width": 297
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 297
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 540,
+        "width": 297
+      }
+    ],
+    "width": 390
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/research",
+    "clientWidth": 375,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": false,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": false,
+    "metadata": "Web agent research by Siddid Pandey, qvost, at Shaligram Labs. Read the Reify paper, inspect its measurements, and download the source materials.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/research",
+    "reportLinks": [],
+    "scrollWidth": 375,
+    "tableWidths": [],
+    "width": 390
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/research/reify",
+    "clientWidth": 375,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/research/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "December 11 runtime report and evidence"
+      }
+    ],
+    "scrollWidth": 375,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 562,
+        "width": 297
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 297
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 620,
+        "width": 297
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 297
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 540,
+        "width": 297
+      }
+    ],
+    "width": 390
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/manifesto",
+    "clientWidth": 375,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": false,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": false,
+    "hasNewLatency": false,
+    "metadata": "Shaligram Labs builds typed tools for web agents and publishes code, methods, measurements, and failed approaches. Read our research principles.",
+    "newCellBorders": [],
+    "overflow": false,
+    "path": "/manifesto",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      }
+    ],
+    "scrollWidth": 375,
+    "tableWidths": [],
+    "width": 390
+  },
+  {
+    "bodyColor": "rgb(229, 227, 220)",
+    "brokenImages": [],
+    "canonical": "https://shaligramlabs.vercel.app/systems/reify",
+    "clientWidth": 375,
+    "duplicateIds": [],
+    "fonts": "loaded",
+    "h1": 1,
+    "hasHistoricalFixture": true,
+    "hasHistoricalPaper": true,
+    "hasNewCallCount": true,
+    "hasNewCpu": true,
+    "hasNewLatency": true,
+    "metadata": "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "newCellBorders": [
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px",
+      "0px"
+    ],
+    "overflow": false,
+    "path": "/reify",
+    "reportLinks": [
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+        "label": "Read the runtime report and evidence"
+      },
+      {
+        "href": "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+        "label": "Verification receipt"
+      }
+    ],
+    "scrollWidth": 375,
+    "tableWidths": [
+      {
+        "label": "December 11 cached large-document measurements",
+        "scrollWidth": 562,
+        "width": 297
+      },
+      {
+        "label": "catalog-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 297
+      },
+      {
+        "label": "multi-app-v1 warm latency",
+        "scrollWidth": 620,
+        "width": 297
+      },
+      {
+        "label": "corpus-v1 warm latency",
+        "scrollWidth": 540,
+        "width": 297
+      },
+      {
+        "label": "Benchmark context and input classification",
+        "scrollWidth": 540,
+        "width": 297
+      }
+    ],
+    "width": 390
+  }
+]

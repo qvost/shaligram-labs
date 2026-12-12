@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { publicationPath, reify, reifyMetrics, reifyRuntime } from "@/lib/research";
+import { publicationPath, reify, reifyMetrics, reifyRelease, reifyRuntime } from "@/lib/research";
 import { Copy } from "./copy";
 import { Wire } from "./wire";
 import { IntegrationTabs } from "./research-controls";
@@ -16,7 +16,7 @@ const nativeExamples = {
   CLI: {
     code: 'reify https://news.ycombinator.com "search stories"\nreify profiles\nreify watch --help',
     href: "crates/reify-cli",
-    note: "Install the CLI from the repository, then mount a task or inspect available profiles and canary options.",
+    note: "Install the v0.2.10 CLI archive or build the tagged source, then mount a task or inspect available profiles and canary options.",
   },
   Rust: {
     code: 'use reify_core::domain::{AuthContext, Target};\nuse reify_synth::SynthEngine;\n\nlet target = Target::new("https://example.com", Some("read docs".into()))?;\nlet catalog = SynthEngine::new().synthesize(\n    &target, &[], &AuthContext::default(),\n)?;\n// No captures: semantic document tools. No network I/O.',
@@ -26,12 +26,12 @@ const nativeExamples = {
   "Python (PyO3)": {
     code: 'import json\nimport reify\n\ncatalog = json.loads(reify.synthesize_json(\n    "https://example.com", "[]", "read docs"\n))\nprint(catalog["tools"])',
     href: "bindings/python",
-    note: "Build and install the abi3 wheel from bindings/python first. Compiler inputs and outputs are explicit UTF-8 JSON strings.",
+    note: "Install the matching v0.2.10 abi3 wheel from GitHub Releases or build bindings/python. Compiler inputs and outputs are explicit UTF-8 JSON strings.",
   },
   "TypeScript (NAPI-RS)": {
     code: 'import { synthesizeJson } from "@shaligram/reify";\n\nconst catalogJson = synthesizeJson(\n  "https://example.com", "[]", "read docs"\n);\n// JSON string returned by the native Rust compiler.\nconsole.log(catalogJson);',
     href: "bindings/node",
-    note: "Build and install the native source package in bindings/node first. The package includes generated TypeScript declarations.",
+    note: "Install the v0.2.10 native package for your platform from GitHub Releases or build bindings/node. It includes generated TypeScript declarations.",
   },
 };
 type Language = keyof typeof nativeExamples;
@@ -43,23 +43,36 @@ const languages: Language[] = [
 ];
 
 const setup =
-  "cargo install --locked --path crates/reify-cli\nreify serve";
+  "cargo install --locked --path crates/reify-cli\nreify --version\nreify serve";
 const mount = 'reify https://news.ycombinator.com "search stories"';
 const snippets = {
-  "Claude Code":
-    "reify install --agent claude --local --dry-run\nreify install --agent claude --local",
-  Cursor:
-    "reify install --agent cursor --local --dry-run\nreify install --agent cursor --local",
-  Windsurf:
-    "reify install --agent windsurf --local --dry-run\nreify install --agent windsurf --local",
-  OpenCode:
-    "reify install --agent opencode --local --dry-run\nreify install --agent opencode --local",
+  "Claude Code": {
+    code: "reify install --agent claude --local --dry-run\nreify install --agent claude --local",
+    note: "Claude Code 2.1.319 passed bootstrap, a useful call and a controlled error using a local deterministic provider.",
+  },
+  Cursor: {
+    code: "reify install --agent cursor --local --dry-run\nreify install --agent cursor --local",
+    note: "The installer writes Cursor configuration. Its runtime was unavailable for release verification.",
+  },
+  Windsurf: {
+    code: "reify install --agent windsurf --global --dry-run\nreify install --agent windsurf --global",
+    note: "Windsurf requires user-scoped configuration. Its runtime was unavailable for release verification.",
+  },
+  OpenCode: {
+    code: "reify install --agent opencode --local --dry-run\nreify install --agent opencode --local",
+    note: "Set mcp.servers.reify.codemode to false in opencode.json. OpenCode 2.2.7 passed with native tools and a local deterministic provider. Default Code Mode remains unverified.",
+  },
+  Codex: {
+    code: '# Add to ~/.codex/config.toml\n[mcp_servers.reify]\nurl = "http://127.0.0.1:8080/mcp"\nenabled_tools = ["reify", "reify_call"]',
+    note: "Codex CLI 0.172.0 passed with manual HTTP MCP configuration and a local deterministic provider. The installer has no Codex target. Keep your normal tool approval policy.",
+  },
 };
 const clients: Array<keyof typeof snippets> = [
   "Claude Code",
   "Cursor",
   "Windsurf",
   "OpenCode",
+  "Codex",
 ];
 
 const metrics = [
@@ -111,8 +124,8 @@ export function Quickstart() {
                 Read the paper
               </Link>
               {reify.source && (
-                <a className="text-link" href={reify.source}>
-                  Browse source
+                <a className="text-link" href={reifyRelease.url}>
+                  Download v{reifyRelease.version}
                 </a>
               )}
             </div>
@@ -163,12 +176,40 @@ export function Quickstart() {
         <div className="section-heading">
           <h2 data-motion-title>Get started locally.</h2>
         </div>
-        <div className="system-setup">
+        <div className="integration" id="release">
+          <h3>Reify v{reifyRelease.version}</h3>
+          <p>
+            Download a CLI archive for Linux, macOS or Windows, or a Python wheel
+            or Node native package for your platform. The GitHub release includes
+            all 23 assets and their checksums. Python and Node packages are not
+            published to PyPI or npm.
+          </p>
+          <div className="link-pair">
+            <a href={reifyRelease.url}>Download v{reifyRelease.version}</a>
+            <a href={reifyRelease.checksums}>SHA-256 checksums</a>
+            <a href={reifyRelease.report}>Release verification</a>
+          </div>
+          <p>
+            Selected npm metadata now reads the real distribution tags and their
+            exact latest manifest within the existing response limits. MCP
+            bootstrap returns the mount and schema in text as well as structured
+            content, so clients that forward text can make the next call.
+          </p>
+          <p className="note">
+            The frozen Algolia fresh-discovery task still fails. Both npm tasks
+            pass, but the historical public-site score remains 19/21 because the
+            full suite was not rescored. Full npm metadata and version history
+            retain the 4 MiB response cap. HTTP/3 duplex uploads remain a follow-up.
+          </p>
+        </div>
+        <div className="system-setup integration">
           <div>
             <h3>Start the gateway</h3>
             <p>
-              From the root of the Reify checkout, install the CLI from source
-              and start the gateway at <code>http://127.0.0.1:8080/mcp</code>.
+              Extract the downloaded CLI, add it to your PATH, then run{" "}
+              <code>reify serve</code>. To build from source, run these commands
+              from a checkout of <code>v{reifyRelease.version}</code>. The gateway
+              serves <code>http://127.0.0.1:8080/mcp</code>.
             </p>
             <div className="code-block">
               <Copy value={setup} />
@@ -191,8 +232,8 @@ export function Quickstart() {
         <div className="integration native-integration">
           <h3>Choose your entry point</h3>
           <p>
-            The CLI and native bindings use the same Rust core. Python and Node
-            packages are available as source builds.
+            The CLI and native bindings use the same Rust core. Install a native
+            package from the release or build it from source.
           </p>
           <IntegrationTabs
             options={languages}
@@ -222,10 +263,10 @@ export function Quickstart() {
         <div className="integration">
           <h3>Connect an agent</h3>
           <p>
-            Preview the configuration with <code>--dry-run</code>. Run the
-            second command to save it. Keep the gateway running separately.
-            The client must support MCP revision <code>2026-07-28</code> and
-            per-request metadata.
+            Keep the gateway running separately. Installer commands preview the
+            configuration with <code>--dry-run</code> before saving it. Codex uses
+            manual HTTP configuration. Clients bootstrap through <code>reify</code>
+            {" "}and pass the returned mount token to <code>reify_call</code>.
           </p>
           <IntegrationTabs
             options={clients}
@@ -240,9 +281,14 @@ export function Quickstart() {
             aria-labelledby={`${integrationPanelId}-tab-${clients.indexOf(client)}`}
             tabIndex={0}
           >
-            <Copy key={client} value={snippets[client]} />
-            <pre>{snippets[client]}</pre>
+            <Copy key={client} value={snippets[client].code} />
+            <pre>{snippets[client].code}</pre>
           </div>
+          <p className="note">{snippets[client].note}</p>
+          <p className="note">
+            Cursor, Windsurf and Claude Desktop runtimes remain unverified.{" "}
+            <a href={reifyRelease.clients}>Read the tested client matrix</a>.
+          </p>
           {reify.source && (
             <a
               className="text-link"

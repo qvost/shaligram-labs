@@ -1,0 +1,11 @@
+{
+  "client": "Copy\n# Add to ~/.codex/config.toml\n[mcp_servers.reify]\nurl = \"http://127.0.0.1:8080/mcp\"\nenabled_tools = [\"reify\", \"reify_call\"]",
+  "fits": true,
+  "selected": "Codex",
+  "url": "https://shaligramlabs.vercel.app/systems/reify",
+  "version": "Reify v0.2.10",
+  "viewport": {
+    "height": 844,
+    "width": 390
+  }
+}

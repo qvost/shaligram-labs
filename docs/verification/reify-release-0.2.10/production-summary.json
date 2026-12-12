@@ -1,0 +1,86 @@
+{
+  "production_url": "https://shaligramlabs.vercel.app/systems/reify",
+  "deployment_url": "https://shaligramlabs-gti01dlg3-qvost.vercel.app",
+  "deployment_id": "dpl_8yMsPzL81grrx8tESk7SwJeaq8QP",
+  "deployment_status": "READY",
+  "source_head": "04a63294bbacd17541a92b25839b2b90e53ac89c",
+  "release": "v0.2.10",
+  "source_files": [
+    "components/quickstart.tsx",
+    "components/system-capabilities.tsx",
+    "lib/research.ts"
+  ],
+  "production_checks": {
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 1000
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "no_horizontal_overflow": true,
+    "workspace_tests": "1,331 passing / 0 failed / 35 ignored",
+    "binding_counts": "29 Rust / 16 Python wheel / 16 Python source rebuild / 15 Node",
+    "client_tabs": [
+      "Claude Code",
+      "Cursor",
+      "Windsurf",
+      "OpenCode",
+      "Codex"
+    ],
+    "operated_client_panels": [
+      "Windsurf global installer",
+      "OpenCode native tools note",
+      "Codex manual HTTP configuration"
+    ],
+    "release_section_borders": 0,
+    "browser_errors": 0
+  },
+  "local_viewport_widths": [
+    1440,
+    768,
+    390,
+    320
+  ],
+  "local_bombadil": {
+    "desktop": {
+      "states": 200,
+      "actions": {
+        "initial": 1,
+        "ScrollDown": 142,
+        "Click": 53,
+        "ScrollUp": 4
+      },
+      "violations": 0
+    },
+    "mobile": {
+      "states": 219,
+      "actions": {
+        "initial": 1,
+        "ScrollDown": 180,
+        "Click": 34,
+        "ScrollUp": 4
+      },
+      "violations": 0
+    }
+  },
+  "build": "passed",
+  "lint": "passed",
+  "git_diff_check": "passed",
+  "source_commit_and_push": "Production was verified from reviewed source before committing. The user subsequently authorized committing and pushing the completed website updates.",
+  "cleanup": {
+    "managed_local_server": "stopped",
+    "disposable_agent_browser": "closed"
+  },
+  "limitations": [
+    "Algolia fresh discovery remains a documented failure.",
+    "Historical 19/21 score was not rescored.",
+    "Full npm metadata and version history retain the 4 MiB cap.",
+    "Local shared-browser TLS failed; Agent Browser used an isolated session with the local certificate exception.",
+    "Shared-browser production clicks timed out. Agent Browser verified the actual production controls."
+  ],
+  "log_format": "Console control sequences, trailing whitespace and trailing blank lines normalized for version control. Trace files retain their original content."
+}

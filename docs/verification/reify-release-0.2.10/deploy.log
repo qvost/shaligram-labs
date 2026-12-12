@@ -1,0 +1,81 @@
+Vercel CLI 64.7.0 (Node.js 20.20.2)
+Retrieving project…
+Deploying qvost/shaligramlabs
+Uploading [--------------------] (0.0B/2.2MB)
+Uploading [=====---------------] (560.4KB/2.2MB)
+Uploading [==========----------] (1.1MB/2.2MB)
+Uploading [===============-----] (1.6MB/2.2MB)
+Uploading [====================] (2.2MB/2.2MB)
+  Inspect         https://vercel.com/qvost/shaligramlabs/8yMsPzL81grrx8tESk7SwJeaq8QP
+  Production      https://shaligramlabs-gti01dlg3-qvost.vercel.app
+Building…
+Building…
+Running build in Washington, D.C., USA (East) – iad1
+Build machine configuration: 2 cores, 8 GB
+Retrieving list of deployment files...
+Downloading 74 deployment files...
+Restored build cache from previous deployment (6TpUBbBxocrTKgsgYguPuM9NiQ3u)
+Running "vercel build"
+Vercel CLI 68.9.0
+Installing dependencies...
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+up to date in 2s
+151 packages are looking for funding
+run `npm fund` for details
+Detected Next.js version: 15.5.29
+Running "npm run build"
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+> shaligram-labs@1.0.0 build
+> next build
+▲ Next.js 15.5.29
+Creating an optimized production build ...
+✓ Compiled successfully in 9.2s
+Linting and checking validity of types ...
+Collecting page data ...
+Generating static pages (0/13) ...
+Generating static pages (3/13)
+Generating static pages (6/13)
+Generating static pages (9/13)
+✓ Generating static pages (13/13)
+Finalizing page optimization ...
+Collecting build traces ...
+  Production      https://shaligramlabs-gti01dlg3-qvost.vercel.app
+Completing…
+▲ Aliased         https://shaligramlabs.vercel.app
+{
+  "status": "ok",
+  "deployment": {
+    "id": "dpl_8yMsPzL81grrx8tESk7SwJeaq8QP",
+    "url": "https://shaligramlabs-gti01dlg3-qvost.vercel.app",
+    "productionUrl": "https://shaligramlabs.vercel.app",
+    "inspectorUrl": "https://vercel.com/qvost/shaligramlabs/8yMsPzL81grrx8tESk7SwJeaq8QP",
+    "readyState": "READY",
+    "target": "production",
+    "deploymentApiUrl": "https://api.vercel.com/v13/deployments/dpl_8yMsPzL81grrx8tESk7SwJeaq8QP",
+    "buildMachine": {
+      "cores": 2,
+      "memory": 8192,
+      "machine": "basic",
+      "selectionType": "fixed",
+      "selectionSource": "plan-default"
+    },
+    "deploymentProtection": [
+      "vercel_authentication"
+    ]
+  },
+  "message": "Deployment shaligramlabs-gti01dlg3-qvost.vercel.app ready. Production URL: https://shaligramlabs.vercel.app",
+  "next": [
+    {
+      "command": "vercel curl https://shaligramlabs.vercel.app",
+      "when": "Verify deployment, including when Deployment Protection is enabled"
+    },
+    {
+      "command": "vercel inspect shaligramlabs-gti01dlg3-qvost.vercel.app --scope qvost",
+      "when": "Inspect deployment"
+    },
+    {
+      "command": "vercel deploy --prod --scope qvost",
+      "when": "Promote to production"
+    }
+  ]
+}

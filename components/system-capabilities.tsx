@@ -1,4 +1,4 @@
-import { reifyMetrics } from "@/lib/research";
+import { reifyMetrics, reifyRelease } from "@/lib/research";
 
 const capabilities = [
   {
@@ -37,11 +37,11 @@ export function SystemCapabilities() {
       ))}
       <div className="capabilities-foot">
         <p>
-          <code>reify install</code> connects Cursor, Claude Code, Windsurf, and
-          OpenCode. Passive 404 and drift recovery attempts live discovery and
-          invalidates cached profiles. <code>reify watch</code> also runs canary
-          checks. November 30 binding verification passed 22 Rust tests,
-          14 Python wheel tests, 14 Python source-rebuild tests, and 14 Node tests.
+          Version {reifyRelease.version} binding verification passed 29 Rust
+          tests, 16 installed Python wheel tests, 16 source-rebuild tests, and
+          15 installed Node tests. All nine Chromium contract scenarios and
+          five separate hydration, credential and tenant checks passed.{" "}
+          <a href={reifyRelease.workflow}>Linux, macOS and Windows release CI passed</a>.
         </p>
         <span className="mono">
           {reifyMetrics.verification.tests.toLocaleString("en-US")} passing Rust tests /{" "}

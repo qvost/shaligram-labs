@@ -1,0 +1,29 @@
+{
+  "bindingText": "Version 0.2.10 binding verification passed 29 Rust tests, 16 installed Python wheel tests, 16 source-rebuild tests, and 15 installed Node tests. All nine Chromium contract scenarios and five separate hydration, credential and tenant checks passed. Linux, macOS and Windows release CI passed.\n\n1,331 passing Rust tests / 0 failed\n35 ignored, not run / 12 Dec 2026\nVerification receipt",
+  "client": "Copy\n# Add to ~/.codex/config.toml\n[mcp_servers.reify]\nurl = \"http://127.0.0.1:8080/mcp\"\nenabled_tools = [\"reify\", \"reify_call\"]",
+  "description": "Reify compiles APIs and documents into typed MCP tools. Version 0.2.10 provides CLI and native binding downloads, bounded npm metadata reads, and verified Claude Code, OpenCode native-tool and Codex integration paths.",
+  "fits": true,
+  "links": [
+    {
+      "href": "https://github.com/qvost/reify/releases/tag/v0.2.10",
+      "text": "Download v0.2.10"
+    },
+    {
+      "href": "https://github.com/qvost/reify/releases/download/v0.2.10/SHA256SUMS",
+      "text": "SHA-256 checksums"
+    },
+    {
+      "href": "https://github.com/qvost/reify/blob/v0.2.10/docs/verification/release-0.2.10/README.md",
+      "text": "Release verification"
+    }
+  ],
+  "metrics": "32,000\nscored complete useful calls\nfive alternating pairs / zero errors\n17.4%\nless gateway CPU on cached large documents\n0.345 to 0.285 ms per call\n1,331\npassing Rust workspace tests\n12 Dec 2026 / 35 ignored",
+  "note": "Codex CLI 0.172.0 passed with manual HTTP MCP configuration and a local deterministic provider. The installer has no Codex target. Keep your normal tool approval policy.",
+  "selected": "Codex",
+  "url": "https://shaligramlabs.vercel.app/systems/reify",
+  "version": "Reify v0.2.10",
+  "viewport": {
+    "height": 1000,
+    "width": 1440
+  }
+}

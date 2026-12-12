@@ -1,0 +1,62 @@
+{
+  "id": "dpl_8yMsPzL81grrx8tESk7SwJeaq8QP",
+  "name": "shaligramlabs",
+  "url": "shaligramlabs-gti01dlg3-qvost.vercel.app",
+  "target": "production",
+  "readyState": "READY",
+  "createdAt": 1797060801878,
+  "duration": {
+    "startTime": 1797060802889,
+    "timeToReady": 49040
+  },
+  "buildMachine": {
+    "cores": 2,
+    "memory": 8192,
+    "machine": "basic",
+    "selectionType": "fixed",
+    "selectionSource": "plan-default"
+  },
+  "aliases": [
+    "shaligramlabs.vercel.app",
+    "shaligramlabs-qvost.vercel.app"
+  ],
+  "builds": [
+    {
+      "id": "bld_jozh3hlyj",
+      "deploymentId": "dpl_8yMsPzL81grrx8tESk7SwJeaq8QP",
+      "entrypoint": ".",
+      "readyState": "READY",
+      "readyStateAt": 1797060801604,
+      "createdAt": 1797060801604,
+      "createdIn": "sfo1",
+      "use": "@vercel/vc-build",
+      "config": {
+        "framework": "nextjs",
+        "nodeVersion": "26.x",
+        "projectCreatedAt": 1794687726386,
+        "vercelConfig": {
+          "$schema": "https://openapi.vercel.sh/vercel.json",
+          "redirects": [
+            {
+              "source": "/research/reify/benchmarks.md",
+              "destination": "/research/reify/benchmarks",
+              "permanent": true
+            },
+            {
+              "source": "/research/reify/performance.md",
+              "destination": "/research/reify/performance",
+              "permanent": true
+            }
+          ],
+          "name": "shaligramlabs",
+          "version": 2
+        },
+        "vercelConfigFile": "vercel.json"
+      },
+      "middleware": [],
+      "output": [],
+      "fingerprint": null
+    }
+  ],
+  "contextName": "qvost"
+}

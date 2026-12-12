@@ -45,6 +45,16 @@ export type Publication = {
   citation: string;
 };
 
+export const reifyRelease = {
+  version: "0.2.10",
+  date: "12 Dec 2026",
+  url: "https://github.com/qvost/reify/releases/tag/v0.2.10",
+  report: "https://github.com/qvost/reify/blob/v0.2.10/docs/verification/release-0.2.10/README.md",
+  clients: "https://github.com/qvost/reify/blob/v0.2.10/docs/verification/release-0.2.10/clients.md",
+  checksums: "https://github.com/qvost/reify/releases/download/v0.2.10/SHA256SUMS",
+  workflow: "https://github.com/qvost/reify/actions/runs/48924797077",
+};
+
 export const reifyMetrics = {
   schemaTokens: {
     value: "98.4%",
@@ -63,11 +73,11 @@ export const reifyMetrics = {
   },
   profileMount: { value: "9.0 µs", label: "profile mount in earlier paper" },
   verification: {
-    tests: 1319,
+    tests: 1331,
     failed: 0,
-    ignored: 34,
-    date: "11 Dec 2026",
-    source: "https://github.com/qvost/reify/blob/main/docs/performance/evidence/measured-runtime-2026-12-11/final-verification.json",
+    ignored: 35,
+    date: reifyRelease.date,
+    source: "https://github.com/qvost/reify/blob/v0.2.10/docs/verification/release-0.2.10/verification.json",
   },
 };
 
@@ -118,6 +128,8 @@ export const reify: Publication = {
   abstractTitle: "How Reify compiles tools for a task.",
   resources: [
     { label: "Download LaTeX source", href: "/reify_paper.tex" },
+    { label: "Download Reify v0.2.10", href: reifyRelease.url },
+    { label: "Release verification and support limits", href: reifyRelease.report },
     {
       label: "December 11 runtime report and evidence",
       href: reifyRuntime.report,
@@ -136,7 +148,7 @@ export const reify: Publication = {
   title:
     "Ephemeral Tool Synthesis for Web Agents with a Wire-Level Description Price",
   summary:
-    "Reify compiles APIs and documents into typed MCP tools. The December 11, 2026 study validates 32,000 complete useful calls with zero errors and 17.4% lower gateway CPU on cached large documents.",
+    "Reify compiles APIs and documents into typed MCP tools. Version 0.2.10 provides CLI and native binding downloads, bounded npm metadata reads, and verified Claude Code, OpenCode native-tool and Codex integration paths.",
   year: 2026,
   category: "Agent infrastructure",
   tags: ["Tool synthesis", "MCP", "Multi-protocol", "Web agents"],
@@ -241,12 +253,12 @@ export const reify: Publication = {
       id: "implementation",
       title: "Implementation.",
       paragraphs: [
-        "Documentation revision 120a878 describes eight engine crates: reify-core, reify-transport, reify-probe, reify-synth, reify-server, reify-bridge, reify-telemetry, and reify-cli. The three native binding crates are reify-bindings, reify-python, and reify-node. The embedded catalog has 25 profiles and 39 read operations. Profile matching makes no network requests; executing tools still requires upstream access.",
+        "Release v0.2.10 includes eight engine crates: reify-core, reify-transport, reify-probe, reify-synth, reify-server, reify-bridge, reify-telemetry, and reify-cli. The three native binding crates are reify-bindings, reify-python, and reify-node. The embedded catalog has 25 profiles and 39 read operations. Profile matching makes no network requests; executing tools still requires upstream access.",
         "The reify-transport crate pools HTTP/1.1, HTTP/2, and HTTP/3 connections, with replay-safe QUIC 0-RTT early data for eligible anonymous reads. Credentials, bodies, and mutations are excluded from early flight. Dual-stack Happy Eyeballs dialing and UDP-blackhole fallback preserve reachability.",
         "HTTP-aware concurrent Stale-While-Revalidate caching and adaptive circuit breaking manage upstream load. A 64-partition multi-tenant Auth Vault isolates credentials using --tenant-tokens and X-Reify-Tenant. OpenTelemetry OTLP export and Prometheus /metrics are opt-in.",
-        "Native Python bindings use PyO3 abi3. Node bindings use napi-rs and generated TypeScript declarations. The November 30 package verifier passed 22 shared Rust tests, 14 tests against the Python wheel, the same 14 after a source rebuild, and 14 Node tests. These development-package checks are separate from release CLI timings. Signed community profiles require configured registry trust.",
-        "The reify install command connects Cursor, Claude Code, Windsurf, and OpenCode. The Chrome companion shares browser credentials explicitly through the loopback reify-bridge, scoped to the upstream host. Passive recovery attempts live discovery after eligible 404 or drift failures and invalidates cached profiles. The reify watch daemon also runs canary checks. Recovery cannot guarantee compatibility after every API change.",
-        "The December 11 workspace verification reports 1,319 passing Rust tests, zero failures, and 34 ignored opt-in tests. Clippy with warnings denied and formatting passed. The ignored tests were not executed. These are upstream verification records, not Rust tests rerun by this website. The November 30 fixture timings remain tied to code revision e243e52 and its 24,216,304-byte Fat-LTO binary, SHA-256 08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f.",
+        "Native Python bindings use PyO3 abi3. Node bindings use napi-rs and generated TypeScript declarations. The v0.2.10 package verifier passed 29 shared Rust tests, 16 tests against the installed Python wheel, the same 16 after a source-distribution rebuild, and 15 installed Node tests. CLI archives and native packages are attached to the GitHub release. Python and Node packages are not published to PyPI or npm. Signed community profiles require configured registry trust.",
+        "The installer writes configuration for Cursor, Claude Code, Claude Desktop, Windsurf, and OpenCode. Actual v0.2.10 client checks passed bootstrap, a useful call and a controlled error in Claude Code 2.1.319, OpenCode 2.2.7 with codemode: false, and Codex CLI 0.172.0 with manual HTTP configuration. Local deterministic provider fixtures establish these integration paths, not model quality. Cursor, Windsurf, Claude Desktop and default OpenCode Code Mode remain unverified. The Chrome companion explicitly shares host-scoped browser credentials through the loopback reify-bridge. Passive recovery attempts live discovery after eligible 404 or drift failures; reify watch also runs canary checks.",
+        "The December 12 v0.2.10 release verification reports 1,331 passing Rust workspace tests, zero failures, and 35 ignored tests. Clippy with warnings denied and formatting passed. Separate runs passed all nine Chromium contract scenarios and five hydration, credential and tenant checks. Hosted release CI passed on Linux, macOS and Windows. These are upstream verification records, not Rust suites rerun by this website. The November 30 fixture timings retain revision e243e52 and its 24,216,304-byte Fat-LTO binary, SHA-256 08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f.",
       ],
     },
     {
@@ -289,6 +301,7 @@ export const reify: Publication = {
       id: "limitations",
       title: "Limitations.",
       paragraphs: [
+        "The frozen Algolia fresh-discovery task still fails. The observed cross-origin POST falls outside its allowed host and expected GET contract. Both selected npm tasks pass in v0.2.10, but the historical public-site score remains 19/21 because the full suite was not rescored. Selected npm name, description and distribution tags use bounded reads; full metadata and version history retain the existing 4 MiB response cap. Description comes from the manifest referenced by the latest tag.",
         "Canvas and WebGL applications with no underlying structured traffic provide no API traffic to intercept. Anti-bot systems can block remote discovery; a local companion depends on an accessible, explicitly shared user session.",
         "Live discovery depends on observed operations, supported protocols, network availability, and authorization. The earlier paper's browser-action labels are historical evaluation names. A local fixture's successful scripted form submission does not prove autonomous completion on an arbitrary website. Reify is a native service; this release has no Cloudflare Workers or WebAssembly adapter.",
       ],

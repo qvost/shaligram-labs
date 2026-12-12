@@ -1,0 +1,377 @@
+{
+  "source_root": "/home/qvost/Projects/shaligram-labs",
+  "source_head": "04a63294bbacd17541a92b25839b2b90e53ac89c",
+  "stage": "/tmp/reify-site-release-8pc0lj00",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "cb298707274573fc2f154592d758d11673e66b9dd7ff06404abf04dcfc66bca3",
+      "bytes": 6050
+    },
+    {
+      "path": "app/globals.css",
+      "sha256": "a394fca2dec687012b40a8ec250d8a86efba8786c605370ea2ebab69a5ba4c55",
+      "bytes": 45551
+    },
+    {
+      "path": "app/layout.tsx",
+      "sha256": "cc296b43a0521844ccbe445741408e7b86596b73324f94c2fd9b4eb5f8111c64",
+      "bytes": 1151
+    },
+    {
+      "path": "app/manifesto/page.tsx",
+      "sha256": "2e48d1f595b3d885bb01a6c03318cc266546e3a1cecc8dbc869501614475661d",
+      "bytes": 4540
+    },
+    {
+      "path": "app/page.tsx",
+      "sha256": "ae2aa90871ae16b31034ec7ff2db1be255824b18c62dbe5b01740fe630fad1ff",
+      "bytes": 353
+    },
+    {
+      "path": "app/reify/page.tsx",
+      "sha256": "8d44e4af61d1f1f160033c6360ca05f4acd58b546d24ba7744c5f027619468cf",
+      "bytes": 385
+    },
+    {
+      "path": "app/research/[slug]/page.tsx",
+      "sha256": "37e23edfcea587e5e9c374971cd3e9ef3d76a991a4a2d19da1dd237ebfe5adc4",
+      "bytes": 6547
+    },
+    {
+      "path": "app/research/page.tsx",
+      "sha256": "0242714b678c548e0991c14c22e681f970bbe0af25e6f69c06ca80727f49ecc9",
+      "bytes": 404
+    },
+    {
+      "path": "app/research/reify/benchmarks/page.tsx",
+      "sha256": "cdf8011fae55dcf822a996f66a2c494feb4927af7b85bb9869ab6699894da0cf",
+      "bytes": 10718
+    },
+    {
+      "path": "app/research/reify/measurements.css",
+      "sha256": "d6aac122957c13d4ec58831728b4dc6df5e93bfab537f9038c96bbd30fd8efe4",
+      "bytes": 7207
+    },
+    {
+      "path": "app/research/reify/performance/page.tsx",
+      "sha256": "a88ae0267c937f39c3753aa96ea60e707ed40e4ac1bbe1a533e62a43834daba2",
+      "bytes": 8328
+    },
+    {
+      "path": "app/robots.ts",
+      "sha256": "85e1a0e976c3d0a6335eec753f8d82b83f3fb0cb9de982605763a22879ec8d90",
+      "bytes": 278
+    },
+    {
+      "path": "app/sitemap.ts",
+      "sha256": "93610a64ba9ca92c7b273ce0335ba296643b5ed20cadca9fca9410977f9d47df",
+      "bytes": 493
+    },
+    {
+      "path": "app/systems/reify/page.tsx",
+      "sha256": "dd1540e108949748af4e33887ea2c9db1d49b0d0c37d6eb5f2e8b8da642d0e81",
+      "bytes": 344
+    },
+    {
+      "path": "components/benchmarks.tsx",
+      "sha256": "0ef06defa5fb15169951a57cbecfcd2d2326e4035e31ae37c86aa8a2526dfcfc",
+      "bytes": 4177
+    },
+    {
+      "path": "components/compilation-pipeline.tsx",
+      "sha256": "16fc5616b7a3e314529cf5dadaa4c3ad5efce11d65cbcbfb6783ab436204a413",
+      "bytes": 3058
+    },
+    {
+      "path": "components/copy.tsx",
+      "sha256": "682e6cc7baac71ced54c6d3e2a18b7cdd62fe4e00438255682f6f289db0e92da",
+      "bytes": 746
+    },
+    {
+      "path": "components/discovery-explorer.tsx",
+      "sha256": "329dd5dec8f0eee56afc82560d5c6079787412605e3a15a64020e490cd933a68",
+      "bytes": 6151
+    },
+    {
+      "path": "components/home.tsx",
+      "sha256": "55509404c48d92e65826a46772ebd8dd412f8c1148ec715bfa7e4d086be28335",
+      "bytes": 3806
+    },
+    {
+      "path": "components/interactive-mark.tsx",
+      "sha256": "1858e75f3bd7fa6d31708b04fc8412f0fd54694e7669fb180f66e1161d5cd880",
+      "bytes": 830
+    },
+    {
+      "path": "components/lab-cursor.tsx",
+      "sha256": "09e4b6ffc63764f0279e55affa322951fdcda2b0c27413fd27a145675fbf5ba0",
+      "bytes": 7103
+    },
+    {
+      "path": "components/lab-mark.tsx",
+      "sha256": "13a76fd58fce222c5ad6befa86d10d99f2bc1a646913f911ab95b603c33b3795",
+      "bytes": 267
+    },
+    {
+      "path": "components/latency-bench.tsx",
+      "sha256": "3c13f082361a39bd8842e3533eac3b3dcd4e32eddb3c06616c49562ebfaa91e6",
+      "bytes": 12051
+    },
+    {
+      "path": "components/manifesto-contract.tsx",
+      "sha256": "b43948530a22364cb8778ee3426eadd746ab103731179549ffb5c79ee13e9d5c",
+      "bytes": 4094
+    },
+    {
+      "path": "components/paper-navigation.tsx",
+      "sha256": "2dd5aecd350ec4e14f64db6f44632164706db471886a32fb3228a5d283e45aef",
+      "bytes": 3550
+    },
+    {
+      "path": "components/protocol-explorer.tsx",
+      "sha256": "cc053f9d601074b626c7d8f824de0986299a7cb9651ed0ce877283e11b93dcce",
+      "bytes": 6849
+    },
+    {
+      "path": "components/quickstart.tsx",
+      "sha256": "1fc8450259153b6512466a60e3603bda51bcde4a7f11872cfc3ee7b7ce29f356",
+      "bytes": 12893
+    },
+    {
+      "path": "components/reify-measurement-art.tsx",
+      "sha256": "d02f05443e63672d0ec6df169c719c220a1dabefa564b72f16f46ba491fd13d0",
+      "bytes": 6682
+    },
+    {
+      "path": "components/reify-measurements.tsx",
+      "sha256": "400e8e4746413406310b409d734ee55a519d405111c215c5d5172a366b261377",
+      "bytes": 3370
+    },
+    {
+      "path": "components/research-controls.tsx",
+      "sha256": "8517f25609e92bab594c741d6ed232d508b621e77b03ac72d66689f4c07b07a0",
+      "bytes": 4452
+    },
+    {
+      "path": "components/research-figures.tsx",
+      "sha256": "fbb65cc5708c85f7c7994f755a847f848c50544153043760b20c7e1641594ca1",
+      "bytes": 6485
+    },
+    {
+      "path": "components/research.tsx",
+      "sha256": "869d473f85d05ab5f91a472b4edb9bc6a393ceffeb2104c3693dea032ea5133e",
+      "bytes": 5651
+    },
+    {
+      "path": "components/shell.tsx",
+      "sha256": "9f3e7cb0dd147b44bb9f7e2697bf0f0ca3006327c5a5cbdb04da362c161755bc",
+      "bytes": 4418
+    },
+    {
+      "path": "components/system-capabilities.tsx",
+      "sha256": "54c0af4101eb7d1b7fd283ab704266656a296482bdd2da95e264c531fff5ee11",
+      "bytes": 2838
+    },
+    {
+      "path": "components/ui/ascii-logo.tsx",
+      "sha256": "23b962711d93b1411bf53647f6f7754d777ff05030d10f417fb1a0127732b019",
+      "bytes": 12581
+    },
+    {
+      "path": "components/use-page-curtain.ts",
+      "sha256": "78bb593df0162186c65b1aef3930a84fb47e9fd7e9b52499be7fa8d6a12d3e75",
+      "bytes": 3393
+    },
+    {
+      "path": "components/use-page-motion.ts",
+      "sha256": "516392e6a96c4cbf8e22c9499c1a4ecde2139f9302c384dbf8f755a0c0d3279f",
+      "bytes": 3560
+    },
+    {
+      "path": "components/wire.tsx",
+      "sha256": "3c705e6d5243077ce32d532718cb17c94b22ab4a801dea19b5e25458dc1dacf1",
+      "bytes": 1232
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "77ba0a19993ccb976c20da3e3d7241b1ee69d888461249688f3946102c0177a4",
+      "bytes": 406
+    },
+    {
+      "path": "lib/reify-audit.ts",
+      "sha256": "4b6a2efdfc4851f00256b633e1569a3f45ca9c2a0f36210bf1c4a2d155411505",
+      "bytes": 2633
+    },
+    {
+      "path": "lib/research.ts",
+      "sha256": "d4d9ed34fe1085453a087766ace4a05265442963c4164d58dd03904b74e3258e",
+      "bytes": 19135
+    },
+    {
+      "path": "lib/seo.ts",
+      "sha256": "4ef4c96386c1f5eb2a959f008153ec8b6c1a45f69c66c6cb5c73e163bedb9215",
+      "bytes": 2102
+    },
+    {
+      "path": "next-env.d.ts",
+      "sha256": "85ae5aee75f011967cf2d25cbc342f62d69314e9d925f7f4aa3456fc2cffcca6",
+      "bytes": 262
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "bfc3688167274aea2fa2ada8600da84248a12e52ea9011de00cc7c7e999dfaf9",
+      "bytes": 150
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "6ddeb079efffba2f55b237ca27cad1c94bdcf36bd39756f243204f0f39cc04ef",
+      "bytes": 219152
+    },
+    {
+      "path": "package.json",
+      "sha256": "70066155829658534deda1011213c1079b35c9202533320250e928a32205d67f",
+      "bytes": 700
+    },
+    {
+      "path": "postcss.config.js",
+      "sha256": "fe0d5cf3cb8c1922f71cca2da3796f3e63366623ad6164336655766efe330e6a",
+      "bytes": 69
+    },
+    {
+      "path": "public/apple-touch-icon.png",
+      "sha256": "ba36b194f86b6dc882114d0e1fa6717a66098b31e6520e8ea5e1f9e7d466b7fc",
+      "bytes": 9455
+    },
+    {
+      "path": "public/assets/ascii-logo/shaligram-mark.svg",
+      "sha256": "d85b20346a480006514b4efd59716567634753a438f05c19b45c294e8288af18",
+      "bytes": 217740
+    },
+    {
+      "path": "public/brand/logo.png",
+      "sha256": "6a1fedc4b14733e13e3314668d7c7b4904643efbe4c0b354f0b5589f7818172b",
+      "bytes": 142783
+    },
+    {
+      "path": "public/brand/logo.svg",
+      "sha256": "57bf38c08a8647e400a01d90e1cae41bae5de8c51a2d5371c6761cfdee40283d",
+      "bytes": 225770
+    },
+    {
+      "path": "public/brand/mark.svg",
+      "sha256": "16716ff45a921a1a4dd2fdf4348e1c9cbb2db7a15a59b2ee7c745ec180036a74",
+      "bytes": 225539
+    },
+    {
+      "path": "public/favicon.ico",
+      "sha256": "a58e3405f9b0b234bd22c9ddc0ce58f78433929eb6b028d39989de4f06ca4391",
+      "bytes": 6027
+    },
+    {
+      "path": "public/fonts/barlow-condensed-black.ttf",
+      "sha256": "e74b750df582c608f35db467b711b2b60d2217618e85e60b72b42dfd00446cab",
+      "bytes": 110828
+    },
+    {
+      "path": "public/fonts/barlowcondensed-OFL.txt",
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+      "bytes": 4377
+    },
+    {
+      "path": "public/fonts/ibm-plex-mono-regular.ttf",
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+      "bytes": 135580
+    },
+    {
+      "path": "public/fonts/ibmplexmono-OFL.txt",
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+      "bytes": 4456
+    },
+    {
+      "path": "public/fonts/manrope-OFL.txt",
+      "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b",
+      "bytes": 4387
+    },
+    {
+      "path": "public/fonts/manrope-variable.ttf",
+      "sha256": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
+      "bytes": 164700
+    },
+    {
+      "path": "public/icon-192.png",
+      "sha256": "a2a8db10d005dd1a4b2990296dc87984d5cd205ebcc316459fc0cfdf203be392",
+      "bytes": 10297
+    },
+    {
+      "path": "public/icon-512.png",
+      "sha256": "379daeaf082fade9a08d8ad98ff01af4e3aad4cfc5b0c32ea4b9b009cf721273",
+      "bytes": 33439
+    },
+    {
+      "path": "public/icon.svg",
+      "sha256": "870a5ad5e2a06632c7b38b00061309010282afc8f40c80f126f60b7766c642c6",
+      "bytes": 225602
+    },
+    {
+      "path": "public/paper.pdf",
+      "sha256": "d301dc82ee07f691cde42c905904ea821b8242e5ed378a86dcc8fff0612f9122",
+      "bytes": 89725
+    },
+    {
+      "path": "public/reify_paper.tex",
+      "sha256": "8e66d64aa31b7dd6e25e87820af7ec059162ae41654186535f8374d5bb4b82c7",
+      "bytes": 43018
+    },
+    {
+      "path": "public/research/reify/benchmarks.md",
+      "sha256": "cefb92140da6d4928f0a6cf3598d0c5e7da428b7965d5b127ee8bf464fa0dbf2",
+      "bytes": 47913
+    },
+    {
+      "path": "public/research/reify/paper.pdf",
+      "sha256": "d301dc82ee07f691cde42c905904ea821b8242e5ed378a86dcc8fff0612f9122",
+      "bytes": 89725
+    },
+    {
+      "path": "public/research/reify/performance.md",
+      "sha256": "09f7a7369b690b03c2f241472ba4b6f36809e8743623cfffb7754e356e8bdfd4",
+      "bytes": 7205
+    },
+    {
+      "path": "public/shaligram-logo-lockup.svg",
+      "sha256": "ae6775a671367bac343f31d76e8223119bd1f5f2cad785d0d3175ceb44dc89f6",
+      "bytes": 217971
+    },
+    {
+      "path": "public/shaligram-logo.svg",
+      "sha256": "bb2b4729f5858fcd6d3f2dcce2d396b0b21b91e459b1f7f6ed1b1ee48809cfa8",
+      "bytes": 225806
+    },
+    {
+      "path": "public/shaligram-mark.svg",
+      "sha256": "132c60be831295406f970dc2df05f7bfacce45c50cdfabdd46734807ae5611d1",
+      "bytes": 217748
+    },
+    {
+      "path": "public/site.webmanifest",
+      "sha256": "fa1f7bff3cd985d46a2814771a927c17fa220dd0f0fffc2fa90ea6968e124881",
+      "bytes": 375
+    },
+    {
+      "path": "tailwind.config.ts",
+      "sha256": "e864fd325a2e4248e9b31afc901ad613dad137456f343795568a5dac9f00344d",
+      "bytes": 149
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "e56963ed2e62020bf6bb7d37f9579735d022301a6b28b955b6d1bfd16bd324c1",
+      "bytes": 445
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "a0f9bccd12a51c026ea84cac2b64f65145ea1196897cfdcce3bfc1da6a65aa52",
+      "bytes": 354
+    }
+  ]
+}

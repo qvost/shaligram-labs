@@ -1,0 +1,3 @@
+
+> shaligram-labs@1.0.0 lint
+> eslint . --max-warnings=0

@@ -1,0 +1,22 @@
+{
+  "desktop": {
+    "states": 200,
+    "actions": {
+      "initial": 1,
+      "ScrollDown": 142,
+      "Click": 53,
+      "ScrollUp": 4
+    },
+    "violations": 0
+  },
+  "mobile": {
+    "states": 219,
+    "actions": {
+      "initial": 1,
+      "ScrollDown": 180,
+      "Click": 34,
+      "ScrollUp": 4
+    },
+    "violations": 0
+  }
+}

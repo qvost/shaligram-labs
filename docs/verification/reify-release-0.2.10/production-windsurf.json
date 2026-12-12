@@ -1,0 +1,4 @@
+{
+  "client": "Copy\nreify install --agent windsurf --global --dry-run\nreify install --agent windsurf --global",
+  "selected": "Windsurf"
+}

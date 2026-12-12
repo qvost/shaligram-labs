@@ -1,0 +1,5 @@
+{
+  "client": "Copy\nreify install --agent opencode --local --dry-run\nreify install --agent opencode --local",
+  "note": "Set mcp.servers.reify.codemode to false in opencode.json. OpenCode 2.2.7 passed with native tools and a local deterministic provider. Default Code Mode remains unverified.",
+  "selected": "OpenCode"
+}

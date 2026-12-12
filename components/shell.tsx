@@ -62,13 +62,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
               {label}
             </Link>
           ))}
-          <a
-            href="https://github.com/qvost/shaligram-labs"
-            target="_blank"
-            rel="noreferrer"
-          >
-            GitHub
-          </a>
         </nav>
       </header>
       <LabCursor />

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/research/reify/benchmarks.md",
+      "destination": "/research/reify/benchmarks",
+      "permanent": true
+    },
+    {
+      "source": "/research/reify/performance.md",
+      "destination": "/research/reify/performance",
+      "permanent": true
+    }
+  ]
+}

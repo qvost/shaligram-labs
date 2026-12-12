@@ -1,0 +1,756 @@
+diff --git a/app/sitemap.ts b/app/sitemap.ts
+index 6a96183..6d3e9fa 100644
+--- a/app/sitemap.ts
++++ b/app/sitemap.ts
+@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
+     "/",
+     "/research",
+     "/systems/reify",
++    "/research/reify/benchmarks",
++    "/research/reify/performance",
+     "/manifesto",
+     ...publications.map(publicationPath),
+   ].map((path) => ({ url: new URL(path, siteUrl).href }));
+diff --git a/components/latency-bench.tsx b/components/latency-bench.tsx
+index fd15775..5117dc4 100644
+--- a/components/latency-bench.tsx
++++ b/components/latency-bench.tsx
+@@ -1,6 +1,7 @@
+ "use client";
+ 
+ import { useId, useState } from "react";
++import Link from "next/link";
+ import { reifyBenchmarks, reifyRuntime } from "@/lib/research";
+ import { Copy } from "./copy";
+ import { IntegrationTabs } from "./research-controls";
+@@ -296,12 +297,12 @@ export function LatencyBench() {
+         </p>
+       </details>
+       <div className="bench-sources">
+-        <a href="/research/reify/benchmarks.md">
+-          November 30 benchmark method and evidence
+-        </a>
+-        <a href="/research/reify/performance.md">
++        <Link href="/research/reify/benchmarks">
++          Benchmark method and evidence
++        </Link>
++        <Link href="/research/reify/performance">
+           In-process performance audit
+-        </a>
++        </Link>
+       </div>
+     </div>
+   );
+diff --git a/lib/research.ts b/lib/research.ts
+index e1782a8..9ec94e5 100644
+--- a/lib/research.ts
++++ b/lib/research.ts
+@@ -123,12 +123,12 @@ export const reify: Publication = {
+       href: reifyRuntime.report,
+     },
+     {
+-      label: "November 30 benchmark method",
+-      href: "/research/reify/benchmarks.md",
++      label: "Benchmark method and evidence",
++      href: "/research/reify/benchmarks",
+     },
+     {
+       label: "Read the repository performance audit",
+-      href: "/research/reify/performance.md",
++      href: "/research/reify/performance",
+     },
+   ],
+   slug: "reify",
+diff --git a/app/research/reify/benchmarks/page.tsx b/app/research/reify/benchmarks/page.tsx
+new file mode 100644
+index 0000000..0e546a6
+--- /dev/null
++++ b/app/research/reify/benchmarks/page.tsx
+@@ -0,0 +1,124 @@
++import Link from "next/link";
++import { Copy } from "@/components/copy";
++import { ReifyMeasurementArt } from "@/components/reify-measurement-art";
++import { RuntimeMeasurements } from "@/components/reify-measurements";
++import { reifyBenchmarks, reifyRuntime } from "@/lib/research";
++import { pageMetadata } from "@/lib/seo";
++import "../measurements.css";
++
++export const metadata = pageMetadata({
++  title: "Reify benchmarks and measurement scope",
++  description: "Dated Reify measurements, from 32,000 complete useful calls in the December 11 runtime study to 900 checked local fixture pairs on November 30. Read the method, boundaries, and evidence.",
++  path: "/research/reify/benchmarks",
++});
++
++const source = "https://github.com/qvost/shaligram-labs/blob/main/public/research/reify/benchmarks.md";
++const command = [
++  "cargo build --release -p reify-cli --offline",
++  "for suite in catalog multi-app corpus; do",
++  '  ./target/release/reify bench --suite "$suite" --iterations 5 --warm-calls 20 --pace-ms 100 --format json --output-dir "/tmp/reify-bench-${suite}"',
++  "done",
++].join("\n");
++
++export default function BenchmarksPage() {
++  return (
++    <article className="measurement-page page-width">
++      <Link className="measurement-back" href="/systems/reify#bench">← Reify</Link>
++      <nav className="measurement-navigation" aria-label="Reify measurements">
++        <Link href="/research/reify/benchmarks" aria-current="page">Benchmarks</Link>
++        <Link href="/research/reify/performance">Performance audit</Link>
++      </nav>
++      <div className="measurement-intro">
++        <h1 data-motion-title>Benchmarks.</h1>
++        <div>
++          <p>{reifyRuntime.scoredCalls.toLocaleString("en-US")} complete useful calls. Zero errors. The December 11 study measures a formatting optimization across mixed and cached-document workloads.</p>
++          <p className="measurement-date">Five alternating pairs · JSON and SSE · December 11, 2026</p>
++        </div>
++      </div>
++      <ReifyMeasurementArt kind="benchmark" />
++      <section className="measurement-section" aria-labelledby="cached-title">
++        <div className="measurement-copy">
++          <h2 id="cached-title">Less work to format the same document.</h2>
++          <p>Both frozen builds identify as v0.2.9. The comparison uses the current baseline and a formatting candidate on a synthetic cached large-document workload.</p>
++          <a className="measurement-link" href={reifyRuntime.report}>Read the report and evidence</a>
++        </div>
++        <RuntimeMeasurements />
++      </section>
++      <section className="measurement-scope" aria-label="December 11 measurement scope">
++        <div><h3>What was scored.</h3><p>12,000 mixed calls and 20,000 cached large-document calls. A separate 2,000-call paced investigation is excluded from the scored sample.</p></div>
++        <div><h3>Where the result stops.</h3><p>No general mixed-throughput or production speedup was demonstrated. The report retains two original mixed-stratum regression guard signals. The paced investigation found no material measured regression on those paths and does not replace the original score.</p></div>
++      </section>
++
++      <section className="measurement-article-section" id="fixture-results" aria-labelledby="fixture-title">
++        <h2 id="fixture-title">November 30 fixture results.</h2>
++        <p>The earlier <code>reify bench</code> evaluation compares production loopback HTTP MCP calls with scripted Chromium form submission. Code revision <code>{reifyBenchmarks.codeRevision}</code> completed {reifyBenchmarks.checkedPairs} task pairs with 100% output parity and zero unexpected errors. These results belong to controlled local fixtures.</p>
++        <div className="measurement-tables">
++          {reifyBenchmarks.suites.map((suite) => (
++            <div className="measurement-table-scroll" role="region" tabIndex={0} aria-label={`${suite.name} results`} key={suite.name}>
++              <table>
++                <caption>{suite.name}, {suite.pairs} checked pairs</caption>
++                <thead><tr><th scope="col">Fixture</th><th scope="col">Reify p50 / p95, ms</th><th scope="col">Chromium p50 / p95, ms</th>{suite.name === "multi-app-v1" && <th scope="col">Round trips, Reify / DOM</th>}</tr></thead>
++                <tbody>
++                  {reifyBenchmarks.warm.filter((row) => row.suite === suite.name).map((row) => (
++                    <tr key={row.fixture}>
++                      <th scope="row">{row.fixture}</th>
++                      <td className="measurement-number">{row.reify.p50.toFixed(3)} / {row.reify.p95.toFixed(3)}</td>
++                      <td className="measurement-number">{row.chromium.p50.toFixed(3)} / {row.chromium.p95.toFixed(3)}</td>
++                      {row.roundTrips && <td>{row.roundTrips.reify} / {row.roundTrips.chromium}</td>}
++                    </tr>
++                  ))}
++                </tbody>
++              </table>
++            </div>
++          ))}
++        </div>
++        <p>Five alternating trials use twenty warm tasks per fixture per trial, with 100 ms pacing outside timing. Chrome/156.0.8078.4 ran on Linux x86-64 with 16 logical CPUs. Percentiles use nearest rank.</p>
++        <p>The multi-app suite exercises GraphQL, a sequential REST workflow, and static document extraction. The corpus suite checks SSR hydration, cookie and CSRF propagation, passive drift recovery, and SSE delivery. Its deliberate 404 tests recovery.</p>
++        <a className="measurement-link" href={source}>Read the dated runs and full method</a>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="method-title">
++        <h2 id="method-title">Complete work on both paths.</h2>
++        <div className="measurement-scope measurement-method">
++          <div><h3>Reify over HTTP MCP.</h3><p>Cold readiness includes live capture, synthesis, and mount through a completed bootstrap response. Warm calls include schema validation, production cache and transport behavior, the full content read, and exact result comparison.</p></div>
++          <div><h3>Chromium through the DOM.</h3><p>Cold readiness includes launch, CDP attachment, navigation, and verified DOM results. Warm tasks fill the real form, submit it, await fetch and rendering, extract every row, and check equality.</p></div>
++          <div><h3>Proof of work.</h3><p>Timed catalog calls use unique queries and Cache-Control: no-store. Success requires the full expected response and exactly one successful upstream call. JSON retains result hashes, byte counts, trial order, and raw samples. Missing work, timeouts, extra requests, and cleanup failures fail the run.</p></div>
++          <div><h3>The timing boundary.</h3><p>Fixture setup, server binding, listing, tokenization, schema scoring, report writing, and physical teardown are outside latency timing. Cold paths perform different work. Neither these fixtures nor the in-process audit measures arbitrary autonomous tasks, model inference, screenshots, WAN, or QUIC speedups.</p></div>
++        </div>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="cold-title">
++        <h2 id="cold-title">Cold readiness and context.</h2>
++        <div className="measurement-table-scroll measurement-tables" role="region" tabIndex={0} aria-label="November 30 catalog readiness and context">
++          <table>
++            <thead><tr><th scope="col">catalog-v1</th><th scope="col">Reify</th><th scope="col">Chromium</th></tr></thead>
++            <tbody>
++              <tr><th scope="row">Cold p50 / p95, ms</th><td>{reifyBenchmarks.catalog.cold.reify.p50.toFixed(3)} / {reifyBenchmarks.catalog.cold.reify.p95.toFixed(3)}</td><td>{reifyBenchmarks.catalog.cold.chromium.p50.toFixed(3)} / {reifyBenchmarks.catalog.cold.chromium.p95.toFixed(3)}</td></tr>
++              <tr><th scope="row">Discovery context, cl100k_base tokens</th><td>{reifyBenchmarks.catalog.discoveryTokens.reify}</td><td>{reifyBenchmarks.catalog.discoveryTokens.chromium}</td></tr>
++              <tr><th scope="row">Repeated held-out input classification</th><td>100 / 100</td><td>100 / 100</td></tr>
++            </tbody>
++          </table>
++        </div>
++        <p>No cold speed ratio is inferred. Five cold samples per side make cold p95 the maximum, not a stable tail estimate. Fresh stores and browser profiles do not imply cold OS caches or a fresh executable.</p>
++        <p>Context counts compare compact tools/list JSON with rendered HTML after script, style, and noscript removal. They describe different retained representations, not a complete agent bill. Classification repeats twenty held-out cases over five trials. It does not add one hundred independent schema cases.</p>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="reproduce-title">
++        <h2 id="reproduce-title">Reproduce the fixture evaluation.</h2>
++        <p>Run from a Reify checkout with Rust and Chromium installed. Offline builds require cached locked dependencies. Each output directory must be new and its parent must exist. JSON and Markdown reports describe the same run.</p>
++        <div className="measurement-command"><Copy value={command} /><pre>{command}</pre></div>
++        <p>Record the command, host, Chromium version, source revision, and binary hash. The November 30 Fat LTO binary was 24,216,304 bytes, with SHA-256 <code className="[overflow-wrap:anywhere]">08444f1d739ce4570f58a1e447d5cef940c58edc240534c98f2c198a7836396f</code>. Unset companion credentials and verbose logging before fixture runs, as described in the source method.</p>
++        <details>
++          <summary>Earlier evaluations and verification</summary>
++          <p>The source retains earlier November runs and their commands, including slower cold mounts and incomplete input classification. The live-site matrix is separate from the local suites. The earlier paper&apos;s 98.4% schema-token reduction and 92.5% task completion belong to its author-reported 20-app evaluation.</p>
++          <p>The December 11 workspace receipts report 1,319 passed tests, zero failures, and 34 ignored opt-in tests. Clippy and formatting passed. The ignored tests were not executed. This website does not rerun those Rust checks or the benchmark campaigns.</p>
++          <a className="measurement-link" href={source}>Browse the historical benchmark source</a>
++        </details>
++      </section>
++      <div className="measurement-footer">
++        <Link className="measurement-link" href="/research/reify/performance">Read the performance audit</Link>
++        <Link className="measurement-link" href="/research/reify">Back to the research paper</Link>
++      </div>
++    </article>
++  );
++}
+diff --git a/app/research/reify/performance/page.tsx b/app/research/reify/performance/page.tsx
+new file mode 100644
+index 0000000..2fb3692
+--- /dev/null
++++ b/app/research/reify/performance/page.tsx
+@@ -0,0 +1,96 @@
++import Link from "next/link";
++import { Copy } from "@/components/copy";
++import { ReifyMeasurementArt } from "@/components/reify-measurement-art";
++import { AuditMeasurements } from "@/components/reify-measurements";
++import { reifyAudit } from "@/lib/reify-audit";
++import { pageMetadata } from "@/lib/seo";
++import "../measurements.css";
++
++export const metadata = pageMetadata({
++  title: "Reify performance audit and router measurements",
++  description: "Inspect five historical alternating router run pairs, 50,000 successful timed requests, and the preparation changes behind the 342.3 to 5.9 microsecond median of run averages.",
++  path: "/research/reify/performance",
++});
++
++const command = [
++  "cargo run --release -p reify-server --example hot_paths -- 5000",
++  "REIFY_PROFILE=1 cargo run --release -p reify-server --example hot_paths -- 1000",
++].join("\n");
++
++export default function PerformancePage() {
++  return (
++    <article className="measurement-page page-width">
++      <Link className="measurement-back" href="/systems/reify#bench">← Reify</Link>
++      <nav className="measurement-navigation" aria-label="Reify measurements">
++        <Link href="/research/reify/benchmarks">Benchmarks</Link>
++        <Link href="/research/reify/performance" aria-current="page">Performance audit</Link>
++      </nav>
++      <div className="measurement-intro">
++        <h1 data-motion-title>Performance<br />audit.</h1>
++        <div>
++          <p>Prepare definitions once. Reuse the same immutable snapshot for each call. The earlier router audit measures that change across five alternating runs.</p>
++          <p className="measurement-date">Historical in-process fixture · 50,000 timed requests · Zero errors</p>
++        </div>
++      </div>
++      <ReifyMeasurementArt kind="audit" />
++      <section className="measurement-section" aria-labelledby="run-title">
++        <div className="measurement-copy">
++          <h2 id="run-title">Five runs.<br />Complete response bodies.</h2>
++          <p>The fixture includes request parsing, routing, mount lookup, serialization, and collecting the complete body. Each side runs {reifyAudit.requestsPerRun.toLocaleString("en-US")} requests per run at concurrency one.</p>
++          <a className="measurement-link" href={reifyAudit.source}>Read the audit source</a>
++        </div>
++        <AuditMeasurements />
++      </section>
++      <section className="measurement-scope" aria-label="Historical audit result and boundary">
++        <div><h3>342.3 to 5.9 µs.</h3><p>Median of five run averages in this warm router fixture, about 58 times faster. All 50,000 timed requests succeeded. Definition JSON was byte-identical across the two builds, at {reifyAudit.definitionBytes.toLocaleString("en-US")} bytes.</p></div>
++        <div><h3>The measured boundary.</h3><p>Compilation, insertion, and the first request are excluded. This fixture has no sockets, browser startup, upstream I/O, or retries. It does not establish production latency, concurrent throughput, or live-site capture speed.</p></div>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="preparation-title">
++        <h2 id="preparation-title">Prepare once. Keep validation.</h2>
++        <p>The audit covers the six-crate workspace as it existed at the time. Repeated work moves to compilation or cache installation. Protocol validation, credential scope, resource bounds, and process cleanup stay enforced.</p>
++        <div className="measurement-areas">
++          {reifyAudit.areas.map((area) => <div key={area.name}><h3>{area.name}</h3><p>{area.description}</p></div>)}
++        </div>
++        <p><code>ServerStore::prepared</code> ties derived data to the exact <code>Arc&lt;CachedApp&gt;</code> generation. Healing installs a complete replacement. Running calls finish against their original snapshot, and newer writes or invalidations prevent stale healers from restoring old state. Prepared renderers retain no invocation arguments.</p>
++        <p>Preparation retains validators, plans, and one compact JSON copy per definition. Old generations live while readers hold snapshots. The store uses short Tokio locks. It is not a lock-free algorithm.</p>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="runs-title">
++        <h2 id="runs-title">The recorded run averages.</h2>
++        <p>The actual in-process Axum router serves a synthesized POST tool with 64 nested body fields plus the root meta-tool. Optimized release builds ran on Linux x86-64 with Rust and Cargo 1.99.1. The host exposed 16 CPUs, with load averages near 2.2 before comparison.</p>
++        <div className="measurement-table-scroll measurement-tables" role="region" tabIndex={0} aria-label="Five alternating historical router run pairs">
++          <table>
++            <thead><tr><th scope="col">Run</th><th scope="col">Before, ns/request</th><th scope="col">Prepared, ns/request</th></tr></thead>
++            <tbody>
++              {reifyAudit.runs.map((run) => <tr key={run.run}><th scope="row">{run.run}</th><td>{run.before.toLocaleString("en-US")}</td><td>{run.after.toLocaleString("en-US")}</td></tr>)}
++              <tr><th scope="row">Median of run averages</th><td>{reifyAudit.median.before.toLocaleString("en-US")}</td><td>{reifyAudit.median.after.toLocaleString("en-US")}</td></tr>
++            </tbody>
++          </table>
++        </div>
++        <p>Alternating order reduces shared-host noise. Each first and last response was parsed and checked for both tools and every body field. The source does not provide a measurement date, so this audit remains labeled historical.</p>
++        <p>A separate diagnostic run measured baseline definition validation, materialization, and serialization at 111.8 µs per request, around 45% of that diagnostic run&apos;s 250.9 µs route time. No CPU sampling profiler was available. This component timing supports the explanation but does not measure allocation counts.</p>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="correctness-title">
++        <h2 id="correctness-title">Correctness and remaining limits.</h2>
++        <p>The historical audit added nine regression tests covering owned projections, Unicode normalization, prepared rendering, filtered CDP parsing, captured payload ownership, cache replacement, validation before dispatch, and exact-host credential snapshots. Existing expiry, generation-race, healing, and process-reaping checks remained.</p>
++        <p>No browser pooling, speculative mutation retries, shorter observation windows, unbounded buffers, or unmeasured HTTP pool tuning was added. Expiry pruning still scans cache entries at insertion, and mount tokens remain for the server lifetime. Large-cardinality write contention and capacity policy need their own measurements.</p>
++        <p>This fixture does not replace socket integration tests. The historical source records six TCP tests blocked in that environment. Later workspace verification and the December 11 runtime study are separate records.</p>
++        <Link className="measurement-link" href="/research/reify/benchmarks">Read the dated runtime and fixture studies</Link>
++      </section>
++
++      <section className="measurement-article-section" aria-labelledby="reproduce-title">
++        <h2 id="reproduce-title">Reproduce the current route.</h2>
++        <p>Run the release example from a Reify checkout. It exercises the current implementation. Reproducing the historical comparison also requires the original baseline sources and executable.</p>
++        <div className="measurement-command"><Copy value={command} /><pre>{command}</pre></div>
++        <p><code>REIFY_DEFINITION_OUT=/path/to/tools.json</code> saves canonical definitions outside the timed region for comparison across builds. The audit&apos;s original temporary paths are historical receipts, not permanent artifact storage.</p>
++        <a className="measurement-link" href={reifyAudit.source}>Read the complete historical audit</a>
++      </section>
++      <div className="measurement-footer">
++        <Link className="measurement-link" href="/research/reify/benchmarks">Read the December 11 benchmark</Link>
++        <Link className="measurement-link" href="/research/reify">Back to the research paper</Link>
++      </div>
++    </article>
++  );
++}
+diff --git a/app/research/reify/measurements.css b/app/research/reify/measurements.css
+new file mode 100644
+index 0000000..1079673
+--- /dev/null
++++ b/app/research/reify/measurements.css
+@@ -0,0 +1,109 @@
++.measurement-page {
++  padding-top: 28px;
++  padding-bottom: clamp(60px, 8vw, 120px);
++  font-family: var(--heading);
++}
++.measurement-page h1,
++.measurement-page h2,
++.measurement-page h3,
++.measurement-page p,
++.measurement-page figure { margin: 0; }
++.measurement-page .measurement-back,
++.measurement-page .measurement-link {
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++  font-size: 14px;
++}
++.measurement-page .measurement-link {
++  margin-top: 16px;
++  text-decoration: underline;
++  text-underline-offset: 5px;
++}
++.measurement-back:hover { text-decoration: underline; text-underline-offset: 5px; }
++.measurement-navigation { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 36px; }
++.measurement-navigation a { padding: 10px 16px; min-height: 44px; }
++.measurement-navigation a[aria-current] { background: var(--fg); color: var(--bg); }
++.measurement-intro { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px 56px; align-items: end; }
++.measurement-page h1 { font: clamp(66px, 11vw, 148px)/.95 var(--display); letter-spacing: -.025em; margin-bottom: 28px; }
++.measurement-intro p { font-size: clamp(16px, 1.6vw, 20px); }
++.measurement-intro .measurement-date { font-size: 14px; margin-top: 20px; }
++.measurement-page .measurement-art { margin: 38px 0 16px; background: var(--surface); overflow: hidden; }
++.measurement-drawing { position: relative; height: clamp(210px, 30vw, 350px); }
++.measurement-drawing canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
++.measurement-art-fallback { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
++.measurement-art[data-ready] .measurement-art-fallback { visibility: hidden; }
++.measurement-art figcaption { display: flex; justify-content: space-between; gap: 16px; padding: 0 20px 18px; font-size: 13px; }
++.measurement-art figcaption span:last-child { max-width: 40ch; text-align: right; color: var(--muted); }
++.measurement-section { display: grid; grid-template-columns: .8fr 1.2fr; gap: 30px 60px; margin: 52px 0 64px; }
++.measurement-section > *, .measurement-scope > * { min-width: 0; }
++.measurement-page h2 { font: 500 clamp(27px, 3.5vw, 44px)/1.12 var(--heading); letter-spacing: -.045em; }
++.measurement-page h3 { font: 500 22px/1.2 var(--heading); letter-spacing: -.03em; }
++.measurement-copy p { margin-top: 16px; font-size: 14px; }
++.measurement-page .integration-tabs { margin: 22px 0 28px; padding: 0; border: 0; gap: 6px; }
++.measurement-page .integration-tabs button { padding: 10px 13px; min-height: 44px; font: inherit; }
++.measurement-page .tab-indicator { background: var(--tint); border: 0; border-radius: 0; }
++.measurement-chart { display: grid; gap: 26px; min-width: 0; }
++.measurement-chart-row { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: baseline; }
++.measurement-chart-row > span:first-child { font-size: 14px; }
++.measurement-chart-row strong { font: 500 clamp(30px, 5vw, 57px)/1 var(--heading); font-variant-numeric: tabular-nums; letter-spacing: -.055em; white-space: nowrap; }
++.measurement-chart-row strong small { font: 14px var(--heading); letter-spacing: 0; }
++.measurement-bar { grid-column: 1/-1; height: 12px; background: var(--fg); transform-origin: left; transition: transform .4s cubic-bezier(.16, 1, .3, 1); }
++.measurement-chart-row:first-child .measurement-bar { opacity: .28; }
++.measurement-page .measurement-result { margin-top: 26px; display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
++.measurement-result strong { font: clamp(48px, 7vw, 78px)/1 var(--display); letter-spacing: -.02em; color: var(--fg); }
++.measurement-result span { font-size: 14px; }
++.measurement-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 60px; }
++.measurement-scope p { font-size: 14px; margin-top: 14px; }
++.measurement-run-control { display: grid; gap: 8px; margin-bottom: 22px; }
++.measurement-run-control label { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
++.measurement-run-control output { white-space: nowrap; }
++.measurement-run-control input { width: 100%; margin: 0; min-height: 36px; accent-color: var(--fg); }
++.measurement-page .measurement-note { margin-top: 18px; font-size: 12px; }
++.measurement-article-section { margin-top: clamp(54px, 7vw, 100px); }
++.measurement-article-section > p { margin-top: 20px; }
++.measurement-page p code { overflow-wrap: anywhere; }
++.measurement-tables { display: grid; gap: 36px; margin-top: 32px; }
++.measurement-table-scroll { overflow-x: auto; padding-bottom: 8px; }
++.measurement-page table { width: 100%; border-collapse: collapse; font: 14px/1.65 var(--heading); }
++.measurement-page caption { text-align: left; padding: 0 0 16px; font-size: 16px; color: var(--fg); }
++.measurement-page :is(th, td) { padding: 12px 22px 12px 0; border: 0; text-align: left; vertical-align: top; }
++.measurement-page thead th { color: var(--muted); font-weight: 500; }
++.measurement-page tbody th { font-weight: 500; }
++.measurement-page td { font-variant-numeric: tabular-nums; }
++.measurement-page .measurement-number { white-space: nowrap; }
++.measurement-method { margin-top: 36px; }
++.measurement-method > * { margin: 0; }
++.measurement-page .measurement-command { margin-top: 28px; padding: 22px; background: var(--surface); border: 0; position: relative; }
++.measurement-command pre { max-width: 100%; overflow-x: auto; padding-top: 34px; font: 12px/1.7 var(--mono); white-space: pre; }
++.measurement-command .copy { border: 0; }
++.measurement-page details { margin-top: 32px; border: 0; }
++.measurement-page summary { width: fit-content; min-height: 44px; padding-block: 10px; cursor: pointer; font-size: 16px; }
++.measurement-page details p { margin-top: 16px; }
++.measurement-areas { display: grid; grid-template-columns: 1fr 1fr; gap: 30px 60px; margin-top: 32px; }
++.measurement-areas p { font-size: 14px; margin-top: 12px; }
++.measurement-page .measurement-footer { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 60px; }
++@media (max-width: 1000px) {
++  .measurement-intro { grid-template-columns: 1fr; gap: 16px; }
++  .measurement-page h1 { font-size: clamp(66px, 13vw, 112px); }
++}
++@media (max-width: 640px) {
++  .measurement-page h1 { font-size: clamp(52px, 17vw, 82px); }
++  .measurement-section, .measurement-scope, .measurement-areas { grid-template-columns: 1fr; gap: 26px; }
++  .measurement-section { margin-block: 38px 44px; }
++  .measurement-intro p { max-width: 42ch; }
++  .measurement-art figcaption { font-size: 12px; padding: 0 14px 16px; }
++  .measurement-art figcaption span:last-child { max-width: 22ch; }
++  .measurement-page .measurement-art { margin-top: 28px; }
++  .measurement-intro .measurement-date { margin-top: 12px; }
++  .measurement-chart-row strong { font-size: 39px; }
++  .measurement-scope { margin-bottom: 35px; }
++  .measurement-page .integration-tabs { margin-top: 0; }
++  .measurement-page .measurement-result { margin-top: 18px; }
++  .measurement-navigation { margin-bottom: 26px; gap: 0; }
++  .measurement-navigation a { padding-inline: 12px; }
++  .measurement-page :is(th, td) { padding-right: 16px; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .measurement-bar { transition: none; }
++}
+diff --git a/components/reify-measurement-art.tsx b/components/reify-measurement-art.tsx
+new file mode 100644
+index 0000000..4ca0b5e
+--- /dev/null
++++ b/components/reify-measurement-art.tsx
+@@ -0,0 +1,172 @@
++"use client";
++
++import { useEffect, useRef } from "react";
++
++type ArtKind = "benchmark" | "audit";
++
++// The drawing illustrates prepared work. It does not plot benchmark samples.
++function threadY(t: number, lane: number, height: number, kind: ArtKind) {
++  const audit = kind === "audit";
++  const fold = Math.cos(t * Math.PI * 2);
++  const spread = audit ? 0.14 + 0.86 * (1 - t) ** 2 : 0.28 + 0.72 * fold ** 2;
++  const wave = audit
++    ? Math.sin(t * Math.PI * 5 + lane) * height * 0.22 * (1 - t)
++    : Math.sin(t * Math.PI * 4 + lane * 0.9) * height * 0.19 * Math.sin(Math.PI * t);
++  return height * 0.5 + lane * height * 0.68 * spread + wave;
++}
++
++function fallbackPath(index: number, kind: ArtKind) {
++  return Array.from({ length: 81 }, (_, step) => {
++    const t = step / 80;
++    return `${step ? "L" : "M"}${(20 + t * 960).toFixed(2)},${threadY(t, index / 31 - 0.5, 350, kind).toFixed(2)}`;
++  }).join(" ");
++}
++
++export function ReifyMeasurementArt({ kind }: { kind: ArtKind }) {
++  const root = useRef<HTMLElement>(null);
++  const canvas = useRef<HTMLCanvasElement>(null);
++
++  useEffect(() => {
++    const figure = root.current;
++    const surface = canvas.current;
++    const context = surface?.getContext("2d");
++    if (!figure || !surface || !context) return;
++
++    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
++    const fine = matchMedia("(hover: hover) and (pointer: fine)");
++    let width = 1000;
++    let height = 350;
++    let frame = 0;
++    let lastTime = 0;
++    let visible = false;
++    let strength = 0;
++    let targetStrength = 0;
++    const pointer = { x: -1000, y: -1000 };
++    const target = { x: -1000, y: -1000 };
++
++    const paint = () => {
++      context.clearRect(0, 0, width, height);
++      context.strokeStyle = getComputedStyle(surface).color;
++      context.lineWidth = 0.8;
++      for (let index = 0; index < 64; index++) {
++        context.beginPath();
++        const lane = index / 63 - 0.5;
++        for (let step = 0; step <= 160; step++) {
++          const t = step / 160;
++          const x = 20 + t * (width - 40);
++          let y = threadY(t, lane, height, kind);
++          const distance = (x - pointer.x) ** 2 + (y - pointer.y) ** 2;
++          const influence = Math.exp(-distance / (height ** 2 * 0.13)) * strength;
++          y += influence * Math.sin(lane * 5 + t * 3) * height * 0.16;
++          if (step === 0) context.moveTo(x, y);
++          else context.lineTo(x, y);
++        }
++        context.globalAlpha = index % 8 === 0 ? 0.78 : 0.32;
++        context.stroke();
++      }
++      context.globalAlpha = 1;
++      figure.dataset.ready = "true";
++    };
++
++    const animate = (time: number) => {
++      frame = 0;
++      if (!visible || document.hidden || reduced.matches || !fine.matches) return;
++      const dt = Math.min(0.04, lastTime ? (time - lastTime) / 1000 : 0.016);
++      lastTime = time;
++      const alpha = 1 - Math.exp(-14 * dt);
++      pointer.x += (target.x - pointer.x) * alpha;
++      pointer.y += (target.y - pointer.y) * alpha;
++      strength += (targetStrength - strength) * alpha;
++      paint();
++      const moving = Math.abs(strength - targetStrength) > 0.003 ||
++        strength > 0.003 && Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > 0.3;
++      if (moving) frame = requestAnimationFrame(animate);
++      else lastTime = 0;
++    };
++
++    const wake = () => {
++      if (!frame && visible && !document.hidden && !reduced.matches && fine.matches) {
++        frame = requestAnimationFrame(animate);
++      }
++    };
++    const suspend = () => {
++      cancelAnimationFrame(frame);
++      frame = 0;
++      lastTime = 0;
++      targetStrength = 0;
++      strength = 0;
++      paint();
++    };
++    const resize = () => {
++      const rect = surface.getBoundingClientRect();
++      if (!rect.width) return;
++      const ratio = Math.min(devicePixelRatio || 1, 2);
++      width = rect.width;
++      height = rect.height;
++      surface.width = Math.round(width * ratio);
++      surface.height = Math.round(height * ratio);
++      context.setTransform(ratio, 0, 0, ratio, 0, 0);
++      paint();
++    };
++    const move = (event: PointerEvent) => {
++      if (reduced.matches || !fine.matches || event.pointerType === "touch") return;
++      const rect = surface.getBoundingClientRect();
++      target.x = event.clientX - rect.left;
++      target.y = event.clientY - rect.top;
++      targetStrength = 1;
++      wake();
++    };
++    const leave = () => { targetStrength = 0; wake(); };
++    const visibility = () => { if (document.hidden) suspend(); };
++    const intersection = new IntersectionObserver(([entry]) => {
++      visible = entry.isIntersecting;
++      if (visible) resize();
++      else suspend();
++    });
++    const sizes = new ResizeObserver(resize);
++    intersection.observe(surface);
++    sizes.observe(surface);
++    surface.addEventListener("pointermove", move);
++    surface.addEventListener("pointerleave", leave);
++    surface.addEventListener("pointercancel", suspend);
++    reduced.addEventListener("change", suspend);
++    fine.addEventListener("change", suspend);
++    document.addEventListener("visibilitychange", visibility);
++    resize();
++
++    return () => {
++      cancelAnimationFrame(frame);
++      intersection.disconnect();
++      sizes.disconnect();
++      surface.removeEventListener("pointermove", move);
++      surface.removeEventListener("pointerleave", leave);
++      surface.removeEventListener("pointercancel", suspend);
++      reduced.removeEventListener("change", suspend);
++      fine.removeEventListener("change", suspend);
++      document.removeEventListener("visibilitychange", visibility);
++    };
++  }, [kind]);
++
++  return (
++    <figure className="measurement-art" ref={root}>
++      <div className="measurement-drawing">
++        <svg className="measurement-art-fallback" viewBox="0 0 1000 350" preserveAspectRatio="none" aria-hidden="true">
++          {Array.from({ length: 32 }, (_, index) => (
++            <path key={index} d={fallbackPath(index, kind)} fill="none" stroke="currentColor" strokeWidth="0.8" opacity={index % 4 === 0 ? 0.78 : 0.4} />
++          ))}
++        </svg>
++        <canvas
++          ref={canvas}
++          role="img"
++          aria-label={kind === "audit"
++            ? "Fine threads converge from repeated work toward one prepared response. Pointer movement bends this illustration."
++            : "Fine threads fold around a shared response. Pointer movement bends this illustration."}
++        />
++      </div>
++      <figcaption>
++        <span>{kind === "audit" ? "Rebuild per call" : "Cached large documents"}</span>
++        <span>{kind === "audit" ? "Prepare once, reuse the response" : "Move through the drawing. The values below are recorded measurements."}</span>
++      </figcaption>
++    </figure>
++  );
++}
+diff --git a/components/reify-measurements.tsx b/components/reify-measurements.tsx
+new file mode 100644
+index 0000000..4afd745
+--- /dev/null
++++ b/components/reify-measurements.tsx
+@@ -0,0 +1,108 @@
++"use client";
++
++import { useId, useState } from "react";
++import { reifyRuntime } from "@/lib/research";
++import { reifyAudit } from "@/lib/reify-audit";
++import { IntegrationTabs } from "./research-controls";
++
++const metrics = ["Gateway CPU", "Complete-call p50"];
++
++function MeasurementBars({ rows, maximum, unit }: {
++  rows: { name: string; value: number }[];
++  maximum: number;
++  unit: string;
++}) {
++  return (
++    <div className="measurement-chart">
++      {rows.map((row) => (
++        <div className="measurement-chart-row" key={row.name}>
++          <span>{row.name}</span>
++          <strong>{row.value.toFixed(3)} <small>{unit}</small></strong>
++          <span
++            className="measurement-bar"
++            style={{ transform: `scaleX(${row.value / maximum})` }}
++            aria-hidden="true"
++          />
++        </div>
++      ))}
++    </div>
++  );
++}
++
++export function RuntimeMeasurements() {
++  const [selected, setSelected] = useState("Gateway CPU");
++  const panelId = useId();
++  const cpu = selected === "Gateway CPU";
++  const values = cpu ? reifyRuntime.cached.cpu : reifyRuntime.cached.pooledP50;
++
++  return (
++    <div className="measurement-metrics">
++      <IntegrationTabs
++        options={metrics}
++        value={selected}
++        onChange={setSelected}
++        panelId={panelId}
++        label="Recorded cached large-document measurement"
++      />
++      <div
++        id={panelId}
++        role="tabpanel"
++        tabIndex={0}
++        aria-labelledby={`${panelId}-tab-${metrics.indexOf(selected)}`}
++        aria-live="polite"
++        aria-atomic="true"
++      >
++        <MeasurementBars
++          rows={[
++            { name: "Current baseline", value: values.baseline },
++            { name: "Formatting candidate", value: values.candidate },
++          ]}
++          maximum={values.baseline}
++          unit={cpu ? "ms/call" : "ms"}
++        />
++        <p className="measurement-result">
++          <strong>{values.reductionPercent.toFixed(1)}%</strong>
++          <span>lower {cpu ? "median gateway CPU" : "pooled complete-call p50"}</span>
++        </p>
++      </div>
++    </div>
++  );
++}
++
++export function AuditMeasurements() {
++  const [current, setCurrent] = useState(reifyAudit.runs[0]);
++  const id = useId();
++  const label = `Run ${current.run} of ${reifyAudit.runs.length}`;
++
++  return (
++    <div>
++      <div className="measurement-run-control">
++        <label htmlFor={id}>
++          Inspect an alternating pair <output htmlFor={id}>{label}</output>
++        </label>
++        <input
++          id={id}
++          type="range"
++          min="1"
++          max={reifyAudit.runs.length}
++          step="1"
++          value={current.run}
++          aria-valuetext={`${label}. Before ${(current.before / 1000).toFixed(3)} microseconds. Prepared ${(current.after / 1000).toFixed(3)} microseconds.`}
++          onChange={(event) => {
++            const next = reifyAudit.runs.find((row) => row.run === Number(event.target.value));
++            if (next) setCurrent(next);
++          }}
++        />
++      </div>
++      <MeasurementBars
++        rows={[
++          { name: "Before preparation", value: current.before / 1000 },
++          { name: "Prepared route", value: current.after / 1000 },
++        ]}
++        maximum={370}
++        unit="µs"
++      />
++      <p className="measurement-note">Run averages, not latency percentiles. Both bars use the same linear scale.</p>
++    </div>
++  );
++}
+diff --git a/lib/reify-audit.ts b/lib/reify-audit.ts
+new file mode 100644
+index 0000000..547530f
+--- /dev/null
++++ b/lib/reify-audit.ts
+@@ -0,0 +1,27 @@
++// Historical router audit. Values are run averages in ns/request, not percentiles.
++export const reifyAudit = {
++  source: "https://github.com/qvost/shaligram-labs/blob/main/public/research/reify/performance.md",
++  requestsPerRun: 5000,
++  totalRequests: 50000,
++  definitionBytes: 11528,
++  median: { before: 342278, after: 5899 },
++  runs: [
++    { run: 1, before: 250771, after: 4153 },
++    { run: 2, before: 296588, after: 6090 },
++    { run: 3, before: 363096, after: 6077 },
++    { run: 4, before: 342278, after: 5374 },
++    { run: 5, before: 361259, after: 5899 },
++  ],
++  areas: [
++    { name: "Core", description: "Borrow canonical hosts, normalize goals in one buffer, and consume owned arguments and results. Preserve Unicode normalization and key preimages." },
++    { name: "CDP", description: "Serialize borrowed fields and parse typed envelopes directly. Skip unused event payloads in the probe and prune canceled commands when the bounded pending table fills." },
++    { name: "Capture", description: "Reject static resources before URL parsing. Move captured fields out of events and parse response JSON from existing strings." },
++    { name: "Process lifecycle", description: "Move discovery and process spawning off the async executor. Enable independent CDP domains concurrently while retaining isolated profiles and process cleanup." },
++    { name: "Synthesis", description: "Accumulate field observations in one pass, move schema nodes into parents, and tokenize deduplicated borrowed field names without building extra payload strings." },
++    { name: "Cache", description: "Prepare validators, query mappings, headers, credentials, and compact definitions before the write lock. Share immutable snapshots and drop retired graphs after unlocking." },
++    { name: "MCP responses", description: "Serialize borrowed envelopes and cached RawValue definitions. Remove repeated schema validation and tree copies while consuming invocation data where ownership permits." },
++    { name: "Upstream HTTP", description: "Reuse the pooled client, prepared validation, and headers. Borrow JSON bodies and transfer valid UTF-8 response buffers while preserving redirect, retry, and credential policies." },
++    { name: "Bridge", description: "Prepare credentials at insertion and share exact-host header snapshots. Copy stored headers only when a request does not override them, with pooling and bounded reads retained." },
++    { name: "CLI", description: "Stream borrowed diagnostics through a 64 KiB buffer and move gateway results out of envelopes. Preserve broken-pipe handling and diagnostic authentication exclusions." },
++  ],
++};
+diff --git a/vercel.json b/vercel.json
+new file mode 100644
+index 0000000..b001a69
+--- /dev/null
++++ b/vercel.json
+@@ -0,0 +1,15 @@
++{
++  "$schema": "https://openapi.vercel.sh/vercel.json",
++  "redirects": [
++    {
++      "source": "/research/reify/benchmarks.md",
++      "destination": "/research/reify/benchmarks",
++      "permanent": true
++    },
++    {
++      "source": "/research/reify/performance.md",
++      "destination": "/research/reify/performance",
++      "permanent": true
++    }
++  ]
++}

@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     "/research",
     "/systems/reify",
+    "/research/reify/benchmarks",
+    "/research/reify/performance",
     "/manifesto",
     ...publications.map(publicationPath),
   ].map((path) => ({ url: new URL(path, siteUrl).href }));

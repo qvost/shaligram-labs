@@ -1,0 +1,42 @@
+[
+  {
+    "run": "1",
+    "scale": [
+      "scaleX(0.677759)",
+      "scaleX(0.0112243)"
+    ],
+    "values": "Before preparation250.771 µsPrepared route4.153 µs"
+  },
+  {
+    "run": "2",
+    "scale": [
+      "scaleX(0.801589)",
+      "scaleX(0.0164595)"
+    ],
+    "values": "Before preparation296.588 µsPrepared route6.090 µs"
+  },
+  {
+    "run": "3",
+    "scale": [
+      "scaleX(0.981341)",
+      "scaleX(0.0164243)"
+    ],
+    "values": "Before preparation363.096 µsPrepared route6.077 µs"
+  },
+  {
+    "run": "4",
+    "scale": [
+      "scaleX(0.925076)",
+      "scaleX(0.0145243)"
+    ],
+    "values": "Before preparation342.278 µsPrepared route5.374 µs"
+  },
+  {
+    "run": "5",
+    "scale": [
+      "scaleX(0.976376)",
+      "scaleX(0.0159432)"
+    ],
+    "values": "Before preparation361.259 µsPrepared route5.899 µs"
+  }
+]

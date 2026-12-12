@@ -1,0 +1,17 @@
+{
+  "states": 223,
+  "violations": [],
+  "urls": [
+    "https://shaligram-labs.localhost:8443/research/reify/benchmarks"
+  ],
+  "time_limit_seconds": 15,
+  "properties": [
+    "noUncaughtExceptions",
+    "noUnhandledPromiseRejections",
+    "noConsoleErrors",
+    "noPageOverflow",
+    "recordedMetrics",
+    "recordedRunPairs",
+    "validTabPanels"
+  ]
+}

@@ -1,0 +1,123 @@
+[
+  {
+    "from": "benchmarks",
+    "link": "/",
+    "exists": true,
+    "resolved_file": "out/index.html"
+  },
+  {
+    "from": "benchmarks",
+    "link": "/manifesto",
+    "exists": true
+  },
+  {
+    "from": "benchmarks",
+    "link": "/research",
+    "exists": true
+  },
+  {
+    "from": "benchmarks",
+    "link": "/research/reify",
+    "exists": true
+  },
+  {
+    "from": "benchmarks",
+    "link": "/research/reify/benchmarks",
+    "exists": true
+  },
+  {
+    "from": "benchmarks",
+    "link": "/research/reify/performance",
+    "exists": true
+  },
+  {
+    "from": "benchmarks",
+    "link": "/systems/reify",
+    "exists": true
+  },
+  {
+    "from": "benchmarks",
+    "link": "/systems/reify#bench",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/",
+    "exists": true,
+    "resolved_file": "out/index.html"
+  },
+  {
+    "from": "performance",
+    "link": "/manifesto",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/research",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/research/reify",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/research/reify/benchmarks",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/research/reify/performance",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/systems/reify",
+    "exists": true
+  },
+  {
+    "from": "performance",
+    "link": "/systems/reify#bench",
+    "exists": true
+  },
+  {
+    "legacy_url": "benchmarks.md",
+    "final_url": "https://shaligram-labs.localhost:8443/research/reify/benchmarks",
+    "status": 200,
+    "redirect_is_local_simulation": true
+  },
+  {
+    "legacy_url": "performance.md",
+    "final_url": "https://shaligram-labs.localhost:8443/research/reify/performance",
+    "status": 200,
+    "redirect_is_local_simulation": true
+  },
+  {
+    "sitemap_has_both_routes": true
+  },
+  {
+    "source": "https://github.com/qvost/reify/blob/main/docs/performance/measured-runtime-2026-12-11.md",
+    "opened_in_shared_browser": true
+  },
+  {
+    "source": "https://github.com/qvost/shaligram-labs/blob/main/public/research/reify/benchmarks.md",
+    "opened_in_shared_browser": true
+  },
+  {
+    "source": "https://github.com/qvost/shaligram-labs/blob/main/public/research/reify/performance.md",
+    "opened_in_shared_browser": true
+  },
+  {
+    "legacy": "benchmarks.md",
+    "status": 308,
+    "location": "/research/reify/benchmarks",
+    "local_redirect_simulation": true
+  },
+  {
+    "legacy": "performance.md",
+    "status": 308,
+    "location": "/research/reify/performance",
+    "local_redirect_simulation": true
+  }
+]

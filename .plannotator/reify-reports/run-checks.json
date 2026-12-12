@@ -1,0 +1,32 @@
+[
+  {
+    "after": "4.153",
+    "before": "250.771",
+    "overflow": false,
+    "run": 1
+  },
+  {
+    "after": "6.090",
+    "before": "296.588",
+    "overflow": false,
+    "run": 2
+  },
+  {
+    "after": "6.077",
+    "before": "363.096",
+    "overflow": false,
+    "run": 3
+  },
+  {
+    "after": "5.374",
+    "before": "342.278",
+    "overflow": false,
+    "run": 4
+  },
+  {
+    "after": "5.899",
+    "before": "361.259",
+    "overflow": false,
+    "run": 5
+  }
+]

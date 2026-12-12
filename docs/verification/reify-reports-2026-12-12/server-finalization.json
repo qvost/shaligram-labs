@@ -1,0 +1,33 @@
+{
+  "action": "finalized-current-owner",
+  "records": [
+    {
+      "action": "stopped",
+      "url": "https://shaligram-labs.localhost:8443",
+      "status": "stopped",
+      "managed": true,
+      "worktree": "/home/qvost/Projects/shaligram-labs",
+      "app_directory": "/home/qvost/Projects/shaligram-labs",
+      "owners": [],
+      "keep": false,
+      "supervisor": {
+        "pid": 2261057,
+        "start_ticks": 3710515,
+        "boot_id": "193b0cef-f3ac-44b8-8ef4-0c29fcb708bd",
+        "uid": 1000
+      },
+      "portless_process": {
+        "pid": 2261061,
+        "start_ticks": 3710521,
+        "boot_id": "193b0cef-f3ac-44b8-8ef4-0c29fcb708bd",
+        "uid": 1000
+      },
+      "process_groups": [
+        2261061,
+        2261073
+      ],
+      "transport_verified": false,
+      "application_verified": false
+    }
+  ]
+}

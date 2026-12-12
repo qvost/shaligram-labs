@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import Link from "next/link";
 import { reifyBenchmarks, reifyRuntime } from "@/lib/research";
 import { Copy } from "./copy";
 import { IntegrationTabs } from "./research-controls";
@@ -296,12 +297,12 @@ export function LatencyBench() {
         </p>
       </details>
       <div className="bench-sources">
-        <a href="/research/reify/benchmarks.md">
-          November 30 benchmark method and evidence
-        </a>
-        <a href="/research/reify/performance.md">
+        <Link href="/research/reify/benchmarks">
+          Benchmark method and evidence
+        </Link>
+        <Link href="/research/reify/performance">
           In-process performance audit
-        </a>
+        </Link>
       </div>
     </div>
   );

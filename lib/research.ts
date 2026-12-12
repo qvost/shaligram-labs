@@ -123,12 +123,12 @@ export const reify: Publication = {
       href: reifyRuntime.report,
     },
     {
-      label: "November 30 benchmark method",
-      href: "/research/reify/benchmarks.md",
+      label: "Benchmark method and evidence",
+      href: "/research/reify/benchmarks",
     },
     {
       label: "Read the repository performance audit",
-      href: "/research/reify/performance.md",
+      href: "/research/reify/performance",
     },
   ],
   slug: "reify",

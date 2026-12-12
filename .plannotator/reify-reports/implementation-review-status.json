@@ -1,0 +1,7 @@
+{
+  "exit_code": 143,
+  "decision": null,
+  "patch": ".plannotator/reify-reports/implementation.diff",
+  "status": "Interrupted without decision; user subsequently waived Plannotator and authorized push",
+  "user_instruction": "Just so the recommended ones no plannator needed. And if its done push it"
+}

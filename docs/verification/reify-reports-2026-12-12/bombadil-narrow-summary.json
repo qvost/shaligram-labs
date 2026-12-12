@@ -1,0 +1,11 @@
+{
+  "states": 182,
+  "violations": [],
+  "urls": [
+    "https://shaligram-labs.localhost:8443/research/reify/benchmarks",
+    "https://shaligram-labs.localhost:8443/research/reify/performance"
+  ],
+  "width": 320,
+  "height": 740,
+  "time_limit_seconds": 10
+}

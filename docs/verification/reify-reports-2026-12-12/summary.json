@@ -1,0 +1,84 @@
+{
+  "environment": "Static Next.js export through a managed local Python server and existing Portless HTTPS proxy",
+  "url": "https://shaligram-labs.localhost:8443",
+  "routes": [
+    "/research/reify/benchmarks",
+    "/research/reify/performance"
+  ],
+  "verification": {
+    "build": {
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    "typescript": {
+      "exit_code": 0,
+      "log": "typecheck.log"
+    },
+    "focused_eslint": {
+      "exit_code": 0,
+      "log": "lint.log"
+    },
+    "viewports": [
+      {
+        "width": 1440,
+        "height": 1000
+      },
+      {
+        "width": 768,
+        "height": 1024
+      },
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 320,
+        "height": 740
+      }
+    ],
+    "overflow_after_fixes": false,
+    "new_page_borders": 0,
+    "keyboard": "CPU/p50 tabs with arrows and focus indicator; audit Home/End and all five pairs; result-table horizontal scrolling; details Enter",
+    "copy": "Copied status observed after real Copy click. Browser denies clipboard read permission.",
+    "cursor": "Existing LabCursor, one ring, active with emulated fine pointer; hidden under reduced motion",
+    "art": {
+      "pointer_responded": true,
+      "paints_after_settling": 0,
+      "offscreen_paints": 0,
+      "reduced_motion_paints": 0
+    },
+    "console_errors": [],
+    "page_errors": [],
+    "original_entry_links": "Both Reify bench-sources links operated. Benchmark with click, audit with keyboard Enter.",
+    "bombadil": {
+      "desktop_states": 223,
+      "mobile_states": 237,
+      "narrow_states": 182,
+      "violations": 0,
+      "total_seconds": 40,
+      "boundaries": "Only the two local report URLs; clicks limited to report controls and page-switch links; scroll allowed; no external writes."
+    },
+    "visual_finish": "Final screenshot inspection found a clipped tablet title. The introduction stacks through 1000 px; final screenshots rechecked."
+  },
+  "preserved_markdown_sha256": {
+    "public/research/reify/benchmarks.md": "cefb92140da6d4928f0a6cf3598d0c5e7da428b7965d5b127ee8bf464fa0dbf2",
+    "public/research/reify/performance.md": "09f7a7369b690b03c2f241472ba4b6f36809e8743623cfffb7754e356e8bdfd4"
+  },
+  "limits": [
+    "Vercel redirect behavior is not deployed. Local helper reads vercel.json and simulates the two 308 redirects.",
+    "Webreel installation failed twice in Sharp. No behavior recording was produced.",
+    "Shared browser rejected local TLS twice with ERR_CERT_AUTHORITY_INVALID. Agent Browser used a disposable session ignoring the local certificate.",
+    "Headless Chromium needed a wrapper to report a fine pointer. This checks the pointer code path, not physical device behavior.",
+    "Agent Browser URL-glob waits timed out; exact pathname waits and explicit state reads verified navigation.",
+    "BLANK source inspection failed because its installed credential file is missing. No component dependency was installed.",
+    "Final Plannotator implementation review exited 143 with no decision JSON. The user subsequently waived Plannotator and authorized the recommended implementation and push."
+  ],
+  "git": "The user authorized commit and push after verification. Deployment behavior remains unverified.",
+  "implementation_review": {
+    "exit_code": 143,
+    "decision": null,
+    "patch": ".plannotator/reify-reports/implementation.diff",
+    "status": "Interrupted without decision; user subsequently waived Plannotator and authorized push",
+    "user_instruction": "Just so the recommended ones no plannator needed. And if its done push it"
+  }
+}

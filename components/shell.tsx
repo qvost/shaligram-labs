@@ -63,7 +63,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
           <a
-            href="https://github.com/qvost/reify"
+            href="https://github.com/qvost/shaligram-labs"
             target="_blank"
             rel="noreferrer"
           >

@@ -1,0 +1,36 @@
+{
+  "production_url": "https://shaligramlabs.vercel.app",
+  "deployment_url": "https://shaligramlabs-jiebtfjja-qvost.vercel.app",
+  "deployment_id": "dpl_DGnseVzPJ5hzktQQwWRGHvXSFyXp",
+  "deployment_status": "READY",
+  "navigation_link": "https://github.com/qvost/shaligram-labs",
+  "readme_projects": [
+    "Reify",
+    "Uncede",
+    "Emend"
+  ],
+  "description_sources": [
+    "/home/qvost/Projects/uncede/README.md",
+    "/home/qvost/Projects/emend/README.md"
+  ],
+  "checks": {
+    "build": "passed",
+    "lint": "passed",
+    "local_mobile_width": 390,
+    "local_overflow": false,
+    "production_nav_href": "verified",
+    "keyboard_navigation": "Enter opened the intended repository in a new tab",
+    "bombadil": {
+      "states": 106,
+      "violations": 0,
+      "seconds": 6,
+      "scope": "read-only local homepage scrolling; no external actions"
+    }
+  },
+  "notes": [
+    "Only the nav GitHub link was changed. Reify links and profile links elsewhere retain their original targets.",
+    "README project descriptions preserve the source projects verification limits.",
+    "User authorized committing and pushing all completed website updates after production deployment."
+  ],
+  "log_format": "Console control sequences, trailing whitespace and trailing blank lines normalized for version control. Trace files retain their original content."
+}

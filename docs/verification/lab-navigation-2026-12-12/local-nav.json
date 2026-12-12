@@ -1,0 +1,26 @@
+{
+  "fits": true,
+  "nav": [
+    {
+      "href": "https://shaligram-labs.localhost:8443/research",
+      "target": "",
+      "text": "Research"
+    },
+    {
+      "href": "https://shaligram-labs.localhost:8443/systems/reify",
+      "target": "",
+      "text": "Reify"
+    },
+    {
+      "href": "https://shaligram-labs.localhost:8443/manifesto",
+      "target": "",
+      "text": "Manifesto"
+    },
+    {
+      "href": "https://github.com/qvost/shaligram-labs",
+      "target": "_blank",
+      "text": "GitHub"
+    }
+  ],
+  "url": "https://shaligram-labs.localhost:8443/"
+}

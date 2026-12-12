@@ -2,6 +2,12 @@
 
 The website for Shaligram Labs, an independent research lab in Kathmandu working on infrastructure for autonomous agents. Built with Next.js 15, React, and TypeScript; exported as a static site.
 
+## Projects
+
+- [Reify](https://github.com/qvost/reify) compiles websites and APIs into typed MCP tools for a task. The [system page](https://shaligramlabs.vercel.app/systems/reify) includes downloads, setup and verification limits.
+- [Uncede](https://github.com/qvost/uncede) is a local Rust CLI for moving selected Notion databases into self-hosted Grist. It retains source evidence, independently checks declared behavior, and backs up and restores native Grist documents. Supported behavior and unresolved checks are documented in its repository.
+- [Emend](https://github.com/qvost/emend) researches whether a frozen recurrent LLM can revise its memory after context deletions at lower total cost than replay. Its source module, replay runner and frozen assay are implemented. Model task ability, repair quality and performance remain unverified.
+
 ## Develop
 
 ```sh

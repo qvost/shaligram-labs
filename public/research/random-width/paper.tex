@@ -1,0 +1,283 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,top=.87in,bottom=.92in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor}
+\definecolor{ink}{RGB}{19,71,94}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink]{hyperref}
+\hypersetup{pdftitle={Calibrated K-SEQ dominates recursive rejection sampling, and the cost of conditioning on draft width}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}\raggedbottom
+\newtheorem{theorem}{Theorem}\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}\newcommand{\Prob}{\mathbb P}
+\newcommand{\heading}[1]{\par\medskip\textbf{#1}\par\nobreak}
+\newcommand{\zen}[1]{\href{https://zenodo.org/records/#1}{Zenodo #1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\begin{document}
+{\fontsize{15.5}{19}\selectfont\bfseries\raggedright Calibrated K-SEQ dominates recursive rejection sampling,\\and the cost of conditioning on draft width\par}
+\smallskip
+Shaligram Labs \quad December 14, 2026 \quad Unreviewed preprint
+
+{\small Shaligram Labs used OpenAI Codex to develop and check the proofs, write and run the analysis, and draft the text. This preprint has not been peer reviewed.\par}
+\medskip
+
+\textbf{Abstract.} Given independent proposals from a common distribution, does testing each with the same calibrated acceptance rule ever lose to recursive rejection sampling? We prove it cannot, for every finite vocabulary and fixed draft count. The inequality holds for each token's accepted mass. We give a sharp bound on recursive rejection at fixed K-SEQ rejection. A shared calibration also dominates in expectation for random counts with nondecreasing hazard, but can lose for a two-point law. For arbitrary finite width laws we determine exactly how much optimal one-step acceptance can increase if the target distribution is required only after averaging over width. With $V$ tokens and $m$ possible widths the sharp supremum is $(1-1/\min(V,m))/2$.
+
+\section{The comparison at one position}
+Fix a prefix and probability vectors $p$ (target) and $q$ (draft) on $V$ tokens. Given $k\ge1$ independent draws from $q$, a verifier returns $Y\sim p$. Acceptance means $Y$ occurs among the draws. Write $a_i$ for the joint probability of acceptance and $Y=i$. Each copy of a duplicate is a separate proposal. All comparisons average over proposals and verifier randomness at this prefix.
+
+Sun et al.\ \cite{sun} introduced K-SEQ. Baliga, Xie and Byju \cite[Sec.~6.1, Cor.~15 and Sec.~12]{bxb} proved its dominance over recursive rejection sampling (RRS) on two tokens and left the general comparison open. Separate worst-case ratios do not imply an ordering for the same inputs. We prove that ordering. Their Conjecture~38 concerns sampling without replacement.
+
+\begin{theorem}[Fixed width]\label{fixed}
+For every $p,q,k$ as above, K-SEQ with its smallest feasible damping parameter satisfies $a_i^{\text{K-SEQ}}\ge a_i^{\rm RRS}$ for every $i$. In particular its acceptance is at least that of RRS.
+\end{theorem}
+
+\heading{The residual after repeated rejection}
+Write $z_+=\max(z,0)$. Following \cite[Lemma~7]{bxb}, define
+\[
+ F(s)=\sum_i(p_i-sq_i)_+,\qquad S_0=0,\qquad R_j=F(S_j),\qquad S_{j+1}=S_j+R_j.
+\]
+RRS tests each new draw against the normalized target mass still unassigned, using maximal coupling. If the unnormalized mass is $r$ with total $R>0$, the test accepts a proposed $i$ with probability $\min(1,r_i/(Rq_i))$. It removes $\min(r_i,Rq_i)$ unconditionally. Thus $r_i=(p_i-S_jq_i)_+$ after $j$ failures, and $R_j$ is their joint probability. At zero mass we stop. A final correction from the normalized residual cannot equal a rejected token, whose mass vanished when it failed. Hence $a_i^{\rm RRS}=\min(p_i,S_kq_i)$.
+
+\newpage
+\section{Why the calibrated threshold is large enough}
+Let $K$ have a known finite law $\pi$ on positive integers, independent of an iid stream of drafts. Take $K=k$ for the fixed-width comparison. Put
+\[
+ G_k(x)=1-(1-x)^k,\quad G(x)=\E G_K(x),\quad
+ M(\lambda)=1-F(\lambda),\quad \gamma(\lambda)=M(\lambda)/\lambda.
+\]
+K-SEQ tests each draw independently, taking the first success. Given token $i$ the test succeeds with probability $\min(1,p_i/(\lambda q_i))$. We need no test when $q_i=0$. Write $A(\lambda)=G(\gamma(\lambda))$ for the probability of at least one success, averaged over width. The committed mass on token $i$ is
+\[
+ \frac{A(\lambda)}{M(\lambda)}\min(p_i,\lambda q_i).
+\]
+Indeed each test has success probability $\gamma$, and the token law conditional on a success is independent of its index and of $K$. When $A\le M$, subtract these masses from $p$ and draw from the normalized remainder after total failure. Skip the draw if $A=1$. For disjoint supports $M=0$, draw directly from $p$ and acceptance is zero.
+
+\textbf{Calibration.} Use the smallest feasible $\lambda_*\in[1,\E K]$. At 1, $A\ge M$, and at $\E K$, $A\le M$ by the union bound. With overlap, $A-M$ is continuous and strictly decreasing on this interval. Indeed $M$ is nondecreasing and $\gamma=\sum_i\min(q_i,p_i/\lambda)$ is nonincreasing. Between any two different arguments at least one changes strictly because $M=\lambda\gamma>0$, and $G$ is strictly increasing. Thus $A(\lambda_*)=M(\lambda_*)$. Corrections then have support only where $p_i>\lambda_*q_i$, and any proposed such token would have succeeded. So membership and commitment coincide at calibration. We use this identity only at calibration.
+
+\begin{proof}[Proof of Theorem~\ref{fixed}]
+Take $K=k$. The disjoint case is immediate. If $R_1=0$ then $p=q$, $S_k=\lambda_*=1$. Otherwise each nonzero step satisfies
+\[
+ \frac{R_{j+1}}{R_j}=1+\frac{F(S_{j+1})-F(S_j)}{S_{j+1}-S_j}.
+\]
+The secant slopes of convex $F$ on successive intervals never decrease. The first ratio is $R_1>0$, so by induction no later rejection probability can vanish. The logs of the ratios are nondecreasing. Their first $j$ terms have mean at most that of all $k$, giving $R_j\le\xi^j$ for $0\le j\le k$ with $\xi=R_k^{1/k}$ and $R_0=1$. Consequently
+\[
+ S_k\le L=\sum_{j=0}^{k-1}\xi^j,\qquad
+ \gamma(S_k)=\frac{1-R_k}{S_k}\ge 1-\xi.
+\]
+Thus $A(S_k)\ge 1-R_k=M(S_k)$, so $S_k\le\lambda_*$. Also $M(L)\ge 1-R_k$ and $\gamma(L)\ge1-\xi$. Dividing $A(L)$ by $\gamma(L)$ gives $\sum_{j<k}(1-\gamma(L))^j\le L$, hence $L$ is feasible. We have $S_k\le\lambda_*\le L$. Taking minima with $p_i$ proves the claim.
+\end{proof}
+
+\newpage
+\section{A sharp comparison at fixed rejection}
+When both methods accept nearly every time, their rejection probabilities can still differ by a large factor. Here we fix the rejection of calibrated K-SEQ. Baliga et al.\ \cite[Thm.~13]{bxb} fix the rejection of an optimal verifier. We use their two-group reduction \cite[Prop.~11]{bxb} and give the argument for this constraint.
+
+\begin{theorem}[Sharp rejection bound]\label{frontier}
+Fix $k\ge2$, $0<\xi<1$ and $V\ge2$. Among pairs for which calibrated K-SEQ rejects with probability $\xi^k$, the largest RRS rejection probability is
+\[
+ b^{k-1}\frac{L\xi}{k},\qquad
+ L=\sum_{j=0}^{k-1}\xi^j,\qquad b=\frac{(k-1)L\xi}{k(L-1)}.
+\]
+Two tokens suffice for equality.
+\end{theorem}
+\begin{proof}
+At calibration $1-\gamma=\xi$ and $M=1-\xi^k$, so $\lambda_*=L$ and $F(L)=\xi^k$. Theorem~\ref{fixed} gives $R_k\ge\xi^k>0$. Let $B=\{i:p_i>S_kq_i\}$, $a=q(B^c)$ and $u=p(B^c)$. Since $S_k\ge1$,
+\[
+ R_k=1-u-S_k(1-a)\le a-u,
+\]
+so $a>u$. Grouping $B$ and its complement gives the binary residual function
+\[
+ f(s)=(1-u-s(1-a))_++(u-sa)_+\le F(s),\qquad f(S_k)=F(S_k).
+\]
+Let $T_0=0$ and $T_{j+1}=T_j+f(T_j)$. The map $s\mapsto s+F(s)$ is nondecreasing because $F$ is 1-Lipschitz. Induction gives $T_j\le S_j$. As $f$ is nonincreasing, $R_k\le f(T_k)$. For $j\ge1$, $T_j\ge1$ eliminates the second term and $f(T_{j+1})=a f(T_j)$. Thus $R_k\le a^{k-1}(a-u)$, including $a=1$.
+
+Now $\xi^k=F(L)\ge1-u-L(1-a)$ implies $u\ge L(a-\xi)$ since $1-\xi^k=L(1-\xi)$. Therefore
+\[
+ R_k\le a^{k-1}\big[L\xi-(L-1)a\big].
+\]
+The derivative has the sign of $(k-1)L\xi-k(L-1)a$ for $a>0$, so the maximum occurs at $b$. Indeed $b\ge\xi$ follows from $L\le k$, and $b\le1$ follows from $L-1\ge(k-1)\xi^k$ and $L\xi=L-1+\xi^k$.
+
+Take $q=(1-b,b)$ and $p=(1-u,u)$ with $u=L(b-\xi)$. Then $u\ge0$ and $b-u=L\xi/k>0$. Only the first coordinate contributes to $F(L)$, giving exactly $\xi^k$. Hence $L$ is calibrated. The binary recursion gives equality. Pad with zeros for larger $V$.
+\end{proof}
+For fixed $k$, as $\xi\downarrow0$ we have $b\to(k-1)/k$. The maximum is asymptotic to $((k-1)/k)^{k-1}\xi/k$. Its ratio to $\xi^k$ diverges while the absolute gap tends to zero.
+
+\heading{Example}
+At $k=2$ and $\xi=1/3$, the witness is $p=(5/9,4/9)$ and $q=(1/3,2/3)$. Calibrated K-SEQ rejects with probability $1/9$, and RRS with $4/27$. This is also the worked example in \cite[Sec.~6.1]{bxb}.
+
+\newpage
+\section{One calibration for a random number of drafts}
+At a fixed history, draw a fresh $K\sim\pi$ independently of the proposals and verifier coins. The verifier sees $K$ and the first $K$ iid drafts. \emph{Separate exactness} requires $Y\mid K=k\sim p$ at every supported width. \emph{Pooled exactness} requires $Y\sim p$ after averaging over $K$. Calibrating K-SEQ separately always dominates mean RRS acceptance by Theorem~\ref{fixed}. A single $\lambda_*$ calibrated with $G$ in Section~2 gives the pooled guarantee.
+
+\begin{theorem}[Shared calibration]\label{hazard}
+Write $N=\max\operatorname{supp}\pi$. If the hazards $h_j=\Prob(K=j\mid K\ge j)$ are nondecreasing for $1\le j\le N$, including zero-mass indices, then $A(\lambda_*)\ge 1-\E R_K$.
+\end{theorem}
+\begin{proof}
+Identical or disjoint laws give equality. Otherwise choose the unique $0<\xi<1$ with $\E\xi^K=\E R_K$. By the secant argument $R_j^{1/j}$ is nondecreasing for $j\ge1$. Thus $d_j=\xi^j-R_j$ has positive terms before negative ones, ignoring zeros, and $d_0=0$.
+
+Let $a$ be the smallest supported width. All integers from $a$ to $N$ have positive probability by the hazard condition. Since $\E d_K=0$, $d_a\ge0$ and therefore $d_j\ge0$ for $j<a$. On the support $w_j=\Prob(K>j)/\pi_j=(1-h_j)/h_j$ is nonincreasing. If all supported differences vanish then $\sum_{j=a}^N\pi_jw_jd_j=0$. Otherwise take $c$ equal to $w_j$ at the last positive difference. Then $(w_j-c)d_j\ge0$ throughout the support. Subtracting $c\E d_K=0$ proves
+\[
+ L-\E S_K=\sum_{j=0}^N\Prob(K>j)d_j\ge0,\qquad L=\E\sum_{j=0}^{K-1}\xi^j.
+\]
+By monotonicity and Jensen's inequality, $F(L)\le F(\E S_K)\le\E R_K$. Hence $M(L)\ge1-\E\xi^K=L(1-\xi)$ and $\gamma(L)\ge1-\xi$. Consequently
+\[
+ A(L)\ge1-\E R_K,\qquad A(L)/\gamma(L)=\E\sum_{j=0}^{K-1}(1-\gamma(L))^j\le L.
+\]
+So $L$ is feasible and $A(\lambda_*)\ge A(L)$.
+\end{proof}
+
+\textbf{Failure for separated widths.} Let $K$ be uniform on $\{1,8\}$, $p=(.5,.5)$ and $q=(.1,.9)$. For $j\ge1$, $R_j=.4(.9)^{j-1}$, so mean RRS acceptance is $.70434062$. At $\lambda=2$ we have $M=.7$, $\gamma=.35$ and $A=(.35+1-.65^8)/2<.7$. Thus $\lambda_*\le2$ and $A(\lambda_*)=M(\lambda_*)\le .7$. A single pooled parameter can lose even though separate calibration cannot.
+
+\textbf{Sequential use.} With $p,q,\pi$ specified conditional on the emitted prefix and fresh independent randomness at each step, the chain rule recovers the target text law. There is no pooled guarantee conditional on width or latency. A reused hidden budget, a count selected from the proposals, or filtering outputs by latency can invalidate this argument.
+
+\newpage
+\section{Optimal acceptance with an exogenous width}
+Write $Z=\{i:q_i=0\}$, $z=p(Z)$. Order the $n$ positive-draft tokens by decreasing $t_i=p_i/q_i$, breaking ties arbitrarily. Let $P_j=z+\sum_{i\le j}p_i$ and $Q_j=\sum_{i\le j}q_i$ on this order, including $P_0=z$, $Q_0=0$. Define
+\[
+ D_k=\max_{0\le j\le n}\{P_j-G_k(Q_j)\},\qquad
+ D=\max_{0\le j\le n}\{P_j-G(Q_j)\}.
+\]
+\begin{proposition}[Cut formula and realization]\label{cuts}
+The separate optimum is $1-\E D_K$, and the pooled optimum is $1-D$. One sparse randomized rank assignment and one correction rule suffice for all widths in the pooled experiment.
+\end{proposition}
+The fixed-width cut formula is due to Hu et al.\ \cite[Eq.~10 and Sec.~4.2]{hu}, using complementary sets. A random nonempty candidate set already falls within the projection formulation in \cite[Thm.~2]{rum}. A bounded random list can also be padded with copies of its first token without changing membership. Our direct proof gives the sampler used in the reproduction.
+
+\begin{proof}
+For any set $B$, $\Prob(Y\text{ absent})\ge p(B)-G(q(B))$ because the chance of any proposal in $B$ is $G(q(B))$. The prefixes including $Z$ give $D$. To attain it, let $H_j=G(Q_j)$, $h_i=H_i-H_{i-1}$ and $s_i=h_i/q_i$. Concavity makes the $s_i$ nonincreasing. Start a joint token and bin matrix $T$ with diagonal $q$ on positive draft support and zeros elsewhere. Perform this scan in increasing index order.
+
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item Queue each surplus $h_i-p_i>0$ with its index. At a deficit $p_j-h_j>0$ consume earlier queued surpluses in order, stopping when the queue empties or the deficit is filled. Leave any remaining deficit unfilled permanently.
+\item For each matched amount $d$ from $i$ to $j$, subtract $w=d/(s_i-s_j)$ from both $T_{ii},T_{jj}$ and add $w$ to both $T_{ij},T_{ji}$.
+\end{enumerate}
+For a match $s_i>t_i\ge t_j>s_j$. All subtractions at $i$ sum to at most $(h_i-p_i)/(s_i-t_i)=q_i$. At $j$ they sum to at most $(p_j-h_j)/(t_j-s_j)=q_j$. An index plays at most one role. Thus $T\ge0$ and both marginals remain $q$, even with ties. No match requires division by equal slopes.
+
+For each observed occurrence of token $i$, draw a bin independently from $T_{i\cdot}/q_i$. Among occurrences with the smallest bin choose one uniformly, independently of token identities. Bins are iid with law $q$, so the minimum has pooled mass $h_j$ at $j$. Conditional on all bins and width, a selected occurrence in bin $j$ has token law $T_{\cdot j}/q_j$. Its pooled token law is therefore $c_i=\sum_j T_{ij}s_j$ on support and zero on $Z$. Initially this formula gives $h_i$. Each swap transfers exactly $d$ from $c_i$ to $c_j$.
+
+\newpage
+Let $U_j$ be the total unfilled deficit through $j$, including $z$ at the start. The queue then holds $H_j-P_j+U_j$ by conservation. A deficit exhausts the queue before increasing $U_j$, hence $U_0=z$ and $U_j=\max(U_{j-1},P_j-H_j)$. Thus $\sum_i(p_i-c_i)_+=U_n=D$ and $\sum_i(c_i-p_i)_+=D$ as well.
+
+Keep the selected token $i$ with probability $\min(1,p_i/c_i)$ when $c_i>0$. On rejection sample from $(p-c)_+/D$ if $D>0$. The output law is $p$ and retention gives acceptance at least $1-D$. The cut bound rules out additional matches on correction with positive probability. Setting $K=k$ proves the fixed-width formula, and separate optimization averages those values.\qedhere
+\end{proof}
+
+\heading{What the construction uses}
+Khisti et al.\ \cite[Thm.~1]{khisti} give the selector and correction decomposition. Thomas and Pal \cite{tp} develop a convex solver with adjustable accuracy. Exact fixed-width implementations include KEY in \cite[Thm.~23]{bxb} and the sparse bin transport in \cite[pp.~A1 to A5]{now}. The latter clips likelihood ratios and brackets each requested slope between available slopes. Our scan instead leaves missed deficits in place and swaps a pair of diagonal masses at a time.
+
+For $D=0$, the ordered step functions with values $t_i,s_i$ and lengths $q_i$ are decreasing quantiles. The queue matches the positive and negative parts of their difference in quantile order. Reversing both orders gives the inverse-transform pairing of Jourdain and Margheriti \cite[Sec.~3.1]{jm}. Splitting a matched discrepancy $d$ between two slope levels a distance $s_i-s_j$ apart gives exactly the exchanged mass above. We make no priority claim for the fixed-width verifier or for quantile transport. Randomizing lengths and averaging the output law also appears in a multistep problem with a budget on proposed positions \cite[Secs.~1 and 2]{passes}. Here the comparison holds the one-position width law fixed.
+
+\heading{Arithmetic and sampling costs}
+For $m=|\operatorname{supp}\pi|$, binary powering gives setup cost
+\[
+ O\!\left(V+n\log(2n)+n\sum_{k:\pi_k>0}\log(k+1)\right)
+\]
+and $O(V+m)$ words. Each match exhausts at least one endpoint, giving at most $n-1$ matches and $3n-2$ nonzero entries. The scan is linear after sorting and evaluating powers. Alias tables for each row and the correction law give $O(k)$ work at realized width $k$, with unit-cost categorical draws and reservoir sampling for ties. The reference uses cumulative tables and binary search, taking $O(k\log(2n)+\log(2V))$ for verification. Costs exclude inference, random bits and integer growth. Large rational powers can need many bits.
+
+For comparison, direct RRS recurrence evaluation costs $O(kV)$. Each bisection step for a shared K-SEQ parameter costs $O(V+\sum_{k:\pi_k>0}\log(k+1))$ operations. After $b$ halvings the bracket has length at most $(\E K-1)2^{-b}$. A feasible upper endpoint permits exact residual correction in exact arithmetic. The dominance theorem concerns the exact root, which can be irrational.
+
+\newpage
+\section{The exact gain from pooling}
+Write $\Delta=\E D_K-D$. The maximum of an average is at most the average of the maxima. Thus $\Delta\ge0$, with equality exactly when a single prefix attains every supported $D_k$. Indeed a maximizer of the average must then attain each individual maximum. If $\alpha_k$ denotes calibrated K-SEQ acceptance at width $k$, we have
+\[
+ 1-D\ \ge\ 1-\E D_K\ \ge\ \E\alpha_K\ \ge\ 1-\E R_K.
+\]
+Only the first quantity allows the output distribution to vary with width. The single pooled parameter of Theorem~\ref{hazard} is a different rule.
+
+\begin{theorem}[Shared cuts]\label{shared}
+For a fixed width law and vocabulary size $V$, the largest possible gain over target and draft distributions is
+\[
+ \max_{p,q}\Delta=
+ \max_{\substack{C\subset(0,1)\\ |C|\le V-1}}
+ \sum_k\pi_k\max_{u\in C\cup\{0\}}\big[G(u)-G_k(u)\big].
+\]
+The maximizing pair can always have pooled acceptance one. For $V\ge m$ the answer reduces to $\E\max_{0\le u\le1}[G(u)-G_K(u)]$.
+\end{theorem}
+\begin{proof}
+Use a maximizing prefix for $D_k$ in the definition of $D$. This gives $D_k-D\le\max_j[G(Q_j)-G_k(Q_j)]$. Both endpoints give zero and at most $V-1$ interior cuts are available. The maximum over cut sets exists by continuity on the compact simplex of $V-1$ ordered points in $[0,1]$, allowing repeats and endpoints.
+
+Conversely, sort $C$ with endpoints as $0=Q_0<\cdots<Q_n=1$, and set
+\[
+ q_i=Q_i-Q_{i-1},\qquad p_i=G(Q_i)-G(Q_{i-1}).
+\]
+Pad with zero coordinates if needed. The likelihood ratios are already ordered by concavity. Since $P_j=G(Q_j)$, we have $D=0$ and equality for every $k$ simultaneously. For the largest width $G-G_k\le0$, so only the other $m-1$ widths can require interior maximizers. Taking one for each proves the last assertion.
+\end{proof}
+
+\heading{Two widths}
+For $a<b$ with probabilities $w,1-w$ and $V\ge2$, only $a$ needs an interior cut. Putting $y=1-u$ gives $G_b(u)-G_a(u)=y^a-y^b$, maximized at $y=(a/b)^{1/(b-a)}$ by differentiation. Therefore the exact maximum is
+\[
+ w(1-w)(1-a/b)(a/b)^{a/(b-a)}.
+\]
+At equal odds of one or two draws, $q=(1/2,1/2)$ and $p=(5/8,3/8)$ attain $1/16$. Take the first token type whenever present. It appears with probabilities $1/2$ and $3/4$, giving the desired average. Separate exactness costs $1/8$ at width one and zero at width two. If the same hidden width were reused for two otherwise independent steps with these constant laws, the probability of two first-type tokens would be $13/32$ instead of $(5/8)^2=25/64$.
+
+\newpage
+\section{Finite vocabularies and mean budgets}
+\begin{theorem}[Sharp supremum]\label{finite}
+For an independent copy $K'$ of $K$ and $r=\min(V,m)$,
+\[
+ \Delta\le\min\left\{\Prob(K'>K),\ \frac{1-1/r}{2}\right\},\qquad
+ \Prob(K'>K)=\frac{1-\sum_k\pi_k^2}{2}.
+\]
+Over all $p,q$ and laws on exactly $m$ distinct positive widths, the supremum is $(1-1/r)/2$. For prescribed masses and $V\ge m$, the first bound is also sharp as the width values vary.
+\end{theorem}
+\begin{proof}
+Choose $u_k=Q_{j(k)}$ at any maximizing prefix for $D_k$. As in Theorem~\ref{shared}, $D_k-D\le G(u_k)-G_k(u_k)$. Expand $G$ and pair terms in opposite orders to get
+\[
+ \Delta\le\sum_{k<\ell}\pi_k\pi_\ell
+ \left[(G_\ell-G_k)(u_k)-(G_\ell-G_k)(u_\ell)\right].
+\]
+The bracket is at most one because $0\le G_\ell-G_k\le1$. It vanishes when the cuts coincide or both are endpoints. Group widths by cut, merging the endpoints. The class masses $w_c$ sum to one and there are at most $r$ classes. Summing only across classes gives $\Delta\le (1-\sum_cw_c^2)/2$. Merging cannot decrease the sum of squares, and Cauchy--Schwarz gives $\sum_cw_c^2\ge1/r$.
+
+The case $r=1$ is immediate. Otherwise take $r$ widths $k_j=L^j$, $0\le j<r$, with integer $L>1$ and masses $v_j>0$ summing to one. Use the construction of Theorem~\ref{shared} with the $r-1$ cuts
+\[
+ u_j=(k_j k_{j+1})^{-1/2},\qquad 0\le j<r-1.
+\]
+For $i\le j$, $G_{k_i}(u_j)\le k_i u_j\le L^{-1/2}$. For $i>j$, $G_{k_i}(u_j)\ge1-\exp(-\sqrt L)$. Thus for each $j<r-1$,
+\[
+ \liminf_{L\to\infty}D_{k_j}\ge \lim_{L\to\infty}\big[G(u_j)-G_{k_j}(u_j)\big]=\sum_{i>j}v_i.
+\]
+The last width has zero deficit. Averaging and applying the upper bound proves convergence to $\sum_{i>j}v_i v_j$, equal to $(1-1/r)/2$ for uniform masses. If $m>r$, assign the extra widths a total mass $\epsilon>0$, rescale the original masses by $1-\epsilon$, and rebuild $p$ with the new $G$. Each coverage value changes by at most $\epsilon$. Sending $\epsilon$ to zero retains the limit.
+\end{proof}
+Thus pooled acceptance can be one while separate acceptance approaches one half as both sizes grow. This concerns an externally supplied distribution of counts.
+
+\heading{If the count is a choice}
+For each $x$, $G_{k+1}(x)-G_k(x)=x(1-x)^k$ is nonincreasing in $k$. The piecewise linear interpolation is concave. Jensen's inequality shows that, at fixed mean, mixing only its floor and ceiling maximizes $G(x)$ simultaneously for every $x$. By Proposition~\ref{cuts} it maximizes pooled acceptance for every pair $p,q$. An integer mean calls for a fixed width. This comparison prices only the number of iid draws.
+
+\newpage
+\section{One-step probabilities on twelve Pythia prefixes}
+We used Pythia-70m for $q$ and Pythia-160m for $p$ \cite{pythia}. Each model saw the same 12 handwritten English prefixes, without an added beginning-of-sequence token or other special tokens. We kept every prefix and all 50,304 logits, with temperature one and no filtering. The saved probabilities come from float32 CPU inference in evaluation mode and a float64 softmax. Some extreme scores underflow to zero. We use the stored probabilities, including those zeros.
+
+\heading{Fixed draft counts}
+Each entry is an equally weighted mean over the 12 prefixes. RRS uses the residual recursion, K-SEQ uses 60 bisection steps on $[1,k]$, and the optimum uses the sorted cuts. The gain is calibrated K-SEQ minus RRS in percentage points.
+\begin{center}\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{rrrrr}
+$k$ & RRS (\%) & K-SEQ (\%) & Gain (points) & Optimum (\%)\\[2pt]
+1 & 62.37244 & 62.37244 & 0.00000 & 62.37244\\
+2 & 71.70527 & 74.10811 & 2.40285 & 79.18081\\
+4 & 79.89965 & 83.72715 & 3.82750 & 90.83594\\
+8 & 86.60957 & 90.57778 & 3.96821 & 95.55211
+\end{tabular}\end{center}
+At four draws, calibration gains 3.82750 points. There remains a gap of about 7.11 points to the optimum. The comparison script checks the accepted masses on each token at each prefix with an absolute tolerance of $10^{-14}$.
+
+\heading{Random draft counts}
+Each row assigns equal probability to the listed counts at each prefix. Both columns give optimal acceptance under the corresponding exactness requirement. The gain compares these two optima. Values and differences are rounded independently.
+\begin{center}\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{lrrr}
+Widths & Separate (\%) & Pooled (\%) & Gain (points)\\[2pt]
+$1,2$ & 70.7766 & 71.8504 & 1.07376\\
+$1,4$ & 76.6042 & 81.8234 & 5.21917\\
+$1,8$ & 78.9623 & 87.6152 & 8.65294\\
+$1,2,4,8$ & 81.9853 & 88.2686 & 6.28326
+\end{tabular}\end{center}
+These are calculated probabilities for one output position. The prompts form a small illustrative sample. The tables give no estimate of general workload performance, sequence length or decoding time.
+
+\heading{Reproduction}
+The \href{https://shaligramlabs.vercel.app/research/random-width/reproduction.zip}{mathematical reproduction} includes the sparse verifier, rational checks and paper source. The separate \href{https://shaligramlabs.vercel.app/research/random-width/pythia.zip}{Pythia archive} contains the prefixes, model probability arrays and scripts. The \href{https://shaligramlabs.vercel.app/research/random-width/article}{article} gives a shorter account of the comparison.
+
+\newpage
+\begin{thebibliography}{10}
+\bibitem{sun} Ziteng Sun et al. \emph{SpecTr: Fast Speculative Decoding via Optimal Transport}. NeurIPS, 2023. Algorithm 2 and Theorem 1. \ax{2310.15141}.
+\bibitem{bxb} Kundan Baliga, Aiden Xie and Aditya Byju. \emph{Recursive rejection sampling achieves at least three quarters of the optimal acceptance in multi-draft speculative decoding with independent drafts}. Version 1.1, November 2026. \zen{24635358}.
+\bibitem{hu} Zhengmian Hu et al. \emph{Towards Optimal Multi-draft Speculative Decoding}. Version 2, 2026. \ax{2502.18779v2}.
+\bibitem{rum} \emph{RUMSpec: Exact-Output, Certified-Anytime Multi-Draft Verification with Random Rankings}. Manuscript prepared by Eve for Maciej Nowicki, August 2026. \zen{22145012}.
+\bibitem{khisti} Ashish Khisti et al. \emph{Multi-Draft Speculative Sampling: Canonical Decomposition and Theoretical Limits}. ICLR, 2025. \ax{2410.18234}.
+\bibitem{tp} Rahul Krishna Thomas and Arka Pal. \emph{Global Resolution: Optimal Multi-Draft Speculative Sampling via Convex Minimization}. \ax{2511.15898}.
+\bibitem{now} Maciej Nowicki and Eve (AI collaborator). \emph{Exact optimal verification of multiple language-model drafts}. Xvael\'yra, part A, December 7, 2026. \zen{24952509}.
+\bibitem{jm} Benjamin Jourdain and William Margheriti. \emph{A new family of one dimensional martingale couplings}. Section 3.1. \ax{1808.01390v2}.
+\bibitem{passes} Anonymous. \emph{How Far Can One Target Pass Take Speculative Decoding?} December 12, 2026. \zen{25130972}.
+\bibitem{pythia} Stella Biderman et al. \emph{Pythia: A Suite for Analyzing Large Language Models Across Training and Scaling}. ICML, 2023. \href{https://proceedings.mlr.press/v202/biderman23a.html}{PMLR 202, 2397--2430}.
+\end{thebibliography}
+\end{document}

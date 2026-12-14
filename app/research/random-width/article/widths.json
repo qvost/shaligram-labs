@@ -1,0 +1,326 @@
+{
+  "1,2": {
+    "mean": {
+      "separate": 0.7077662230252845,
+      "pooled": 0.7185038561019085,
+      "gain_pp": 1.0737633076624047
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "separate": 0.6764912010253898,
+        "pooled": 0.6904656068797645,
+        "gain_pp": 1.3974405854374705
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "separate": 0.7955218517709992,
+        "pooled": 0.8202307296463971,
+        "gain_pp": 2.4708877875397883
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "separate": 0.7490532355004865,
+        "pooled": 0.7540305689294088,
+        "gain_pp": 0.4977333428922259
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "separate": 0.5433822961789578,
+        "pooled": 0.5472474141589969,
+        "gain_pp": 0.3865117980039079
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "separate": 0.8600161985258593,
+        "pooled": 0.8738892651681786,
+        "gain_pp": 1.3873066642319243
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "separate": 0.7621536879165433,
+        "pooled": 0.7624594334392698,
+        "gain_pp": 0.030574552272655264
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "separate": 0.7001265488021526,
+        "pooled": 0.7016648593819281,
+        "gain_pp": 0.15383105797754926
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "separate": 0.842571661633241,
+        "pooled": 0.8632834040366004,
+        "gain_pp": 2.071174240335938
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "separate": 0.7618252732253866,
+        "pooled": 0.7815107897393916,
+        "gain_pp": 1.9685516514004964
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "separate": 0.7778416679756568,
+        "pooled": 0.7924187331246956,
+        "gain_pp": 1.4577065149038781
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "separate": 0.7063212942023365,
+        "pooled": 0.7120333826100038,
+        "gain_pp": 0.5712088407667348
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "separate": 0.3178897595464053,
+        "pooled": 0.32281208610826817,
+        "gain_pp": 0.49223265618628664
+      }
+    ]
+  },
+  "1,4": {
+    "mean": {
+      "separate": 0.7660418713727353,
+      "pooled": 0.8182335721039901,
+      "gain_pp": 5.219170073125473
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "separate": 0.7438701227980482,
+        "pooled": 0.7881665407782837,
+        "gain_pp": 4.429641798023553
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "separate": 0.8278202187095485,
+        "pooled": 0.9031795424811778,
+        "gain_pp": 7.5359323771629345
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "separate": 0.8195444536906089,
+        "pooled": 0.8456797623647427,
+        "gain_pp": 2.613530867413383
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "separate": 0.6546441697388468,
+        "pooled": 0.6718571332398489,
+        "gain_pp": 1.7212963501002099
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "separate": 0.8869807943568231,
+        "pooled": 0.9588163445138027,
+        "gain_pp": 7.183555015697962
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "separate": 0.8201454299086189,
+        "pooled": 0.8815198539684911,
+        "gain_pp": 6.137442405987215
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "separate": 0.7958787407021437,
+        "pooled": 0.8265953971312121,
+        "gain_pp": 3.07166564290684
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "separate": 0.8724947016763375,
+        "pooled": 0.9303475257725514,
+        "gain_pp": 5.785282409621395
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "separate": 0.8033830020142856,
+        "pooled": 0.8895497763163921,
+        "gain_pp": 8.61667743021065
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "separate": 0.8360419286964467,
+        "pooled": 0.8985948261977008,
+        "gain_pp": 6.2552897501254145
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "separate": 0.7634149499023406,
+        "pooled": 0.825862386075349,
+        "gain_pp": 6.244743617300841
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "separate": 0.3682839442787751,
+        "pooled": 0.39863377640832787,
+        "gain_pp": 3.034983212955278
+      }
+    ]
+  },
+  "1,8": {
+    "mean": {
+      "separate": 0.7896227027254001,
+      "pooled": 0.8761520673304508,
+      "gain_pp": 8.652936460505073
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "separate": 0.7968527679119894,
+        "pooled": 0.8961518582366408,
+        "gain_pp": 9.929909032465133
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "separate": 0.8442025713442709,
+        "pooled": 0.9509671136267841,
+        "gain_pp": 10.67645422825132
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "separate": 0.8364688010613937,
+        "pooled": 0.9468574521665815,
+        "gain_pp": 11.038865110518781
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "separate": 0.7191254169233947,
+        "pooled": 0.7479457731938132,
+        "gain_pp": 2.8820356270418457
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "separate": 0.8924353463594328,
+        "pooled": 0.9775923467631819,
+        "gain_pp": 8.515700040374908
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "separate": 0.8219779447187257,
+        "pooled": 0.9282846896861942,
+        "gain_pp": 10.63067449674685
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "separate": 0.7976252934989241,
+        "pooled": 0.871255817833558,
+        "gain_pp": 7.363052433463391
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "separate": 0.8846197596494288,
+        "pooled": 0.9704725884219261,
+        "gain_pp": 8.585282877249723
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "separate": 0.8222083200583761,
+        "pooled": 0.9138727789951546,
+        "gain_pp": 9.166445893677855
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "separate": 0.8434212616152488,
+        "pooled": 0.9321301338495828,
+        "gain_pp": 8.8708872234334
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "separate": 0.791885447810879,
+        "pooled": 0.8990584660871705,
+        "gain_pp": 10.717301827629155
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "separate": 0.4246495017527372,
+        "pooled": 0.47923578910482223,
+        "gain_pp": 5.458628735208504
+      }
+    ]
+  },
+  "1,2,4,8": {
+    "mean": {
+      "separate": 0.819853221789348,
+      "pooled": 0.8826858584264751,
+      "gain_pp": 6.283263663712714
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "separate": 0.8086549772422262,
+        "pooled": 0.8667794097075788,
+        "gain_pp": 5.81244324653526
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "separate": 0.8784047505682844,
+        "pooled": 0.93927575278599,
+        "gain_pp": 6.087100221770559
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "separate": 0.8591571237841762,
+        "pooled": 0.9297432760167138,
+        "gain_pp": 7.058615223253762
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "separate": 0.7393533257557589,
+        "pooled": 0.7681625654241497,
+        "gain_pp": 2.8809239668390885
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "separate": 0.9267204666011509,
+        "pooled": 0.9852762978799416,
+        "gain_pp": 5.855583127879072
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "separate": 0.8794752378726627,
+        "pooled": 0.9705607262806061,
+        "gain_pp": 9.10854884079434
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "separate": 0.8489755797446097,
+        "pooled": 0.9228729300210764,
+        "gain_pp": 7.389735027646671
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "separate": 0.9102314934829694,
+        "pooled": 0.9612893613311733,
+        "gain_pp": 5.1057867848203875
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "separate": 0.8614876406976018,
+        "pooled": 0.9363974257336549,
+        "gain_pp": 7.490978503605317
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "separate": 0.8841046696609489,
+        "pooled": 0.9647501005279316,
+        "gain_pp": 8.064543086698272
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "separate": 0.8191980556721915,
+        "pooled": 0.8919254561454975,
+        "gain_pp": 7.272740047330595
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "separate": 0.4224753403895938,
+        "pooled": 0.4551969992633862,
+        "gain_pp": 3.2721658873792414
+      }
+    ]
+  }
+}

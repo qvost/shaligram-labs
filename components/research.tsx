@@ -16,12 +16,14 @@ export function Research() {
     .filter(
       (paper) =>
         (category === "All research" || paper.category === category) &&
-        `${paper.name} ${paper.title} ${paper.summary} ${paper.tags.join(" ")} ${paper.author} ${paper.year}`
+        `${paper.name} ${paper.title} ${paper.archiveTitle ?? ""} ${paper.summary} ${paper.tags.join(" ")} ${paper.author} ${paper.year}`
           .toLowerCase()
           .includes(query.toLowerCase().trim()),
     )
     .sort((a, b) =>
-      sort === "title" ? a.title.localeCompare(b.title) : b.year - a.year,
+      sort === "title"
+        ? (a.archiveTitle ?? a.title).localeCompare(b.archiveTitle ?? b.title)
+        : b.year - a.year,
     );
 
   return (
@@ -29,7 +31,7 @@ export function Research() {
       <section className="archive-hero">
         <h1 data-motion-title>Research.</h1>
         <div className="archive-intro">
-          <p>Language model evaluation and web agents.</p>
+          <p>Language model evaluation, speculative decoding and web agents.</p>
         </div>
       </section>
       <section className="archive" aria-label="Publications">
@@ -91,7 +93,9 @@ export function Research() {
                   <span>{paper.category}</span>
                 </div>
                 <h2>
-                  <Link href={publicationPath(paper)}>{paper.title}</Link>
+                  <Link href={publicationPath(paper)}>
+                    {paper.archiveTitle ?? paper.title}
+                  </Link>
                 </h2>
                 <p>{paper.summary}</p>
                 <div className="publication-tags">

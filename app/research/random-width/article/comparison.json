@@ -1,0 +1,326 @@
+{
+  "1": {
+    "mean": {
+      "recursive": 0.6237243535447236,
+      "calibrated": 0.6237243535447238,
+      "gain_pp": 1.6619059389635773e-14
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "recursive": 0.5999041372509782,
+        "calibrated": 0.5999041372509778,
+        "gain_pp": -4.7000166918817204e-14
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "recursive": 0.7107351406882546,
+        "calibrated": 0.7107351406882535,
+        "gain_pp": -1.2298704767014743e-13
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "recursive": 0.6867522426841369,
+        "calibrated": 0.6867522426841373,
+        "gain_pp": 3.892580084793143e-14
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "recursive": 0.43844523132967955,
+        "calibrated": 0.43844523132968016,
+        "gain_pp": 6.404233596860306e-14
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "recursive": 0.7859914060398078,
+        "calibrated": 0.7859914060398088,
+        "gain_pp": 8.391862667659567e-14
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "recursive": 0.6453265867985558,
+        "calibrated": 0.6453265867985583,
+        "gain_pp": 2.293780227250288e-13
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "recursive": 0.5956794235140017,
+        "calibrated": 0.595679423514001,
+        "gain_pp": -7.066014960056255e-14
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "recursive": 0.7792231359930651,
+        "calibrated": 0.7792231359930661,
+        "gain_pp": 1.1276911243033591e-13
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "recursive": 0.6644413139028377,
+        "calibrated": 0.6644413139028384,
+        "gain_pp": 7.615257565134789e-14
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "recursive": 0.6890955189654553,
+        "calibrated": 0.6890955189654546,
+        "gain_pp": -7.159047588173977e-14
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "recursive": 0.6232255805711797,
+        "calibrated": 0.6232255805711788,
+        "gain_pp": -9.312344784933837e-14
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "recursive": 0.2658725247987308,
+        "calibrated": 0.2658725247987308,
+        "gain_pp": -3.964737036081654e-16
+      }
+    ]
+  },
+  "2": {
+    "mean": {
+      "recursive": 0.7170526636241948,
+      "calibrated": 0.7410811285687121,
+      "gain_pp": 2.402846494451738
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "recursive": 0.6877801760665425,
+        "calibrated": 0.7087527178338413,
+        "gain_pp": 2.097254176729887
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "recursive": 0.8001149954091333,
+        "calibrated": 0.8278840592934221,
+        "gain_pp": 2.7769063884288765
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "recursive": 0.7372123589284475,
+        "calibrated": 0.7621664573474544,
+        "gain_pp": 2.4954098419006634
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "recursive": 0.6008378890949243,
+        "calibrated": 0.6141858827020101,
+        "gain_pp": 1.3347993607085968
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "recursive": 0.8373459935983604,
+        "calibrated": 0.8660589944205228,
+        "gain_pp": 2.8713000822162273
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "recursive": 0.7764810660366547,
+        "calibrated": 0.8070570695852114,
+        "gain_pp": 3.057600354855656
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "recursive": 0.7160115699715073,
+        "calibrated": 0.7447447963953929,
+        "gain_pp": 2.8733226423885676
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "recursive": 0.8318628387816144,
+        "calibrated": 0.8560503055617154,
+        "gain_pp": 2.4187466780100793
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "recursive": 0.7803920161549365,
+        "calibrated": 0.8085790758883254,
+        "gain_pp": 2.818705973338886
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "recursive": 0.7749661154193368,
+        "calibrated": 0.803088378927818,
+        "gain_pp": 2.812226350848121
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "recursive": 0.7079439027187495,
+        "calibrated": 0.7344655386222357,
+        "gain_pp": 2.65216359034864
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "recursive": 0.35368304131012934,
+        "calibrated": 0.3599402662465959,
+        "gain_pp": 0.6257224936466546
+      }
+    ]
+  },
+  "4": {
+    "mean": {
+      "recursive": 0.7989965078693829,
+      "calibrated": 0.8372715437768052,
+      "gain_pp": 3.8275035907422184
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "recursive": 0.7650938584339927,
+        "calibrated": 0.806180368511708,
+        "gain_pp": 4.108651007771541
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "recursive": 0.8574136679504779,
+        "calibrated": 0.8898775039904221,
+        "gain_pp": 3.246383603994428
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "recursive": 0.8019621597834595,
+        "calibrated": 0.8522499345940695,
+        "gain_pp": 5.028777481060985
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "recursive": 0.7334260940579551,
+        "calibrated": 0.7701376675006016,
+        "gain_pp": 3.6711573442646506
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "recursive": 0.8875517983437258,
+        "calibrated": 0.9326971553678844,
+        "gain_pp": 4.514535702415881
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "recursive": 0.9081589209360831,
+        "calibrated": 0.9459067266152685,
+        "gain_pp": 3.774780567918523
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "recursive": 0.8376274552376071,
+        "calibrated": 0.8862543023222371,
+        "gain_pp": 4.86268470846302
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "recursive": 0.8725097689797848,
+        "calibrated": 0.9110206671323741,
+        "gain_pp": 3.851089815258905
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "recursive": 0.8423067406998384,
+        "calibrated": 0.8793447258296786,
+        "gain_pp": 3.703798512984007
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "recursive": 0.846426354479547,
+        "calibrated": 0.8867349711279754,
+        "gain_pp": 4.030861664842835
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "recursive": 0.7988579179770336,
+        "calibrated": 0.8378914185860772,
+        "gain_pp": 3.903350060904344
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "recursive": 0.4366233575530923,
+        "calibrated": 0.44896308374336735,
+        "gain_pp": 1.2339726190275029
+      }
+    ]
+  },
+  "8": {
+    "mean": {
+      "recursive": 0.8660956784051818,
+      "calibrated": 0.905777771228518,
+      "gain_pp": 3.968209282333623
+    },
+    "rows": [
+      {
+        "prompt": "The capital of Nepal is",
+        "recursive": 0.8387644548759131,
+        "calibrated": 0.8867445032581874,
+        "gain_pp": 4.798004838227432
+      },
+      {
+        "prompt": "If a rectangle has width 6 and height 7, its area is",
+        "recursive": 0.8930330817379651,
+        "calibrated": 0.9326580780402812,
+        "gain_pp": 3.9624996302315827
+      },
+      {
+        "prompt": "The following Python function doubles its input.\n\ndef double(x):\n    return",
+        "recursive": 0.8765401275935022,
+        "calibrated": 0.9329156050725315,
+        "gain_pp": 5.6375477479029135
+      },
+      {
+        "prompt": "The first time Mara heard the floorboards creak, she thought",
+        "recursive": 0.8655533406985406,
+        "calibrated": 0.9132109163587969,
+        "gain_pp": 4.765757566025631
+      },
+      {
+        "prompt": "By the time the train arrived at the station,",
+        "recursive": 0.9311200463687218,
+        "calibrated": 0.9697342159733905,
+        "gain_pp": 3.8614169604668693
+      },
+      {
+        "prompt": "Cut the onions into thin slices and put them in",
+        "recursive": 0.9842067309478897,
+        "calibrated": 0.9893260042091674,
+        "gain_pp": 0.5119273261277393
+      },
+      {
+        "prompt": "Dear Sam, thank you for taking the time to",
+        "recursive": 0.9310104820701949,
+        "calibrated": 0.9739682514643163,
+        "gain_pp": 4.29577693941214
+      },
+      {
+        "prompt": "The data show that rainfall in the northern valley",
+        "recursive": 0.9091284724239412,
+        "calibrated": 0.9500023896057788,
+        "gain_pp": 4.087391718183763
+      },
+      {
+        "prompt": "When water freezes, its volume",
+        "recursive": 0.8897029711715048,
+        "calibrated": 0.9302364447585011,
+        "gain_pp": 4.053347358699634
+      },
+      {
+        "prompt": "A good way to remember a new word is to",
+        "recursive": 0.8978607033030896,
+        "calibrated": 0.9498991546426081,
+        "gain_pp": 5.203845133951852
+      },
+      {
+        "prompt": "In the eighty-ninth minute, the goalkeeper",
+        "recursive": 0.8558058399894333,
+        "calibrated": 0.8975172042895342,
+        "gain_pp": 4.171136430010085
+      },
+      {
+        "prompt": "Which sentence is correct? The children are playing or the children is playing? The correct sentence is",
+        "recursive": 0.520421889681484,
+        "calibrated": 0.5431204870691224,
+        "gain_pp": 2.2698597387638313
+      }
+    ]
+  }
+}

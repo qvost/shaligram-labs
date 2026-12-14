@@ -120,7 +120,7 @@ export default async function Page({
         data-study={paper.preprintDate ? "preprint" : undefined}
       >
         <Link className="back-link" href="/research">
-          ← All research
+          {!paper.plainLinks && "← "}All research
         </Link>
         {!paper.preprintDate && (
           <div className="publication-meta">
@@ -146,7 +146,7 @@ export default async function Page({
             )}
             <a className="button" href={paper.pdf} download>
               {paper.article ? "Paper (PDF)" : "Download research paper (PDF)"}{" "}
-              <span aria-hidden="true">↓</span>
+              {!paper.plainLinks && <span aria-hidden="true">↓</span>}
             </a>
             {paper.resources
               .filter(
@@ -161,7 +161,8 @@ export default async function Page({
                   key={resource.href}
                   download
                 >
-                  {resource.label} <span aria-hidden="true">↓</span>
+                  {resource.label}{" "}
+                  {!paper.plainLinks && <span aria-hidden="true">↓</span>}
                 </a>
               ))}
             {paper.source && (

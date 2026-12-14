@@ -1,0 +1,314 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.02in,top=0.99in,bottom=1.00in,headheight=15pt,headsep=17pt,footskip=29pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{lmodern}
+\usepackage{libertine}
+\usepackage{amssymb}
+\usepackage{microtype,xcolor,fancyhdr}
+\definecolor{ink}{HTML}{183E4B}
+\definecolor{link}{HTML}{105F6D}
+\usepackage[unicode,colorlinks=true,linkcolor=link,citecolor=link,urlcolor=link,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={What a pilot can predict about pass@16 variance},pdfauthor={Shaligram Labs},pdfsubject={Finite-population analysis of clustered LLM evaluations. Research draft, not peer reviewed.}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\small\color{ink}Shaligram Labs}\fancyhead[R]{\small\color{ink}What a pilot can predict about pass@16 variance}
+\fancyfoot[L]{\small\color{ink}Research draft, December 14, 2026}\fancyfoot[R]{\small\color{ink}\thepage}
+\fancypagestyle{opening}{\fancyhf{}\fancyfoot[R]{\small\color{ink}\thepage}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\renewcommand{\arraystretch}{1.14}
+\newcommand{\sect}[1]{\section*{\color{ink}#1}\addcontentsline{toc}{section}{#1}}
+\newcommand{\sub}[1]{\par\addvspace{6pt}{\large\bfseries\color{ink}#1}\par\nobreak}
+\newcommand{\E}{\mathbb E}\newcommand{\Prb}{\mathbb P}
+\newcommand{\Var}{\operatorname{Var}}\newcommand{\sd}{\operatorname{SD}}
+\newcommand{\mean}{\operatorname{mean}}\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\given}{\,\vert\,}\newcommand{\ind}{\mathbf 1}
+\newcommand{\file}[1]{\texttt{\small #1}}\newcommand{\pp}{\mathrm{pp}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/Guang627/deff-eval/blob/b8dac4e8c894896c8bfc1748b7d6b9ce5caaba09}
+\raggedbottom\emergencystretch=1.2em
+\begin{document}
+\thispagestyle{opening}
+\pdfbookmark[1]{Question and sampling plan}{intro}
+{\Large\bfseries\color{ink}Shaligram Labs}\hfill{\small December 14, 2026 \quad Research draft, not peer reviewed}\par
+\vspace{10pt}
+{\fontsize{26}{29}\selectfont\bfseries\color{ink}What a pilot can predict about\\pass@16 variance\par}
+\vspace{5pt}
+\textbf{Abstract.} A test of 100 math problems can use 100 templates once each or ten templates ten times each. How well can a pilot on other questions predict the change in score variance? We study Qiu's GSM-Symbolic design with 16 attempts sampled from 64 recorded answers per problem. A weighted comparison of pairs estimates the variance change without bias over random splits. For the variance itself, the smallest worst-case absolute bias over fixed banks is $1.306\times10^{-8}$ in squared score units when the pilot retains counts. A single pilot can still support standard deviation ratios as far apart as $0.725$ and $6.083$ at the same held-out mean. On 20 published splits, median absolute relative error in predicting that ratio was $24.45\%$ for the count estimator and $21.97\%$ for Qiu's rule. Perfect scores alone preclude 95\% coverage for any finite rescaling of the usual sample standard error on all 20 ten-template designs.
+
+\sub{The question}
+Qiu \cite{qiu}, Section 9, asks whether a pilot with one pass@16 outcome per problem can reliably predict design variance. We give two precise criteria for this experiment. First, how small can the maximum absolute bias be over all fixed answer banks, averaging over the random pilot and its complementary pool? Second, can any predictor guarantee small relative error for the particular pool left after a split? We separate pilots that keep the number correct from pilots that retain only the pass indicator.
+
+\sub{What varies when we repeat a test}
+Each cell of a bank is a problem with $c\in\{0,\ldots,64\}$ correct attempts. Draw 16 distinct attempts uniformly. At $n=k=16$ the pass@\textit{k} statistic \cite{chen} is $Y=\ind\{X>0\}$ for the number correct $X$, with
+\begin{equation}\label{eq:q}
+ q(c)=\Prb(Y=1\given c)=1-\binom{64-c}{16}\big/\binom{64}{16}.
+\end{equation}
+A binomial coefficient is zero when there are too few items. Attempt draws are independent across problems. We condition on all bank counts, allowing arbitrary patterns across problems.
+
+Each of three levels has $T$ available templates and $N=20$ variants per template. The test takes $b=40,30,30$ problems by level, with weights $w=b/100$. At each level it draws $t=b/v$ distinct templates uniformly, then $v\in\{1,2,5,10\}$ distinct variants uniformly and independently per selected template. The levels draw independently given their pools. One source question can contribute a template to several levels. We count templates separately at each level.
+
+Let $V(v)$ be the variance of the fraction passing, conditional on the evaluation pool. The score in percent has variance $10^4 V(v)$ in squared percentage points ($\pp^2$). The standard deviation ratio is $R_v=\sqrt{V(v)/V(1)}$ when $V(1)>0$. The pilot enters through the choice of pool and the prediction. It contributes no observations to the final score.
+
+\newpage
+\sect{The variance change on a fixed pool}
+Suppress the level index. Write $q_{ij}=q(c_{ij})$ for the success probability of variant $j$ of template $i$, and $m_i=N^{-1}\sum_j q_{ij}$. Use ordered pairs in the definitions
+\begin{align*}
+ \mu&=\frac{1}{TN}\sum_{i,j}q_{ij}, &H&=\frac{1}{TN}\sum_{i,j}q_{ij}^2,\\
+ W&=\frac{\sum_i\sum_{j\ne k}q_{ij}q_{ik}}{TN(N-1)}, & B&=\frac{\sum_{i\ne l}m_i m_l}{T(T-1)}.
+\end{align*}
+Thus $W$ and $B$ are joint pass probabilities for two different problems sampled within a template or across templates. Set $D=\mu-W$, $C=W-B$, $S=H-W$ and $A=\mu-H$. In particular $D=S+A$.
+
+\textbf{Proposition 1.} The level mean has expectation $\mu$ and variance
+\begin{equation}\label{eq:level}
+ V_{\ell}(v)=\frac{D}{b}+\left(\frac{1}{t}-\frac{1}{T}\right)C-\frac{S}{TN}.
+\end{equation}
+For the whole test, $V(v)=\sum_\ell w_\ell^2 V_\ell(v)$ and the mean is $\sum_\ell w_\ell\mu_\ell$. In particular,
+\begin{equation}\label{eq:change}
+ V(v)-V(u)=(v-u)\sum_\ell \frac{w_\ell^2}{b_\ell}C_\ell .
+\end{equation}
+\emph{Proof.} Every problem has the same inclusion probability within its level. Square the level score. A uniformly chosen ordered pair of positions sampled with replacement coincides with probability $1/b$, belongs to the same row at different columns with probability $1/t-1/b$, and comes from different rows otherwise. Since $Y^2=Y$, its second moment is
+\[
+ \mu/b+(1/t-1/b)W+(1-1/t)B.
+\]
+Applying the same count to the square of the population mean gives $\mu^2=H/(TN)+(1/T-1/(TN))W+(1-1/T)B$. Subtraction proves \eqref{eq:level}. Independence of the level draws gives \eqref{eq:change}. \hfill$\square$
+
+\sub{How much does the missing square matter?}
+$S$ is the average within-row sample variance of the $q_{ij}$, with divisor $N-1$. The sample variance of the row means, with divisor $T-1$, is $F=C+S/N$. These identities follow by expanding the two sums of squares. Since $A$ is the mean of $q_{ij}(1-q_{ij})$, we have $0\le S\le D$. Equivalently the usual two-stage formula \cite[Eq.~2]{qiu} is
+\begin{equation}\label{eq:anova}
+ V_\ell(v)=\left(\frac1t-\frac1T\right) F+\frac{1-v/N}{b}S+\frac{A}{b}.
+\end{equation}
+Let $V^+(v)$ omit the final subtraction in \eqref{eq:level}, adding levels with weights $w_\ell^2$. Then $0\le V^+-V\le\sum_\ell w_\ell^2 D_\ell/(T_\ell N)$. Equation \eqref{eq:anova} gives $V_\ell\ge(1-v/N)D/b$. For $V>0$ this bounds $V^+/V-1$ by $\max_\ell b_\ell/[T_\ell(N-v)]$, at most $7.5\%$ for the held-out plans below. The bound assumes the pool's actual $D,C$. Pilot estimates can lie well outside it.
+
+\newpage
+\sect{Estimating the change from other questions}
+The original bank has 100 source questions. Fifty contribute a template at all three levels, main, P1 and P2. Fifty contribute only to main and P1. Qiu's \href{\repo/scripts/analysis/deff_validation.py\#L42-L120}{sampling code} independently draws ten sources from the first group and five from the second, uniformly without replacement. It assigns all their templates to the pilot. Each level then uses four common random columns in every pilot row. This gives $40\times4=160$ pilot cells, each with 16 sampled attempts.
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+ &\multicolumn{2}{c}{Pilot rows} &\multicolumn{2}{c}{Held-out rows} &Test problems\\
+Level & Three levels & Two levels & Three levels & Two levels & $b$\\[3pt]
+Main &10&5&40&45&40\\
+P1 &10&5&40&45&30\\
+P2 &10&0&40&0&30
+\end{tabular}
+\end{center}
+Let $h_g$ be the number of held-out rows from group $g$ at a level, $T=\sum_g h_g$, and $r=4$. Use $y_{ia}=\ind\{X_{ia}>0\}$ for pilot row $i$ and selected column position $a$. For any row statistic, average over pilot rows in each present group and combine those averages with weights $h_g/T$. Apply this rule to the following two quantities to obtain $\widehat\mu$ and $\widehat W$ respectively.
+\[
+ \frac1r\sum_a y_{ia},\qquad \frac{1}{r(r-1)}\sum_{a\ne d}y_{ia}y_{id}.
+\]
+For two distinct pilot rows $i,l$, form the cross-row statistic
+\begin{equation}\label{eq:shared}
+ Z_{il}=\frac1N\frac{\sum_a y_{ia}y_{la}}{r}
+ +\left(1-\frac1N\right)\frac{\sum_{a\ne d}y_{ia}y_{ld}}{r(r-1)}.
+\end{equation}
+For each ordered pair of groups $g,f$, average $Z_{il}$ over ordered distinct pilot rows from those groups. Combine the averages with weights $h_g(h_f-\ind\{g=f\})/[T(T-1)]$ to obtain $\widehat B$. Set $\widehat D=\widehat\mu-\widehat W$ and $\widehat C=\widehat W-\widehat B$.
+
+\textbf{Proposition 2.} Substitution of $\widehat C$ into \eqref{eq:change} gives an unbiased estimate of the change in held-out variance over the random source split, pilot columns and pilot attempts, for every fixed bank.
+
+\emph{Proof.} Conditional on the pilot rows, the row statistics estimate a uniform cell mean and a uniform distinct-pair mean. In \eqref{eq:shared} the first average uses a common column and the second uses distinct columns. Independent full-row draws agree in column with probability $1/N$, giving $\E Z_{il}=m_i m_l$. Multiplying pilot row averages directly would use $1/r$ instead.
+
+Within a group, a random pilot row and a random held-out row have the same marginal law over the source split. The same argument applies to ordered distinct pairs within or across groups. The weights are exactly the group probabilities for a held-out row or pair. Thus $\E\widehat D=\E D$ and $\E\widehat C=\E C$ at each level. Linearity proves the claim, including when levels share pilot sources. \hfill$\square$
+
+A specific pilot leaves a specific set of unseen rows. Its conditional forecast error need not be small, or even have mean zero over repeated attempts on that pilot.
+
+\newpage
+\sect{Sharp limits on predictions for one split}
+\textbf{Theorem 1.} For any held-out bank with $V(1)>0$,
+\begin{equation}\label{eq:extremes}
+ L_v=\sqrt{(20-v)/19}\ \le R_v\le\ \sqrt{4v-3}=U_v.
+\end{equation}
+Both endpoints occur with the same mean and the same observable pilot. For any feasible pilot, the smallest worst-case relative error over compatible banks is $(U_v-L_v)/(U_v+L_v)$.
+
+\emph{Proof.} In \eqref{eq:anova}, each nonzero variance contribution at $v=1$ changes by a known factor. For $F,S,A$ the factors are respectively
+\[
+ \frac{v-b/T}{1-b/T},\qquad \frac{20-v}{19},\qquad 1.
+\]
+Their average, weighted by baseline contributions including the level weights, is $R_v^2$. The largest $b/T$ is $30/40$ in P2. This gives \eqref{eq:extremes}.
+
+Keep the pilot fixed. Give every held-out problem 64 correct answers except 40 cells in P2, which have zero. Put one such cell in every row of P2, all in the same column, or fill two rows. The first arrangement has only within-row variation. The second has only between-row variation. Each gives mean $1-0.3(40/800)=0.985$ and attains its respective endpoint at every $v$. For a forecast $x$ between the endpoints, the two extreme losses are $x/L_v-1$ and $1-x/U_v$. Equalizing them gives $x=2L_v U_v/(L_v+U_v)$. A forecast outside that interval cannot improve the maximum. \hfill$\square$
+
+At $v=10$ the endpoints are $0.725476$ and $6.082763$. Even with the mean supplied in this example, the best uniform relative error is $78.69\%$. The numbers of failed items in the two arrangements have laws $\mathrm{Binomial}(30/v,v/20)$ and $v$ times the number of bad rows in a sample of $30/v$ from 40 with two bad rows. Their variances at $v=10$ are $3/4$ and $703/52$ in $\pp^2$. The respective probabilities of 100 passes are $1/8$ and $\binom{38}{3}/\binom{40}{3}$.
+
+\sub{A lower bound when the bank is fixed before the split}
+\textbf{Corollary.} For any predictor, even a randomized one, and tolerance $\epsilon<(U_{10}-L_{10})/(U_{10}+L_{10})$, some fixed bank satisfies
+\begin{equation}\label{eq:risk}
+ \Prb\{V(1)>0\ \text{and}\ |\widehat R_{10}/R_{10}-1|>\epsilon\}\ \ge\ 39/110 .
+\end{equation}
+Count an undefined prediction as a miss. For $V(10)$ itself the same bound holds for relative tolerance below $332/371$ on positive targets.
+
+\emph{Proof.} Before sampling, choose a uniform bad column across all 50 P2 rows, or two uniform bad rows out of 50. All other cells pass. The pilot sees only successes with probabilities $a=16/20$ and $d=\binom{48}{10}/\binom{50}{10}=156/245$. By symmetry each event has constant probability given the sampled indices. Conditional on it, both pilots have the same law, including indices and counts, and the targets are the two extremes above. The two success intervals for the forecast are disjoint. Mix the banks with weights $d/(a+d)$ and $a/(a+d)$. The miss probability is at least $ad/(a+d)=39/110$, so at least one deterministic bank attains it. For variance, use the two values in $\pp^2$ above. \hfill$\square$
+
+\newpage
+\sect{The smallest worst-case bias for absolute variance}
+Fix any one plan $v$. Let $K$ range over deterministic arrays of counts on the original bank, and $J$ denote the random source split. Write $V_{K,J}(v)$ for the true variance on the remaining pool. A predictor observes the design, group labels, pilot cell identities and their sampled counts, or just their pass indicators in the binary experiment. It has no access to the hidden counts. For any predictor with finite expectation, including randomized rules, define
+\begin{equation}\label{eq:criterion}
+ \mathcal B(\widehat V)=\sup_K\left|\E_K\left[\widehat V-V_{K,J}(v)\right]\right|.
+\end{equation}
+The expectation includes $J$ and all pilot and predictor randomness. Absolute error inside the expectation would define a different problem. We allow signed estimates.
+
+\textbf{Theorem 2.} Write $a(c)=q(c)(1-q(c))$, $\lambda_\ell=w_\ell^2/(T_\ell N)$ and $\Lambda=\sum_\ell\lambda_\ell=353/1360000$. For the count experiment, the minimum of \eqref{eq:criterion} is
+\begin{equation}\label{eq:bias}
+ \Lambda\delta=1.3055492\times10^{-8}\ \text{(rounded)},\qquad
+ \delta=\min_{\deg p\le16}\ \max_{c=0,\ldots,64}|a(c)-p(c)|.
+\end{equation}
+For pass indicators alone the minimum is $\Lambda\,a(2)/2\simeq3.1985034\times10^{-5}$. Both values are in squared fraction units and hold for each of the four plans.
+
+\sub{Construction and exact certificate}
+The pilot count has probabilities $k_x(c)=\binom{c}{x}\binom{64-c}{16-x}/\binom{64}{16}$ for $0\le x\le16$. Thus any one-cell score $g(X)$ has mean $p(c)=\sum_x k_x(c)g(x)$ of degree at most 16. Conversely, these kernels span that space. At $c=0,\ldots,16$ the evaluation matrix is triangular with positive diagonal. Given $p$, solve those 17 equations successively for $g(0),\ldots,g(16)$.
+
+The following finite calculation determines $p$ without fitting to any model data. Use nodes
+\[
+ \mathcal Z=\{0,1,2,5,8,12,17,22,28,34,40,45,50,55,59,62,63,64\}.
+\]
+Let $u_z=1/\prod_{j\in\mathcal Z\setminus\{z\}}(z-j)$ and $M=\sum_z|u_z|$. The degree-17 coefficient of the interpolant of values $f(z)$ is $\sum_z u_z f(z)$. Hence these weights annihilate every polynomial of degree at most 16. They give the lower bound
+\[
+ \delta\ \ge\ e=\frac{\sum_z u_z a(z)}{M}
+ =\frac{33644935344727747649070872751}{668901622199442501511441023575300}.
+\]
+Interpolate $p(z)=a(z)-e\,\sgn(u_z)$ on $\mathcal Z$. Its leading coefficient vanishes. To verify the upper bound, for each integer $c$ from 0 through 64 evaluate
+\[
+ p(c)=\sum_{z\in\mathcal Z} u_z\big[a(z)-e\,\sgn(u_z)\big]\!\!\prod_{j\in\mathcal Z\setminus\{z\}}\!\!(c-j).
+\]
+The 18 node errors have magnitude $e$ and the other 47 have magnitude strictly less than $e$. The file \file{certificate.py} checks all comparisons as fractions and exports the 65 residuals and 17 scores. This proves $\delta=e\simeq5.029878\times10^{-5}$.
+
+\newpage
+\sect{Why the certificate applies to the whole pilot}
+\textbf{Upper bound.} Compute $\widehat A$ at each level by the same weighted row averaging as $\widehat\mu$, replacing each $y_{ia}$ with $g(X_{ia})$. Since $S=D-A$, use
+\begin{equation}\label{eq:estimate}
+ \widehat V(v)=\sum_\ell w_\ell^2\left[\frac{\widehat D_\ell}{b_\ell}
+ +\left(\frac{v}{b_\ell}-\frac{1}{T_\ell}\right)\widehat C_\ell
+ -\frac{\widehat D_\ell-\widehat A_\ell}{T_\ell N}\right].
+\end{equation}
+Proposition 2 leaves only the weighted average of the one-cell residuals in the bias. Its magnitude is at most $\Lambda\delta$. With only pass indicators, take $\widehat A=a(2)/2$ at every level. Checking the 65 values gives $0\le a(c)\le a(2)$, so this attains the binary upper bound.
+
+\textbf{Lower bound.} Split $2u_z/M$ into its positive and negative parts, taking the magnitude of the latter. Both sum to one since the signed weights annihilate constants. They define two distributions on counts with equal moments through degree 16. Under each, generate a bank once by sampling every cell independently from that distribution. These auxiliary random banks serve only to bound a supremum over deterministic banks.
+
+Conditional on any sampled pilot indices, the two laws give exactly the same distribution of the entire pilot. Each count has the same mixture probabilities $\E k_x(c)$, and the cells are independent under either law. Thus every predictor has the same expectation under both. This argument allows shared columns and shared source IDs across levels.
+
+Under either law let $m=\E q(c)$. The value is common because $q$ has degree 16. On the held-out side $\E W=\E B=m^2$ and $\E D=m-m^2$ under both laws. But $\E A$ differs by $2\delta$. Equations \eqref{eq:level} and \eqref{eq:estimate} therefore give a gap of $2\Lambda\delta$ in expected targets. At least one averaged signed bias has magnitude at least $\Lambda\delta$. Some deterministic bank then has at least that much absolute bias.
+
+For the binary lower bound compare the constant count 2 with independent counts equal to 64 with probability $q(2)$ and zero otherwise. The pilot bits have identical laws. The gap in $\E A$ is $a(2)$, so the same argument proves the second claim of Theorem 2. \hfill$\square$
+
+\sub{An exhaustive check of the pair weights}
+On a small grid with two groups of four and five rows, sample two rows per group and two of three shared columns. Each success probability is an integer multiple of $1/7$. The complete grid appears in \file{verify.py}. Enumerating 60 splits, three column sets and 256 bit patterns gives 46,080 weighted cases. Both the true and the estimated mean $C$ equal $-481/132300$. Substituting the pilot column frequency for $1/N$ gives $-461/22050$. Pooling groups without reweighting gives $-53/158760$. Direct enumeration also confirms \eqref{eq:level} for each split and both plans, 120 variances in total.
+
+\sub{What the criterion leaves out}
+The optimal count score ranges from approximately $-0.904$ to $0.887$. A single observation can have a negative score even though the target is nonnegative. The result concerns average signed error over the design. It gives no precision guarantee for one split, for a square root or for a ratio. Clipping negative estimates would change the bias calculation.
+
+The small factor $\Lambda$ in \eqref{eq:bias} comes from dividing the missing within-template variance by each pool size. Estimating $C$ from a few sampled rows can introduce much larger errors in either direction. The next comparison measures those errors on the same bank that motivated the question.
+
+\newpage
+\sect{Forecast errors on Qiu's held-out questions}
+We used the 5,000 public GSM-Symbolic counts \cite{qiu,gsm} for Qwen2.5-Math-1.5B-Instruct. Qiu reports temperature 0.6, top-$p$ 0.95 and a 2,048-token limit. We generated no additional responses. For each published split $s=0,\ldots,19$ we replayed the source, column and attempt draws with NumPy's seed vector $[0,1,s]$. We used the 160 pilot counts to forecast, then evaluated \eqref{eq:anova} on the 4,200 problems in the remaining templates. Unused variants of pilot templates stay excluded.
+
+For Qiu's pass@16 rule, let $M_\ell$ be the average within-row sample variance of the pilot bits. Let $G_\ell$ be the sample variance of their row means minus $M_\ell/4$, truncated below at zero. Qiu predicts
+\[
+ \widehat R_v^{\rm Qiu}=\sqrt{1+(v-1)\widehat\rho},\qquad
+ \widehat\rho=\frac{\sum_\ell w_\ell G_\ell}{\sum_\ell w_\ell(G_\ell+M_\ell)}.
+\]
+We reproduced all 80 published correlations and forecasts within $10^{-12}$. Qiu's Table 2 gives a median measured $R_{10}$ of 2.39 from 1,000 evaluation draws per split and plan. The published split estimates give 2.392899. Our analytic median is 2.395330.
+
+\sub{The 20 published pilots}
+The count forecast uses $\sqrt{\widehat V(v)/\widehat V(1)}$ from \eqref{eq:estimate}. Error is the median across splits of $100|\widehat R_v/R_v-1|$. All forecasts below are defined. A ratio of one at $v=1$ follows by definition.
+\begin{center}
+\begin{tabular}{rrrrrrr}
+&\multicolumn{2}{c}{Held-out medians}&\multicolumn{2}{c}{Median forecast}&\multicolumn{2}{c}{Median error (\%)}\\
+$v$ & SD (pp)& $R_v$ & Qiu & Count & Qiu & Count\\[3pt]
+1 &2.244&1.000&1.000&1.000&0.00&0.00\\
+2 &2.804&1.235&1.133&1.169&8.63&10.09\\
+5 &4.018&1.762&1.461&1.570&17.67&19.99\\
+10&5.467&2.395&1.885&2.072&21.97&24.45
+\end{tabular}
+\end{center}
+At $v=10$ the count forecast was within 10\% on three splits and Qiu's on five. The count method had median absolute relative error of 70.40\% for $V(10)$ itself. By comparison, using the true held-out $D,C$ in $V^+(10)$ overestimated variance by at most 0.221\%. The pilot's estimate of the moments accounts for most of the discrepancy.
+
+The true mean increase from $v=1$ to $v=10$ was 24.374 $\pp^2$. Our mean forecast was 23.531 $\pp^2$, with mean absolute error 19.751 $\pp^2$. The forecast was negative on splits 4 and 6. On split 4 it was $-0.475$ against $+25.783$ $\pp^2$, with a predicted SD ratio of 0.890 against 2.345.
+
+\sub{Averaging over all possible splits}
+Average over all rows and ordered row pairs within each group combination, using the held-out group weights, $y=q$ and all 20 columns. This analytically averages the held-out moments over splits. Mean variances are 5.075602 and 29.228451 $\pp^2$ at $v=1$ and 10. The signed all-split biases are $-0.0000273$ $\pp^2$ for counts, $+0.264360$ for bits and $+0.052681$ for omitting the correction. Each bias is constant across $v$.
+
+\newpage
+\sect{Perfect scores and conditional coverage}
+\sub{The full bank}
+This calculation uses all $100,100,50$ templates, with no pilot exclusions. The score averages $92.98870\%$ in every plan. Its SD ratio at $v=10$ is 2.34691. The last two columns average conditional probabilities over the 20 published splits with equal weights.
+\begin{center}
+\begin{tabular}{rrrrr}
+&\multicolumn{2}{c}{Full bank}&\multicolumn{2}{c}{Held-out pools}\\
+$v$&SD (pp)& Perfect (\%) & Perfect (\%) & Coverage (\%)\\[3pt]
+1&2.303&0.02977&0.02277&94.72\\
+2&2.821&0.20190&0.16467&92.23\\
+5&3.991&2.08907&1.89884&85.23\\
+10&5.404&7.70442&7.35429&75.98
+\end{tabular}
+\end{center}
+\sub{Calculating the probabilities}
+Let $E_s(x)$ be the mean product over all size-$s$ subsets of entries of $x$, the elementary symmetric polynomial divided by the number of such subsets. Let $K$ now denote the number of passes. Its probability generating function on a fixed pool is
+\begin{equation}\label{eq:pgf}
+ P(z)=\prod_\ell E_{t_\ell}\!\left(\left(E_v\!\left((1-q_{ij}+q_{ij}z)_{j=1}^{N}\right)\right)_{i=1}^{T_\ell}\right),
+\end{equation}
+where $q$ in each factor belongs to level $\ell$. Conditional independence multiplies the generating functions. Uniform sampling averages the products first over variants and then over rows. In particular $\Prb(K=100)$ is \eqref{eq:pgf} with each cell polynomial replaced by $q_{ij}$. Equivalently use the integers $\binom{64}{16}-\binom{64-c_{ij}}{16}$ in unnormalized symmetric polynomials and divide by $\binom{64}{16}^{100}\prod_\ell\binom{T_\ell}{t_\ell}\binom{N}{v}^{t_\ell}$.
+
+We recovered the coefficients by evaluating \eqref{eq:pgf} at 128 roots of unity and applying an inverse discrete Fourier transform. The degree is at most 100. Across 84 distributions every coefficient agreed within $3\times10^{-15}$ with the separate supplement's recursion over score probabilities \cite{supp}. The supplement also compares the perfect-score probabilities to $1/20$ using integers.
+
+\sub{Why every finite multiplier fails here}
+With the pilot fixed, Qiu's interval in percentage points is $K\pm1.959964\,\widehat R_v^{\rm Qiu}\sqrt{K(100-K)/99}$. Coverage in the table sums the probabilities of all $K$ whose interval contains the held-out expected score. At $v=10$ the 20 targets range from $91.774\%$ to $93.730\%$. The probabilities of $K=100$ range from $0.0505299323$ to $0.0854145734$.
+
+At $K=100$ any finite multiplier of this standard error gives the singleton $\{100\}$. Even a multiplier chosen with the true variance or the observed data must miss there. Thus each conditional coverage is at most $1-\Prb(K=100)<0.95$, and their mean is at most $0.926458$. The supplement proves a conservative bounded-template 95\% equal-tail interval whose lower endpoint after 100 passes on ten templates is $69.1503\%$.
+
+\newpage
+\sect{Additional checks on the same bank}
+\sub{How much does pilot depth matter?}
+With a fixed number $m$ of attempts per sampled cell, the mean of any one-cell count score is a polynomial of degree at most $m$. The function $a=q-q^2$ has degree 32, with a nonzero leading coefficient. On 65 points no lower-degree polynomial can equal it. For any fixed depth cap $m<32$ the whole-pilot lower bound follows by matching moments through degree 31. Use the reciprocal products from Theorem 2 on the 33 nodes $0,\ldots,32$. They annihilate degrees through 31 and give a nonzero integral of $a$. The resulting two priors agree on every count kernel up to depth $m$, and on $\E q$, but disagree on $\E A$. This covers fixed allocations chosen independently of outcomes, with a cap on distinct attempts drawn without replacement per cell.
+
+With 32 attempts and $x$ correct, set $f_s(x)=\binom{32-x}{s}/\binom{32}{s}$. The following scores have means $q$ and $a$ respectively.
+\[
+ 1-f_{16}(x),\qquad f_{16}(x)-\sum_{j=0}^{16}
+ \frac{\binom{16}{j}\binom{48}{j}}{\binom{64}{16}}f_{16+j}(x).
+\]
+Indeed, $f_s$ estimates the probability that a uniform $s$-subset of 64 contains only failures. Two independent 16-subsets have a union of size $16+j$ with the displayed weights. Given its size the union is uniform, so the sum estimates $(1-q)^2$. Both scores work in \eqref{eq:estimate} with two common columns per level and 32 attempts each, retaining the 2,560-attempt budget.
+
+One can also keep 159 pilot cells. Choose a uniform ordered pair of distinct cells among the original 160. Omit the first and give the second 32 attempts. Use the pass score above for the second, and ordinary bits elsewhere. Weight retained single terms by $160/159$, distinct pairs by $160/158$, and the upgraded cell's contribution to $\widehat A$ by 160. These are inverse inclusion probabilities \cite{ht}. Conditional on the potential pilot grid they restore the desired single and pair expectations. The implementation uses failure scores throughout this option. Complementing all probabilities leaves $D,C,A$ unchanged. Both allocations remove bias in variance over random splits.
+
+\sub{A replay of 10,000 more source splits}
+For $s=20,\ldots,10019$ we reused the original split generator. The two alternative pilots used separate seeds $[0,2,s]$ and $[0,3,s]$ for their remaining draws. The table reports results for $R_{10}$. We exclude undefined ratios from the median and count them as misses in the last column. A zero denominator or a negative variance estimate prevents a ratio, with values within $10^{-14}$ of zero treated as zero.
+\begin{center}
+\begin{tabular}{lrrr}
+Method & Median error (\%) & Undefined & Within 10\%\\[3pt]
+Qiu &15.96&38&3,379\\
+Omit $S/(TN)$ &20.24&38&2,619\\
+Pass indicators &20.12&0&2,655\\
+Counts &20.27&13&2,625\\
+Two columns, 32 attempts &26.58&7&1,997\\
+One cell with 32 attempts &20.38&31&2,701
+\end{tabular}
+\end{center}
+For the original pilot, the true increase averaged 24.192 $\pp^2$ and our prediction averaged 23.940. The paired mean error had Monte Carlo standard error 0.213 $\pp^2$. Mean absolute error was 17.330 $\pp^2$. All true changes were positive, but 925 forecasts were nonpositive.
+
+\newpage
+\sect{Prior work and scope}
+Qiu \cite{qiu} already gives the two-stage variance formula, tests the pilot on disjoint sources and reports poor coverage for pass@16. We use that design and the pass statistic of Chen et al.\ \cite{chen}. Our pair calculation isolates what cancels at $n=k$ and accounts for a shared column sample and different source inclusion rates. The weights follow classical sampling theory \cite{ht}. Milletarì and Kundu \cite{milletari} analyze hierarchical reliability and pass@\textit{k} moments with binomial sampling.
+
+Our bias proof uses polynomial approximation and moment matching \cite{wu}. Dewasurendra \cite{dewa} uses the same duality to study extrapolation of mean pass@\textit{k}. Singh and Singh \cite{singh} characterize fixed-depth identification, and Zhang et al.\ \cite{zhang} study approximation and adaptive estimation of pass@\textit{N}. Here the attempt budget equals the target $k$. The missing quantity is a square on a finite grid under hypergeometric sampling. Our certificate connects that one-cell problem to the variance of a complementary pool of templates. Ye \cite{ye} and Cheng et al.\ \cite{cheng} give other approaches to uncertainty under limited sampling. The coverage obstruction on page 8 applies only to intervals that collapse at a perfect score.
+
+Our search through December 14, 2026 found no treatment of this exact split and bias criterion. Recent papers may be missing from indexes. We make no general priority claim. The empirical errors describe one model, one answer bank and one sampling protocol. Reusing the bank across seeds adds no independent models or questions. The worst-case examples allow arbitrary fixed counts. They establish a limit on uniform guarantees and give no frequency estimate for such banks in practice.
+
+\sub{Materials and disclosure}
+\file{reproduction.zip} includes the data, code, proofs, checks and manuscript source. Shaligram Labs used OpenAI Codex to develop and check the proofs, write and run the analysis, and draft the text. This draft has not been peer reviewed.
+
+\begingroup\fontsize{9.65}{11.3}\selectfont
+\renewcommand{\refname}{\color{ink}References}
+\begin{thebibliography}{12}\raggedright\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{qiu} G. Qiu. How many sources, not just how many problems: Planning the precision of LLM evaluations from earlier results. \arx{2611.33622v1}, 2026. \href{\repo/results/gsm_symbolic_qwen2.5-math-1.5b/counts.csv}{Counts} and \href{\repo/results/deff_validation/gsm_original_20.csv}{published splits}.
+\bibitem{chen} M. Chen et al. Evaluating large language models trained on code. \arx{2107.03374}, 2021.
+\bibitem{gsm} I. Mirzadeh et al. GSM-Symbolic: Understanding the limitations of mathematical reasoning in large language models. \arx{2410.05229}, 2024.
+\bibitem{supp} Shaligram Labs. What a perfect pass@16 score tells us. Technical supplement to this draft, December 14, 2026. File \file{score-distributions.zip}.
+\bibitem{ht} D. G. Horvitz and D. J. Thompson. A generalization of sampling without replacement from a finite universe. \href{https://doi.org/10.1080/01621459.1952.10483446}{Journal of the American Statistical Association 47, 663 to 685}, 1952.
+\bibitem{milletari} M. Milletarì and T. Kundu. A hierarchical statistical framework for evaluating agent reliability. \arx{2611.19614}, 2026.
+\bibitem{wu} Y. Wu and P. Yang. Polynomial methods in statistical inference: Theory and practice. \arx{2104.07317}, 2021.
+\bibitem{dewa} P. Dewasurendra. Extrapolation is an assumption: Sharp limits for pass@k forecasting. \href{https://doi.org/10.5281/zenodo.21698610}{Zenodo 21698610}, 2026. \href{https://github.com/andotheror/passk-forecasting-limits/blob/a50e1e271090de430b3735ae49ae42bfe0345d55/main.tex}{Manuscript source}.
+\bibitem{singh} P. Singh and P. Singh. What fixed-rollout pass@k evaluations can identify. \arx{2609.09245}, 2026.
+\bibitem{zhang} J. Zhang, X. Wen and Y. Chen. Statistical limits and adaptive estimation of pass@N. \arx{2612.08876}, 2026.
+\bibitem{ye} K. Ye. Variance-adaptive confidence regions for fixed-benchmark binomial mixtures, with application to LLM evaluation. \arx{2611.21266}, 2026.
+\bibitem{cheng} Y. Cheng et al. Cost-efficient LLM evaluation: A framework for narrow confidence intervals under fixed budgets. \arx{2609.29140v2}, 2026.
+\end{thebibliography}
+\endgroup
+\end{document}

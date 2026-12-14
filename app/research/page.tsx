@@ -1,10 +1,11 @@
 import { Research } from "@/components/research";
-import { pageMetadata } from "@/lib/seo";
+import { labMetadata } from "@/lib/seo";
+import "./publication.css";
 
-export const metadata = pageMetadata({
+export const metadata = labMetadata({
   title: "Research",
   description:
-    "Web agent research by Siddid Pandey, qvost, at Shaligram Labs. Read the Reify paper, inspect its measurements, and download the source materials.",
+    "Research and methods for evaluating language models and web agents from Shaligram Labs.",
   path: "/research",
 });
 export default function Page() {

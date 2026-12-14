@@ -37,6 +37,32 @@ export function pageMetadata({
   };
 }
 
+export function labMetadata({
+  title,
+  description,
+  path,
+}: Parameters<typeof pageMetadata>[0]): Metadata {
+  const lab = "Shaligram Labs";
+  const socialTitle = title + " | " + lab;
+  return {
+    ...pageMetadata({ title, description, path }),
+    authors: [{ name: lab }],
+    creator: lab,
+    publisher: lab,
+    openGraph: {
+      ...(path === "/research"
+        ? { type: "website" as const }
+        : { type: "article" as const, authors: [lab] }),
+      title: socialTitle,
+      description,
+      url: path,
+      siteName: lab,
+      locale: "en_US",
+    },
+    twitter: { card: "summary", title: socialTitle, description },
+  };
+}
+
 export const labStructuredData = {
   "@context": "https://schema.org",
   "@graph": [

@@ -1,3 +1,5 @@
+import { study as passAt16 } from "./pass-at-16";
+
 export type Benchmark = {
   name: string;
   family: "baseline" | "reify";
@@ -43,6 +45,8 @@ export type Publication = {
   abstract: string[];
   sections: ResearchSection[];
   citation: string;
+  article?: string;
+  preprintDate?: string;
 };
 
 export const reifyRelease = {
@@ -312,7 +316,7 @@ export const reify: Publication = {
 };
 
 // Add publications here; the archive and static paper routes use this catalog.
-export const publications: Publication[] = [reify];
+export const publications: Publication[] = [passAt16, reify];
 export function publicationPath(publication: Publication) {
   return `/research/${publication.slug}`;
 }

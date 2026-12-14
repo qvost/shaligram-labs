@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { publicationPath, publications, type ResearchSection } from "@/lib/research";
-import { pageMetadata } from "@/lib/seo";
+import {
+  publicationPath,
+  publications,
+  type ResearchSection,
+} from "@/lib/research";
+import "../publication.css";
+import { labMetadata, pageMetadata } from "@/lib/seo";
 import { Benchmarks } from "@/components/benchmarks";
 import { Copy } from "@/components/copy";
 import { PaperNavigation } from "@/components/paper-navigation";
@@ -21,6 +26,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const paper = publications.find((item) => item.slug === slug);
+  if (paper?.author === "Shaligram Labs")
+    return labMetadata({
+      title: paper.title,
+      description: paper.summary,
+      path: publicationPath(paper),
+    });
   return paper
     ? pageMetadata({
         title: `${paper.name} research paper by ${paper.author}`,
@@ -104,26 +115,45 @@ export default async function Page({
   if (!paper) notFound();
   return (
     <>
-      <section className="publication-hero page-width">
+      <section
+        className="publication-hero page-width"
+        data-study={paper.preprintDate ? "preprint" : undefined}
+      >
         <Link className="back-link" href="/research">
           ← All research
         </Link>
-        <div className="publication-meta">
-          <span>{paper.category}</span>
-          <span>Research paper / {paper.year}</span>
-        </div>
+        {!paper.preprintDate && (
+          <div className="publication-meta">
+            <span>{paper.category}</span>
+            <span>Research paper / {paper.year}</span>
+          </div>
+        )}
         <h1 data-motion-title>{paper.title}</h1>
         <div className="paper-meta">
           <div>
             <strong>{paper.author}</strong>
-            <span>Shaligram Labs, Kathmandu</span>
+            <span>
+              {paper.preprintDate
+                ? paper.preprintDate + " · Unreviewed preprint"
+                : "Shaligram Labs, Kathmandu"}
+            </span>
           </div>
           <div className="paper-resources">
+            {paper.article && (
+              <Link className="text-link" href={paper.article}>
+                Read the interactive article
+              </Link>
+            )}
             <a className="button" href={paper.pdf} download>
-              Download research paper (PDF) <span aria-hidden="true">↓</span>
+              {paper.article ? "Paper (PDF)" : "Download research paper (PDF)"}{" "}
+              <span aria-hidden="true">↓</span>
             </a>
             {paper.resources
-              .filter((resource) => resource.href.endsWith(".tex"))
+              .filter(
+                (resource) =>
+                  resource.href.endsWith(".tex") ||
+                  resource.href.endsWith(".zip"),
+              )
               .map((resource) => (
                 <a
                   className="text-link"
@@ -170,7 +200,9 @@ export default async function Page({
         />
         <article className="paper-body">
           <section id="abstract">
-            <span className="section-kicker">Abstract</span>
+            {!paper.preprintDate && (
+              <span className="section-kicker">Abstract</span>
+            )}
             <h2 data-motion-title>{paper.abstractTitle}</h2>
             {paper.abstract.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

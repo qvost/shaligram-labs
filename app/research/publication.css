@@ -1,0 +1,505 @@
+/* Keep these changes on the archive and this study, including after client navigation. */
+body:has(.research-index, .study-article, [data-study])
+  :is(header, footer, .footer-connections a, .footer-bottom, .lab-cursor-ring),
+.research-index
+  :is(
+    .archive,
+    .search-field,
+    .sort-field,
+    .archive-filters button,
+    .publication-row,
+    .publication-tags span,
+    .archive-empty
+  ),
+[data-study] .text-link,
+[data-study] + .paper-layout :is(.paper-toc, .paper-body section, .copy) {
+  border: 0;
+}
+.research-index .archive-filters button {
+  min-height: 44px;
+}
+.research-index .archive-filters button:is(:hover, [aria-pressed="true"]) {
+  background: var(--tint);
+}
+.research-index .publication-tags {
+  gap: 14px;
+}
+.research-index .publication-tags span {
+  padding: 0;
+}
+.research-index .publication-actions {
+  max-width: 270px;
+}
+.research-index .archive-hero {
+  padding-block: clamp(30px, 4vw, 60px) 16px;
+}
+.research-index .archive-hero h1 {
+  margin-top: 0;
+}
+.research-index .publication-row {
+  grid-template-columns: minmax(110px, 0.22fr) minmax(0, 1fr) minmax(
+      145px,
+      0.39fr
+    );
+}
+.research-index .publication-actions > a {
+  white-space: nowrap;
+}
+[data-study] + .paper-layout :is(.paper-toc-marker, .paper-reading-progress) {
+  display: none;
+}
+[data-study] + .paper-layout .paper-body {
+  max-width: 72ch;
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+[data-study] .paper-resources {
+  gap: 10px 20px;
+}
+[data-study] .text-link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+[data-study] h1 {
+  text-wrap: balance;
+}
+.study-article {
+  padding-bottom: clamp(64px, 8vw, 120px);
+  font-size: clamp(17px, 1.42vw, 20px);
+  font-variant-numeric: tabular-nums;
+}
+.study-article :is(a, button) {
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  color: var(--fg);
+}
+.study-article :is(a, button):hover {
+  text-decoration-thickness: 2px;
+}
+.study-article :is(b, strong) {
+  color: var(--fg);
+}
+.study-toplinks {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 26px;
+  font: 500 15px var(--heading);
+}
+.study-toplinks a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.opening,
+.experiment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 92px);
+  align-items: center;
+}
+.opening {
+  padding-block: clamp(26px, 4vw, 56px) clamp(56px, 6vw, 90px);
+}
+.question h1 {
+  font: clamp(62px, 6.15vw, 90px)/0.97 var(--display);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.question p {
+  margin-top: 30px;
+  font-size: clamp(20px, 1.82vw, 26px);
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+  max-width: 39ch;
+}
+.question .byline {
+  margin-top: 22px;
+  font: 500 14px/1.55 var(--heading);
+  max-width: none;
+  letter-spacing: 0;
+}
+.study-article figure {
+  min-width: 0;
+}
+.study-article select {
+  background: var(--surface);
+  border: 0;
+  padding: 6px 12px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--fg);
+  border-radius: 0;
+  font: 600 16px var(--heading);
+}
+.sampling,
+.lookup,
+.fail-count,
+.forecasts > label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font: 550 clamp(16px, 1.4vw, 20px)/1.3 var(--heading);
+  letter-spacing: -0.025em;
+}
+.version-options {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.version-options label {
+  position: relative;
+  cursor: pointer;
+}
+.version-options input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.version-options span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: clamp(44px, 3.6vw, 54px);
+  background: var(--surface);
+  font: 600 17px var(--heading);
+}
+.version-options label:hover span {
+  background: var(--tint);
+}
+.version-options input:checked + span {
+  background: var(--fg);
+  color: var(--surface);
+}
+.version-options input:focus-visible + span {
+  outline: 2px solid var(--fg);
+  outline-offset: 3px;
+}
+.distribution {
+  position: relative;
+  height: clamp(170px, 17vw, 245px);
+  margin: 30px 11px 52px 48px;
+  display: flex;
+  isolation: isolate;
+}
+.distribution .scale {
+  position: absolute;
+  left: -48px;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  text-align: right;
+}
+.scale span,
+.tick {
+  position: absolute;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--muted);
+}
+.scale span {
+  right: 0;
+  transform: translateY(50%);
+}
+.bin {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+  --ink: var(--fg);
+}
+.bin .bar {
+  position: absolute;
+  inset: 0 7%;
+  transform-origin: bottom;
+  background: var(--ink);
+}
+.bin .tick {
+  left: 50%;
+  bottom: -23px;
+  transform: translateX(-50%);
+}
+.bin[data-selected="true"],
+.bin:hover {
+  background: var(--tint);
+}
+.bin[data-selected="true"] .tick {
+  color: var(--fg);
+  font-weight: bold;
+}
+.lookup {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.lookup label,
+.forecasts > label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lookup strong {
+  font: 550 clamp(24px, 2.7vw, 38px)/1.15 var(--heading);
+  letter-spacing: -0.055em;
+}
+#scores figcaption p {
+  margin-top: 16px;
+  line-height: 1.52;
+  font-size: clamp(16px, 1.24vw, 18px);
+  text-wrap: pretty;
+}
+.article-copy {
+  max-width: 62ch;
+  margin-inline: auto;
+}
+.article-copy p,
+.experiment-copy p,
+.forecasts figcaption {
+  color: #34342f;
+  line-height: 1.64;
+  text-wrap: pretty;
+}
+.article-copy p + p,
+.experiment-copy p + p {
+  margin-top: 1.1em;
+}
+.study-article h2 {
+  font: 500 clamp(32px, 3.6vw, 50px)/1.08 var(--heading);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+  margin-bottom: 24px;
+}
+.article-copy h2 {
+  margin-top: 1.48em;
+}
+.experiment {
+  max-width: 1100px;
+  margin: clamp(48px, 6vw, 92px) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.96fr);
+}
+.experiment .fail-count {
+  margin: 26px 0 12px;
+}
+.experiment .sampling {
+  margin-bottom: 24px;
+}
+.experiment-copy button {
+  font-size: 16px;
+  min-height: 44px;
+  text-align: left;
+  margin-top: 12px;
+}
+.pool-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(16px, 4vw, 72px);
+}
+.pool {
+  text-align: center;
+}
+.pool h3 {
+  font: 600 clamp(16px, 1.4vw, 20px)/1.2 var(--heading);
+  letter-spacing: -0.04em;
+}
+.pool svg {
+  width: min(100%, 156px);
+  margin: 16px auto;
+}
+.relative-spread {
+  font-size: 15px;
+  color: var(--muted);
+}
+.relative-spread strong {
+  font: 500 clamp(31px, 3.3vw, 48px)/1.2 var(--heading);
+  display: block;
+  letter-spacing: -0.05em;
+}
+.relative-spread > div,
+.forecast-row > div > div {
+  height: 13px;
+  background: var(--fg);
+  transform-origin: left;
+}
+.relative-spread > div {
+  margin: 14px 0 20px;
+}
+.pool p {
+  font-size: 16px;
+  line-height: 1.45;
+  margin-top: 12px;
+}
+.forecasts {
+  padding-block: 34px 0;
+}
+.forecasts > label {
+  justify-content: flex-start;
+  margin-bottom: 18px;
+}
+.forecast-row {
+  display: grid;
+  grid-template-columns: 8.5em minmax(0, 1fr) 4.5em;
+  gap: 14px;
+  align-items: center;
+  padding-block: 8px;
+  font-size: clamp(15px, 1.4vw, 19px);
+}
+.forecast-row b {
+  text-align: right;
+}
+.forecast-row > div > div {
+  height: 22px;
+  background: var(--muted);
+}
+.forecast-row:nth-child(3) > div > div {
+  background: var(--fg);
+}
+.forecasts figcaption {
+  margin-top: 16px;
+}
+.study-resources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-block: 22px;
+  font: 550 17px/1.4 var(--heading);
+}
+.study-resources a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.article-copy .disclosure {
+  font-size: 16px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bin .bar,
+  .relative-spread > div,
+  .forecast-row > div > div {
+    transition: transform 240ms cubic-bezier(0.2, 0.72, 0.25, 1);
+  }
+}
+@media (max-width: 960px) {
+  .opening,
+  .experiment {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 650px;
+    margin-inline: auto;
+    gap: 38px;
+  }
+  .question h1 {
+    font-size: clamp(46px, 10vw, 78px);
+  }
+  .question p {
+    max-width: none;
+    margin-top: 22px;
+  }
+  .experiment-copy p {
+    max-width: none;
+  }
+  .pool-pair {
+    max-width: 460px;
+    width: 100%;
+    justify-self: center;
+  }
+}
+@media (max-width: 680px) {
+  .research-index .publication-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .research-index .publication-actions {
+    max-width: none;
+  }
+  .study-toplinks {
+    margin-top: 8px;
+    font-size: 14px;
+  }
+  .opening {
+    padding-top: 16px;
+    gap: 26px;
+  }
+  .question h1 {
+    font-size: clamp(42px, 12vw, 68px);
+  }
+  .question p {
+    font-size: 19px;
+    margin-top: 18px;
+  }
+  .question .byline {
+    font-size: 13px;
+    margin-top: 14px;
+  }
+  .experiment-copy p {
+    font-size: 16px;
+    line-height: 1.48;
+  }
+  .distribution {
+    margin: 18px 9px 44px 38px;
+    height: 150px;
+  }
+  .distribution .scale {
+    left: -42px;
+  }
+  .scale span,
+  .tick {
+    font-size: 12px;
+  }
+  .sampling,
+  .lookup,
+  .fail-count {
+    font-size: 16px;
+  }
+  .lookup strong {
+    font-size: 24px;
+  }
+  .lookup label {
+    gap: 8px;
+  }
+  .study-article select {
+    padding-inline: 7px;
+  }
+  .pool svg {
+    max-width: 104px;
+  }
+  .pool p,
+  .relative-spread {
+    font-size: 14px;
+  }
+  .forecast-row {
+    grid-template-columns: 7em minmax(0, 1fr) 3.7em;
+    gap: 8px;
+  }
+}
+@media (max-width: 420px) {
+  .sampling > span {
+    max-width: 9ch;
+  }
+  .lookup label {
+    font-size: 15px;
+  }
+  .pool h3 {
+    font-size: 15px;
+    min-height: 2.4em;
+    display: grid;
+    place-items: end center;
+  }
+}
+@media (max-width: 365px) {
+  .sampling,
+  .lookup {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .sampling > span {
+    max-width: none;
+  }
+  .version-options {
+    width: 100%;
+  }
+  .version-options label,
+  .version-options span {
+    width: 100%;
+  }
+}

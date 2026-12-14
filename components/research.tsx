@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { publications, publicationPath, reify } from "@/lib/research";
+import { publications, publicationPath } from "@/lib/research";
 
 export function Research() {
   const [query, setQuery] = useState("");
@@ -27,27 +27,9 @@ export function Research() {
   return (
     <div className="research-index page-width">
       <section className="archive-hero">
-        <span className="section-kicker">The research library</span>
-        <h1 data-motion-title>
-          <span>Research on</span>{" "}
-          <span className="block">web agents.</span>
-        </h1>
+        <h1 data-motion-title>Research.</h1>
         <div className="archive-intro">
-          <p>Papers, methods, and experimental results from Shaligram Labs.</p>
-          <span>
-            {publications.length}{" "}
-            {publications.length === 1 ? "publication" : "publications"}
-            <br />
-            Open research from Kathmandu
-          </span>
-        </div>
-        <div className="link-pair research-downloads">
-          <a className="button" href={reify.pdf} download>
-            Download research paper (PDF) <span aria-hidden="true">↓</span>
-          </a>
-          <a className="text-link" href="/reify_paper.tex" download>
-            Download LaTeX source <span aria-hidden="true">↓</span>
-          </a>
+          <p>Language model evaluation and web agents.</p>
         </div>
       </section>
       <section className="archive" aria-label="Publications">
@@ -57,7 +39,7 @@ export function Research() {
             <span className="sr-only">Search publications</span>
             <input
               type="search"
-              placeholder="Search titles, topics, authors…"
+              placeholder="Search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
@@ -99,7 +81,9 @@ export function Research() {
             <article className="publication-row" key={paper.slug}>
               <div className="publication-year">
                 {paper.year}
-                <span>Research paper</span>
+                <span>
+                  {paper.preprintDate ? "Unreviewed preprint" : "Research paper"}
+                </span>
               </div>
               <div className="publication-info">
                 <div className="publication-meta">
@@ -118,17 +102,29 @@ export function Research() {
                 <div className="publication-author">{paper.author}</div>
               </div>
               <div className="publication-actions">
-                <Link className="button" href={publicationPath(paper)}>
+                {paper.article && (
+                  <Link className="button" href={paper.article}>
+                    Read article
+                  </Link>
+                )}
+                <Link
+                  className={paper.article ? undefined : "button"}
+                  href={publicationPath(paper)}
+                >
                   Read paper
                 </Link>
-                <a href={paper.pdf}>
+                <a href={paper.pdf} download>
                   PDF
                 </a>
-                {paper.source && (
-                  <a href={paper.source}>
-                    Code
-                  </a>
-                )}
+                {!paper.article &&
+                  paper.resources
+                    .filter((resource) => resource.href.endsWith(".tex"))
+                    .map((resource) => (
+                      <a key={resource.href} href={resource.href} download>
+                        LaTeX
+                      </a>
+                    ))}
+                {paper.source && <a href={paper.source}>Code</a>}
               </div>
             </article>
           ))}

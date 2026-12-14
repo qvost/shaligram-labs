@@ -1,0 +1,150 @@
+{
+  "ucb": [
+    {
+      "episode": 1,
+      "direct": 1,
+      "detour": 0,
+      "missed": null
+    },
+    {
+      "episode": 2,
+      "direct": 1,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 11,
+      "direct": 9,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 36,
+      "direct": 33,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 93,
+      "direct": 89,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 218,
+      "direct": 213,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 491,
+      "direct": 485,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 1098,
+      "direct": 1091,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 2469,
+      "direct": 2461,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 5647,
+      "direct": 5638,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 13215,
+      "direct": 13205,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 20000,
+      "direct": 19990,
+      "detour": 0,
+      "missed": null
+    }
+  ],
+  "gated": [
+    {
+      "episode": 1,
+      "direct": 1,
+      "detour": 0,
+      "missed": null
+    },
+    {
+      "episode": 2,
+      "direct": 1,
+      "detour": 0,
+      "missed": "detour"
+    },
+    {
+      "episode": 13,
+      "direct": 11,
+      "detour": 0,
+      "missed": "direct"
+    },
+    {
+      "episode": 40,
+      "direct": 31,
+      "detour": 6,
+      "missed": "direct"
+    },
+    {
+      "episode": 100,
+      "direct": 75,
+      "detour": 21,
+      "missed": "direct"
+    },
+    {
+      "episode": 239,
+      "direct": 103,
+      "detour": 131,
+      "missed": "detour"
+    },
+    {
+      "episode": 491,
+      "direct": 144,
+      "detour": 341,
+      "missed": "detour"
+    },
+    {
+      "episode": 1111,
+      "direct": 240,
+      "detour": 864,
+      "missed": "detour"
+    },
+    {
+      "episode": 2475,
+      "direct": 411,
+      "detour": 2056,
+      "missed": "direct"
+    },
+    {
+      "episode": 5648,
+      "direct": 780,
+      "detour": 4859,
+      "missed": "detour"
+    },
+    {
+      "episode": 13222,
+      "direct": 1673,
+      "detour": 11539,
+      "missed": "detour"
+    },
+    {
+      "episode": 20000,
+      "direct": 2339,
+      "detour": 17651,
+      "missed": null
+    }
+  ]
+}

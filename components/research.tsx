@@ -16,7 +16,7 @@ export function Research() {
     .filter(
       (paper) =>
         (category === "All research" || paper.category === category) &&
-        `${paper.name} ${paper.title} ${paper.archiveTitle ?? ""} ${paper.summary} ${paper.tags.join(" ")} ${paper.author} ${paper.year}`
+        `${paper.name} ${paper.title} ${paper.archiveTitle ?? ""} ${paper.summary} ${paper.category} ${paper.tags.join(" ")} ${paper.byline ?? paper.author} ${paper.year}`
           .toLowerCase()
           .includes(query.toLowerCase().trim()),
     )
@@ -31,7 +31,10 @@ export function Research() {
       <section className="archive-hero">
         <h1 data-motion-title>Research.</h1>
         <div className="archive-intro">
-          <p>Language model evaluation, speculative decoding and web agents.</p>
+          <p>
+            Reinforcement learning, language model evaluation, speculative decoding
+            and web agents.
+          </p>
         </div>
       </section>
       <section className="archive" aria-label="Publications">
@@ -103,7 +106,9 @@ export function Research() {
                     <span key={tag}>{tag}</span>
                   ))}
                 </div>
-                <div className="publication-author">{paper.author}</div>
+                <div className="publication-author">
+                  {paper.byline ?? paper.author}
+                </div>
               </div>
               <div className="publication-actions">
                 {paper.article && (

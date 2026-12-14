@@ -26,12 +26,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const paper = publications.find((item) => item.slug === slug);
-  if (paper?.author === "Shaligram Labs")
-    return labMetadata({
+  if (paper?.author === "Shaligram Labs" || paper?.author === null) {
+    const base = labMetadata({
       title: paper.title,
       description: paper.summary,
       path: publicationPath(paper),
     });
+    if (paper.author) return base;
+    return {
+      ...base,
+      authors: null,
+      creator: null,
+      openGraph: { ...base.openGraph, type: "article", authors: [] },
+    };
+  }
   return paper
     ? pageMetadata({
         title: `${paper.name} research paper by ${paper.author}`,
@@ -131,7 +139,7 @@ export default async function Page({
         <h1 data-motion-title>{paper.title}</h1>
         <div className="paper-meta">
           <div>
-            <strong>{paper.author}</strong>
+            <strong>{paper.byline ?? paper.author}</strong>
             <span>
               {paper.preprintDate
                 ? paper.preprintDate + " · Unreviewed preprint"

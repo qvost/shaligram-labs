@@ -1,0 +1,403 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.95in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue,
+  pdftitle={When Monte Carlo UCB samples the wrong continuation},pdfauthor={}]{hyperref}
+\usepackage{fancyhdr}
+\fancyhf{}
+\fancyhead[L]{\small\itshape Monte Carlo UCB and conditional returns}
+
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\pagestyle{fancy}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\D}{\Delta}
+\newcommand{\Hh}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\Sset}{\mathcal S}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries When Monte Carlo UCB samples\\[4pt] the wrong continuation\par}
+\vspace{8pt}
+{\small AI-generated draft for independent review \quad 14 December 2026}
+\end{center}
+\begin{abstract}
+In a two-step deterministic problem, Monte Carlo UCB samples an optimal action infinitely often but always estimates its value as zero. Its true value is one. The two states have identical counts and return estimates, so every trial of that action coincides with the same mistake at the next state. Adding a third state makes a state-value estimate fail too. These examples contradict both convergence claims in Theorem 1 of Dong, Wang and Ross (arXiv:2209.02864v2). For complete episodes with bounded rewards and uniform transience, an infinitely sampled pair has a consistent estimate if and only if the mean loss on its sampled continuations vanishes. Randomizing when each state uses its upper confidence bound restores consistency in finite acyclic models and a class of cyclic models. A fixed cutoff with zero continuation can still reverse a strict preference at the start.
+\end{abstract}
+
+\section{Which returns does the learner average?}
+In 20,000 episodes of the experiment we call \texttt{branch}, the learner chose action 1 at the start ten times. All ten mistakes at the final state occurred in those same episodes. The learner earned 0.9995 on average, yet its estimate for action 1 was zero. Every future trial of that action also earns zero.
+
+We study the undiscounted tabular method of Dong, Wang and Ross~\cite{dwr}, Algorithm 2, which we call MC-UCB. Their proof infers the mean return following a particular transition from the overall mean at the successor state. The learner's own choices can keep these means apart. Section~\ref{sec:merge} gives counterexamples on complete episodes. Section~\ref{sec:repair} changes the sampling rule while keeping the Monte Carlo update. We make no claim of priority.
+
+\paragraph{Model.}
+Let $\Sset$ be a finite set of nonterminal states with finite, nonempty action sets $\A(s)$. The process starts at $s_0$ and ends at the absorbing state $\partial$. We include only states reachable with positive probability along some action path. Given $(S_t,A_t)$, the environment draws a reward $R_t$ and a successor $S_{t+1}$ from a fixed joint kernel using fresh randomness. Write $T$ for the first terminal time and $G_t=\sum_{u=t}^{T-1}R_u$ for the return. With $V^*(\partial)=0$, the optimal values satisfy
+\begin{equation}\label{eq:bellman}
+ Q^*(s,a)=\E[R_t+V^*(S_{t+1})\mid s,a],\qquad V^*(s)=\max_a Q^*(s,a).
+\end{equation}
+After the specified action, $Q^*$ assumes an optimal continuation, even if the process returns to the same state. All our examples admit these equations. Section~\ref{sec:loss} gives sufficient conditions.
+
+\paragraph{Reference rule.}
+Let $N_{sa}$ count completed episodes containing $(s,a)$ and set $N_s=\sum_a N_{sa}$. Start with zero counts and estimates and a prescribed action at each state. Follow the stored policy. If the proposed pair has already occurred in this episode, choose a maximizer of $\widehat Q(s,\cdot)$ instead. Keep the table fixed until the episode ends. Then traverse the episode backward, recording $G_t$ only at each pair's first occurrence in chronological order. Increment both counts, update the mean and store an action maximizing
+\begin{equation}\label{eq:index}
+ I_s(a)=\widehat Q(s,a)+c\sqrt{\frac{\log N_s}{N_{sa}}},\qquad c>0.
+\end{equation}
+Assign every untried action the index $+\infty$ before applying the formula, even at $N_s=1$. This convention resolves a division by zero in the printed rule. We absorb any positive constant under the square root into $c$. Unless stated otherwise, each state starts with action 0 and ties go to the lowest action number. To evaluate the \emph{greedy} policy, drop the bonus. The stored policy uses the bonus for sampling.
+
+If an episode visits $s$ more than once, the mean $\widehat V_{\rm visit}(s)$ over all visits can differ from the mean $\widehat V_{\rm pair}(s)=\sum_a N_{sa}\widehat Q(s,a)/N_s$ over retained returns. The decomposition on p.~5 of~\cite{dwr} treats the two means as averages over the same samples. In the acyclic examples of the next two sections, each state occurs at most once per episode, so the means coincide.
+
+The \emph{optimal-action graph} contains an edge $s\to s'$ if any maximizing action in~\eqref{eq:bellman} can reach the nonterminal state $s'$ in one step with positive probability. The optimal policy feed-forward (OPFF) condition of~\cite{wang,dwr} requires this graph to be acyclic. We include all maximizing actions. The convergence claims on p.~5 of~\cite{dwr} allow ties. A directed acyclic graph (DAG) under \emph{all} actions satisfies OPFF. For each DAG below, choose a cap long enough to finish every trajectory. No pair repeats and no episode ends early.
+
+\section{Failure on complete episodes}\label{sec:merge}
+\begin{lemma}[Index counts]\label{lem:index}
+Suppose a state occurs in infinitely many episodes, its empirical estimates stay bounded and the learner uses~\eqref{eq:index} on each first visit. Then $N_{sa}\to\infty$ for every action. Now suppose a state has two actions and occurs once per episode. If one empirical mean always exceeds the other by at least $g>0$ after both actions have been tried, the count of the lower action is at most $1+c^2\log n/g^2$ after $n\ge 2$ visits.
+\end{lemma}
+\begin{proof}
+Untried actions take precedence. If some counts stay bounded, divide the indices by $\sqrt{\log N_s}$. The ratios for bounded counts tend to strictly positive constants. All others tend to zero. Every sufficiently late first visit would then increase a bounded count, a contradiction. For the second claim, choosing the lower action with prior count $k$ requires $c\sqrt{\log n/k}\ge g$. Apply this at its last selection after initialization and add one.
+\end{proof}
+
+\begin{theorem}[A merge and a branch]\label{thm:merge}
+For each $c>0$, MC-UCB can fail to estimate an optimal action on a deterministic two-decision DAG. With a third nonterminal state it can also fail to estimate a state visited infinitely often. In both examples every pair receives infinitely many samples and the greedy policy is eventually optimal.
+\end{theorem}
+\begin{proof}
+In \texttt{merge}, both actions at the start $x$ pay zero and lead to $y$. At $y$, actions 0 and 1 terminate with rewards 1 and 0, respectively. Thus $Q^*(x,\cdot)=(1,1)$ and $Q^*(y,\cdot)=(1,0)$. The learner chooses the same action at $x$ and $y$ in every episode. It starts with identical rows. Each choice earns the same realized return at both states, so the two rows agree again after both updates. This proves the claim by induction even though the learner updates $y$ first.
+
+Let $B_n$ count uses of action 1 at $y$ through episode $n$. By Lemma~\ref{lem:index}, $B_n\to\infty$ and $B_n\le 1+c^2\log n$. After initialization,
+\[
+ \widehat Q(x,1)=0,\qquad \widehat V(x)=\widehat V(y)=1-B_n/n\longrightarrow 1.
+\]
+In \texttt{branch}, action 1 at $x$ goes through $z$ on its way to $y$. Action 0 still goes straight to $y$. Both actions at $z$ pay zero and lead to $y$, so the induction for $x,y$ still holds. The learner visits $z$ exactly $B_n$ times. It tries both actions there infinitely often, yet every return at $z$ is zero. Therefore
+\[
+ \widehat V(z)=\widehat Q(z,0)=\widehat Q(z,1)=0,\qquad
+ V^*(z)=Q^*(z,0)=Q^*(z,1)=1.
+\]
+In each model only action 1 at $y$ is strictly inferior. The greedy policy avoids it once the learner has tried both actions.
+\end{proof}
+
+\paragraph{Where the inference fails.}
+Just before equation (3) on p.~6 of~\cite{dwr}, the proof assumes that if the overall successor mean converges and a transition occurs infinitely often, the mean \emph{on that transition} has the same limit. In \texttt{merge}, take $(k,a^*,k')=(x,1,y)$. The two limits are
+\begin{equation}\label{eq:subsequence}
+ \frac1n\sum_{i=1}^n G_{i,y}\to 1,\qquad
+ \frac1{B_n}\sum_{i=1}^n \ind\{A_{i,x}=1\}G_{i,y}=0
+ \quad(B_n>0),
+\end{equation}
+where $i$ indexes episodes. The immediate reward and transition frequency obey their laws of large numbers. But the same training history governs the choice at both states. Equation~\eqref{eq:subsequence} contradicts the inference for an optimal action. Page~9 repeats the inference for suboptimal actions with no potential loop.
+
+An upper bound such as equation (4) cannot supply the missing lower bound for the underestimated optimal action in Theorem~\ref{thm:merge}. A proof that assumes a positive gap to every other action must also account for ties between optimal actions. The repeated-pair rule never applies in either example.
+
+\paragraph{Fixed horizon and more actions.}
+In \texttt{layered}, action 0 at $x$ goes through $w$ and action 1 through $z$. Both intermediate states have two zero-reward actions leading to $y$. Every trajectory has three decisions at times $0,1,2$. Adding time to the state preserves the common successor $(y,2)$ and every equality above. The counterexample therefore applies to the finite-horizon extension on p.~9 of~\cite{dwr}.
+
+More generally, put $d$ zero-reward states in sequence before a final state with $K$ actions and deterministic rewards $r_a$. Each earlier state has $K$ actions, all leading to the next state. The rows stay identical. At each earlier state the estimate for action $a$ equals $r_a$ after its first trial, while the target is $\max_b r_b$.
+
+\begin{proposition}[Noisy rewards and tie breaking]\label{prop:noise}
+In \texttt{merge} or \texttt{branch}, add fresh independent uniform noise on $[-1/4,1/4]$ to each terminal reward, for both arms. With aligned initialization the erroneous limits in Theorem~\ref{thm:merge} persist almost surely. Even independent random initial actions and random tie breaking leave some root action inconsistent almost surely.
+\end{proposition}
+\begin{proof}
+All returns in one episode share the same terminal reward. After two episodes the learner has tried both actions at $x$ and at $y$. The initial choices pair the two rows up to a permutation. To see why the pairing persists, preassign independent sequences of continuous rewards to the two actions at $y$. For any two positive sample counts, equality of the indices computed from the corresponding prefix means has probability zero. So does the countable union over all such counts. This covers adaptive counts.
+
+The empirical gap at $y$ is at least $1/2$. Lemma~\ref{lem:index} and the strong law for both sequences give limits of 1 and 0 for the two root estimates, in some order, and 1 for the overall mean. With aligned initial choices, $z$ receives only the low rewards. The learner chooses each action at $z$ before the fresh noise draw, so its centered sample mean tends to zero by the martingale argument in Lemma~\ref{lem:sample}. With the opposite pairing, $z$ receives only the high rewards. Either way, one root estimate is inconsistent.
+\end{proof}
+
+\paragraph{A random-length example outside OPFF.}
+In \texttt{delay}, replace the high reward at $y$ in \texttt{merge} with a zero-reward transition to a waiting state. Both actions there pay zero. With probability $1/2$ the process stays there, and otherwise it moves to a final state where either action pays 1 and terminates. Every policy has a geometric tail. An optimal trajectory can revisit the waiting state, so OPFF fails.
+
+In complete episodes the high action still returns 1 almost surely. The repeated-pair rule changes neither the waiting time law nor the reward. The same root estimate fails, and inserting $z$ as in \texttt{branch} gives the state error too. Even with a fixed cap $M\ge4$ and zero continuation at the cutoff, the rows at $x,y$ in \texttt{delay} still agree and action 1 at $x$ always receives zero.
+
+\section{What a greedy policy can lose}\label{sec:policy}
+\subsection{Changing rewards at a two-action merge}
+\begin{proposition}\label{prop:offset}
+Keep the two-action deterministic merge. Give the root arbitrary fixed immediate rewards and the terminal selector arbitrary fixed rewards, with the same $c$ at both states. The greedy policy is eventually optimal.
+\end{proposition}
+\begin{proof}
+Let $g$ be the terminal gap and $d$ the gap between root rewards. If $g=0$, both root estimates are exact after the first two trials. If $d=0$, either root action is optimal and only the terminal choice matters. Now take $g>0$ and $d>0$. Let $k$ count samples of the better root action through $n$ episodes. By Lemma~\ref{lem:index}, both counts diverge. Even if as many terminal mistakes as possible coincide with this action, the total shortfall on its samples is at most $g\min(k,1+c^2\log n/g^2)$. Its mean shortfall is at most
+\[
+ g\sqrt{(1+c^2\log n/g^2)/k}\le c\sqrt{\log n/k}+g/\sqrt{k}.
+\]
+Its index is therefore at least $V^*(x)-g/\sqrt{k}$. The worse arm has estimate at most $V^*(x)-d$. Once $g/\sqrt{k}<d/2$, selecting it requires a prior count at most $4c^2\log n/d^2$. Thus $k=n-O(\log n)$, and dividing the total shortfall by $k$ shows that the better arm's estimate tends to $V^*(x)$. The strict gap proves the result.
+\end{proof}
+
+\subsection{A reachable state where tie breaking matters}
+The DAG \texttt{twins} starts at $w$. Set $b=c/2>0$. Each transition to another state pays zero. A terminal cell gives the immediate reward.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+State & Action 0 & Action 1 \\[2pt]
+$w$ & go to $L$ & go to $R$ \\
+$L$ & go to $y$ & go to $z$ \\
+$R$ & terminate for $b$ & go to $z$ \\
+$z$ & terminate for 0 & go to $y$ \\
+$y$ & terminate for $b$ & terminate for 0
+\end{tabular}
+\end{center}
+\begin{theorem}[Greedy failure in a DAG]\label{thm:twins}
+With action 0 initially and first in ties, every pair is sampled infinitely often. At $z$ the estimates are always $(0,0)$, while $Q^*(z,\cdot)=(0,b)$. Consequently the prescribed greedy policy loses $b$ at $z$ forever. Its value from $w$ is optimal after initialization.
+\end{theorem}
+\begin{proof}
+We prove by induction that each consecutive pair of episodes visits $L$ first and $R$ second. After $n$ pairs, the two root actions have equal counts and means. The histories at $L,R,y$ contain the same $n$ choices and returns, as if one state paid $(b,0)$. At $z$ the counts agree and all returns are zero. These statements hold at initialization.
+
+The next pair begins with $L$. Suppose the second episode goes through $R$. If the shared choice at $L,R,y$ is 0, the first episode earns $b$ at $y$ and the second earns $b$ at $R$. If the choice is 1, the first episode goes to $z$, where action 0 ends it for zero. The second also goes to $z$. The learner now chooses the less sampled action 1 and reaches $y$. The row at $y$ has not changed, so action 1 pays zero. Either way the pair visits $y$ once and restores the stated histories. We need only show that the second root choice is indeed 1.
+
+For $n=0$ this follows from the untried-arm rule. For $n\ge1$, a zero on the first visit cannot increase the mean of arm 0, so the larger bonus of arm 1 suffices. After a reward $b$ the increase is $bm/[n(n+1)]$, where $m$ is the number of low choices in the first $n$ common trials. The advantage in bonus of arm 1, multiplied by $n(n+1)$, equals
+\begin{equation}\label{eq:paired}
+ c\sqrt{\log(2n+1)}\frac{\sqrt{n(n+1)}}{\sqrt n+\sqrt{n+1}}
+ > \tfrac{c}{2}\sqrt{n\log(2n+1)}.
+\end{equation}
+We show this exceeds $bm$. For $n=1,2,3$ we have $m=0,1,1$, respectively. For $n\ge4$, if $m\ge2$, comparison at the last low trial gives
+\[
+ b\le c\sqrt{\log n}\left(\frac1{\sqrt{m-1}}-\frac1{\sqrt{n}}\right).
+\]
+Indeed the high count then was at most $n$ and the difference of reciprocal square roots was positive. Setting $u=c\sqrt{\log n/n}/b$ yields $m\le1+nu^2/(1+u)^2$, also true for $m\le1$. Since $u/(1+u)^2\le1/4$,
+\[
+ bm\le b+\tfrac{c}{4}\sqrt{n\log n}\le\tfrac{c}{2}\sqrt{n\log n},
+\]
+where the last bound uses $b=c/2$ and $n\ge4$. Thus action 1 has the larger index at the root, which completes the induction. By Lemma~\ref{lem:index}, the learner tries both actions infinitely often in the common history and hence at $z$. The Bellman equations give $V^*=b$ everywhere. The greedy path from $w$ goes through $L$ and $y$, bypassing $z$. At $z$ the tie rule selects the unique inferior action.
+\end{proof}
+
+Choosing action 1 when evaluating the tie at $z$ removes the loss. Both actions at $L$ and $R$ are optimal. The companion supplement, \emph{A strict greedy error in complete acyclic episodes}, gives a reachable state where the worse action has a strictly higher estimate. In both examples the greedy policy remains optimal from the start after initialization.
+
+For the four-decision version of \texttt{twins} used in the experiments, insert a zero-reward state on the edge $L\to y$. Route the early payoff at $R$ through two extra zero-reward stages and send action 0 at $z$ to the last such stage. Give both actions at each added state identical outcomes. Now $z$ always occurs at time 2 and $y$ at time 3. The same induction applies with time in the state.
+
+\section{A strict reversal caused by a fixed cap}\label{sec:cap}
+Page~5 of~\cite{dwr} describes stopping the algorithm when an episode exceeds the cap. The outer loop and backward pass on p.~6 suggest another interpretation. The learner can record the observed prefix, assign zero to the remaining return and resume training. We analyze that rule against the original random-length objective, with no time index.
+
+\begin{theorem}[One state, fixed cap]\label{thm:trap}
+Fix any integer cap $M\ge2$ and assign zero to the remaining return at the cutoff. There exists an OPFF model in which every policy is proper, yet the greedy policy learned by Algorithm 2 strictly prefers the worse action at the start after every episode, on every sample path.
+\end{theorem}
+\begin{proof}
+At $x$, exit pays $-1$ and ends the episode. Loop pays $-1/(2M)$. It terminates independently with probability $p=1/(4M)$ and otherwise returns to $x$. Every policy survives $j$ steps with probability at most $(1-p)^j$. Substitution in~\eqref{eq:bellman} gives
+\[
+ V^*(x)=-1,\qquad Q^*(x,\mathrm{loop})=-1-1/(4M),\qquad
+ V^{\rm always\ loop}(x)=-2.
+\]
+Only exit is optimal, so OPFF holds. Start with exit. Its estimate becomes $-1$, while the untried loop has estimate zero. If the next episode starts with loop, the frozen greedy choice on every repetition is also loop. The learner records one loop return $-L/(2M)\ge-1/2$ for some $1\le L\le M$, whether the episode terminates or reaches the cap. An exit episode changes only the exit estimate. A loop episode changes only the loop estimate. Thus the loop estimate stays strictly higher by induction. Lemma~\ref{lem:index} gives infinitely many samples of both actions and at most $1+4c^2\log n$ exit episodes after $n\ge2$ episodes.
+\end{proof}
+
+To compute the bias, let $T_\ell$ have a geometric distribution with parameter $p$ on the positive integers. The loop episodes use independent copies of $L=\min(T_\ell,M)$. The fraction of exit episodes tends to zero. Set $\mu=\sum_{j=1}^M(1-p)^{j-1}$ and $\nu=\sum_{j=1}^M(2j-1)(1-p)^{j-1}$. The strong law gives
+\begin{equation}\label{eq:cap}
+ \widehat Q(x,\mathrm{loop}),\ \widehat V_{\rm pair}(x)\longrightarrow-\frac{\mu}{2M},
+ \qquad \widehat V_{\rm visit}(x)\longrightarrow-\frac{\nu+\mu}{4M\mu}.
+\end{equation}
+Indeed $\mu=\E L$ and $\nu=\E L^2$ by tail summation. The sum over the $L$ suffixes is $-L(L+1)/(4M)$. At $M=16$ the two limits are approximately $-0.44547$ and $-0.25518$. Independent centered noise bounded in magnitude by $1/(8M)$ on each loop reward preserves the proof, since the worst retained return is then at least $-5/8$.
+
+\paragraph{Other stopping rules.}
+If the learner stops training at the first cutoff, it halts almost surely. Until that cutoff it agrees with the zero-tail run, which makes infinitely many loop attempts, each with cutoff probability $(1-p)^M>0$. If the learner discards an incomplete episode and retries with unchanged statistics, the retained lengths have law $T_\ell\mid T_\ell\le M$. Each retry eventually succeeds and every retained length is at most $M$, so the ranking error persists.
+
+Without a cap the sampled returns lose their lower bound. We choose a different model for each $M$. The example leaves open whether one fixed model fails at every cap. It also leaves aside finite-horizon objectives with time in the state.
+
+\section{A criterion for consistent action returns}\label{sec:loss}
+We now assume complete episodes, $|R_t|\le r_{\max}<\infty$, and \emph{uniform transience}. That is, there exist $h\ge1$ and $\eta>0$ such that after any nonterminal history, every continuation policy reaches $\partial$ within $h$ further decisions with probability at least $\eta$. This includes randomized policies that depend on the history. Iteration bounds the conditional probability of surviving $jh$ steps by $(1-\eta)^j$. All conditional moments of the remaining duration are therefore uniformly bounded. Bounded horizons are a special case.
+
+In a finite model, it suffices that every deterministic stationary policy terminates almost surely from every state. Start with $D_0=\Sset$. Let $D_{i+1}$ consist of states with some action whose successor lies in $D_i$ with probability one. These sets decrease. A nonempty fixed point would give a deterministic stationary policy that never leaves it. Hence $D_h$ is empty for some finite $h$. By induction, $D_i$ contains exactly the states with maximum $i$-step survival probability one, since a maximizing action exists at every finite horizon. The maximum probability of surviving $h$ steps over all states is therefore strictly below one.
+
+This also gives existence and uniqueness in~\eqref{eq:bellman}. Iterating the Bellman operator $h$ times contracts terminal-zero value functions in the sup norm by at most $1-\eta$. Only surviving paths contribute a boundary term. Equivalently, the tails of the truncated total rewards vanish uniformly. The same argument applies to restricted action sets and minimization.
+
+\begin{lemma}[Adaptive sampling]\label{lem:sample}
+Fix a state-action pair. Count one sample per episode containing that pair, at its first occurrence. Let $\Hh_j$ be the history at sample $j$ after the learner chooses the action and before the environment draws the outcome. Suppose $Y_j$ is known by the end of that episode and has uniformly bounded conditional second moment given $\Hh_j$. On paths with infinitely many samples,
+\begin{equation}\label{eq:md}
+ \frac1m\sum_{j=1}^m (Y_j-\E[Y_j\mid\Hh_j])\longrightarrow0\quad\text{almost surely}.
+\end{equation}
+The same assertion holds at first hits of a state, with the history taken before its action draw.
+\end{lemma}
+\begin{proof}
+We condition on the history at the sample time, without conditioning on future hits. Concatenate all training decisions and let $\tau_j$ be the $j$th sampling time. On $\{\tau_j=\infty\}$ take the stopped history to be the full history and set $Y_j=0$. The histories are nested. Since two samples cannot occur in one episode, $Y_j$ is measurable at $\Hh_{j+1}$. Thus the centered variables $D_j$ form martingale differences from $\Hh_j$ to $\Hh_{j+1}$. Orthogonality and $\sum_j j^{-2}<\infty$ bound the martingale $\sum_{j\le m}D_j/j$ in $L^2$. Almost sure martingale convergence and summation by parts give~\eqref{eq:md}. In particular, the empirical means of first-pair returns stay bounded almost surely. Their conditional means are uniformly bounded, and any finite sample sequence is bounded.
+\end{proof}
+
+Define the nonnegative gap $\D(s,a)=V^*(s)-Q^*(s,a)$. At sample $j$ of $(s,a)$ let $t_j$ denote the within-episode time, $G_j=G_{t_j}$, and $Z_j=\sum_{u=t_j+1}^{T-1}\D(S_u,A_u)$. The sum excludes the current action.
+\begin{proposition}[Conditional loss]\label{prop:loss}
+Under any nonanticipating sampler satisfying the assumptions of this section,
+\begin{equation}\label{eq:loss}
+ \E[G_j\mid\Hh_j]=Q^*(s,a)-\E[Z_j\mid\Hh_j]
+\end{equation}
+at a finite sample time. On infinitely many updates, almost surely,
+\begin{equation}\label{eq:criterion}
+ Q^*(s,a)-\widehat Q_m(s,a)
+ =\frac1m\sum_{j\le m}\E[Z_j\mid\Hh_j]+o(1)
+ =\frac1m\sum_{j\le m}Z_j+o(1).
+\end{equation}
+The estimate therefore converges to the action value if and only if the average loss on its sampled continuations tends to zero. In all cases $\limsup_m\widehat Q_m(s,a)\le Q^*(s,a)$ on infinitely many updates.
+\end{proposition}
+\begin{proof}
+Conditional on a chosen action, the innovation $R_u+V^*(S_{u+1})-Q^*(S_u,A_u)$ has mean zero. Summing from $t_j$ and telescoping gives $G_j=Q^*(s,a)-Z_j$ plus the sum of innovations. Uniform transience and bounded rewards justify conditioning and passing to the random terminal time by absolute integrability. Apply Lemma~\ref{lem:sample} to $G_j$ and $Z_j$, using their uniform second moments. The nonnegative gaps give the last statement.
+\end{proof}
+
+In \texttt{merge}, every sample of $(x,1)$ has $Z_j=1$, even though the mean loss at $y$ over \emph{all} episodes tends to zero. If we cut a nonterminal episode at $M$, the expression for the conditional mean of the observed return counts only gaps before the cutoff. It also subtracts the expected contribution of $V^*(S_M)$ from paths that survive to the cutoff. A negative boundary value can therefore cause overestimation, as in Section~\ref{sec:cap}.
+
+\section{Randomizing the use of the index}\label{sec:repair}
+Keep the first-pair return update and freeze the counts and estimates at the start of each complete episode. At every decision, including a repeat visit, draw a fresh coin independent of earlier coins and future environment draws. We call the outcome that selects the index an open gate. At state $s$, choose
+\begin{equation}\label{eq:gate}
+ A_t\in\begin{cases}
+ \argmax_a I_s(a)&\text{with probability }p_s=1/\log(e+N_s),\\
+ \argmax_a\widehat Q(s,a)&\text{otherwise}.
+ \end{cases}
+\end{equation}
+Assign an infinite index to untried actions even when $N_s=0$. This rule replaces both the stored policy and the override for repeated pairs. Ties may follow a fixed rule or a fresh random draw. The learner needs no model, state ordering or knowledge of optimal actions.
+
+\begin{lemma}[Exploration]\label{lem:explore}
+Under the assumptions of Section~\ref{sec:loss}, rule~\eqref{eq:gate} updates every reachable pair infinitely often almost surely. Consequently $p_{\max}=\max_s p_s\to0$ almost surely along episodes.
+\end{lemma}
+\begin{proof}
+Consider the first visit to $s$ in the $j$th episode that reaches it. With $K_s=|\A(s)|$, we have $j-1\le N_s\le K_s(j-1)$. Preassign independent uniform draws to these first visits. The $j$th draw falls below $1/\log(e+K_s(j-1))$ infinitely often almost surely, by independence and divergence of the sum of these probabilities. Every path with infinitely many visits uses all the draws. This implication requires no independence between future visits and earlier gate outcomes.
+
+The empirical row stays bounded by Lemma~\ref{lem:sample}. The bounded-count argument of Lemma~\ref{lem:index} applies on the infinitely many first hits using the index. Actions sampled at other times can only add updates. Every such first hit guarantees a retained sample of the chosen pair. Every positive-probability successor of an infinitely sampled pair is visited infinitely often by Lemma~\ref{lem:sample} applied to its transition indicator. Begin at $s_0$ and follow each finite reachability path. Finiteness gives the simultaneous conclusion.
+\end{proof}
+
+\subsection{A sufficient condition that includes cyclic models}
+For nonempty sets $B(s)\subseteq\A(s)$ containing all optimal choices, let $W_B$ be the minimum expected return over policies constrained to $B$ and put
+\[
+ L_B(s,a)=\E[R+W_B(S')\mid s,a].
+\]
+This is a lower bound on the value of the given initial action followed by any such continuation. Starting from $B(s)=\A(s)$, simultaneously delete the actions satisfying
+\begin{equation}\label{eq:remove}
+ Q^*(s,a)<\max_{b\in B(s)}L_B(s,b).
+\end{equation}
+Repeat until the sets stop changing. Since $L_B\le Q^*$, the test keeps every optimal action. It succeeds if only optimal actions remain. We use this test as a hypothesis on the model. The learner never runs it.
+
+\begin{theorem}[Consistency with independent gates]\label{thm:gate}
+Suppose the model is finite, rewards are bounded, episodes are complete, and uniform transience holds. If test~\eqref{eq:remove} succeeds, then under~\eqref{eq:gate}, almost surely all $\widehat Q(s,a)$ converge to $Q^*(s,a)$, and eventually every greedy maximizer is optimal at every state. Both $\widehat V_{\rm visit}$ and $\widehat V_{\rm pair}$ converge to $V^*$, as does the average of first-state returns. The conclusions also hold if an open gate selects a uniformly random action.
+\end{theorem}
+\begin{proof}
+Work on the probability-one event where Lemmas~\ref{lem:sample} and~\ref{lem:explore} hold for all the rows and observables in this proof. For uniform exploration, preassign independent uniform action draws along with the first-visit coins. For each action the lower bounds on selection probabilities in the exploration proof then decrease by a factor of $K_s$.
+
+Suppose every greedy maximizer in the frozen table belongs to $B$ at its state. At a first-pair sample, couple the rest of the episode to a continuation that always acts greedily using this table. Use the same rewards, transitions and greedy tie draws until the first future open gate.
+
+Given the history through the current action, the expected number of remaining decisions is at most a uniform constant $C_1$. Summing the conditional gate probabilities gives an upper bound of $C_1p_{\max}$ on the probability that any future gate opens. Both remaining returns have uniformly bounded conditional second moments. By Cauchy--Schwarz, for a finite model-dependent constant $C_2$,
+\begin{equation}\label{eq:lower}
+ \E[G_j\mid\Hh_j]\ge L_B(s,a)-C_2\sqrt{p_{\max}}.
+\end{equation}
+This bound depends only on the current table. We condition on the choice of the current action, however rare it was, and leave all future gate draws independent.
+
+Initially $B=\A$ contains every greedy maximizer. Suppose that after some finite time all maximizers belong to a given $B$. Then~\eqref{eq:lower} holds at every sufficiently late sample on that path. Lemma~\ref{lem:sample}, infinite exploration and Ces\`aro averaging give $\liminf\widehat Q(s,a)\ge L_B(s,a)$. Proposition~\ref{prop:loss} bounds the limsup by $Q^*(s,a)$. Each strict comparison in~\eqref{eq:remove} therefore excludes that action from all sufficiently late greedy sets.
+
+The test makes finitely many comparisons in finitely many rounds. If it succeeds, only optimal actions remain. For this final $B$, the Bellman equations and uniqueness give $W_B=V^*$, hence $L_B=Q^*$ for \emph{every} initial action. This proves convergence of the action estimates and eventual optimality of greedy choices. Once all greedy choices are optimal, only a later open gate can cause positive loss in~\eqref{eq:loss}.
+
+For state values, condition just before the first action at $s$ in the $j$th episode that reaches it. Let $D$ be the remaining duration and $J$ the visit times at $s$ in this episode, including the first. Treat the visits as one block. The centered sum $Y=\sum_{t\in J}(G_t-V^*(s))$ has absolute value at most $D(r_{\max}D+\|V^*\|_\infty)$. Uniform fourth moments give the conditional second moment needed in Lemma~\ref{lem:sample}.
+
+When the table's greedy choices are all optimal, the coupled greedy block has conditional mean zero after centering. At each visit the learner knows it has reached $s$ before acting, so the expected suffix return is $V^*(s)$. Absolute integrability lets us sum over visits. The probability of any open gate from the first hit onward is at most $C_1p_{\max}$. The same coupling and second moment bound give $|\E[Y\mid\Hh_j]|=O(\sqrt{p_{\max}})$. Thus the average centered block sum tends to zero. The number of visits is at least the number of blocks, so dividing the cumulative sum by the visit count proves the every-visit claim. Keeping only the first visit proves the first-state claim.
+
+For the pair-weighted mean, the number of retained suboptimal choices at $s$ in a block is at most $K_s$ and is eventually zero unless a gate opens in that block. Its conditional mean tends to zero by the same bound. Lemma~\ref{lem:sample} and at least one retained pair per block imply a vanishing suboptimal weight. The action limits prove the pair-weighted claim.
+\end{proof}
+
+\begin{corollary}\label{cor:opff}
+Under uniform transience, test~\eqref{eq:remove} succeeds on every OPFF model, and more generally whenever no optimal-action cycle passes through a state with a strictly suboptimal action. In particular Theorem~\ref{thm:gate} applies to bounded finite DAGs, including time-indexed finite horizons.
+\end{corollary}
+\begin{proof}
+For this proof, call a state with a strictly suboptimal action a decision state. Order these states by positive-length reachability along optimal actions. The cycle hypothesis makes this a strict partial order. Start at a decision state from which no optimal path reaches another decision state. After an optimal first action, every action at each subsequent state is optimal. The lower bound for the first action is therefore $V^*(s)$, and the test removes all suboptimal actions there. Now work backward. Once the test has removed all suboptimal actions at later decision states, every allowed continuation after an optimal first action stays on optimal edges. The same argument applies at each rank.
+\end{proof}
+
+Some models also pass the test with an optimal cycle through a decision state. Consider one state with rewards $0,-1$. Either action returns to it with probability $q\in(0,1)$ and otherwise terminates. Then $V^*=0$, $W_{\A}=-1/(1-q)$ and $L_{\A}(s,0)=-q/(1-q)$. The test removes action 1 for $q<1/2$ and is inconclusive for $q\ge1/2$.
+
+The proof leaves open the general case of proper cyclic models. It does not cover OPFF models admitting improper policies or fixed zero-tail truncation. If several actions are optimal, the greedy choice can still alternate among them.
+
+\begin{corollary}[Growing cutoffs]\label{cor:growing}
+The conclusions of Theorem~\ref{thm:gate} still hold if episode $i$ updates a zero-tail prefix at a deterministic cap $M_i$ with $\sum_i(1-\eta)^{\lfloor M_i/h\rfloor}<\infty$. In particular $M_i=i$ works without knowing the tail parameters.
+\end{corollary}
+\begin{proof}
+Given the earlier episodes, the probability of a cutoff in episode $i$ is at most the stated summand. Almost surely only finitely many cutoffs occur. To avoid conditioning on the last one, fix a deterministic $n$. Start an uncapped run from the actual tables after $n$ episodes and use the same future draws as the capped run, with fresh randomness for each episode. Theorem~\ref{thm:gate} applies from any such finite history. The initial observations have vanishing weight and the first-visit bound in Lemma~\ref{lem:explore} changes only by an additive initial count. Intersect these probability-one events over $n$. On each resulting path with finitely many cutoffs, some uncapped run agrees with the actual run forever after it starts.
+\end{proof}
+
+\section{Controlled experiments}\label{sec:data}
+\paragraph{Protocol.}
+We compared four learners on 13 cases. UCB follows~\eqref{eq:index} with first-pair updates and the repeated-pair override. Gate follows~\eqref{eq:gate}. Unif. uses the same gate probability but chooses uniformly when the gate opens. Both draw a fresh coin at each visit, including on loops. All methods break ties by the lowest action number and use $c=1$ where applicable.
+
+TD keeps UCB's sampling rule and counts. It averages the one-step targets $R_t+\max_a\widehat Q(S_{t+1},a)$ from the pre-episode table and keeps the observed successor at a cutoff. We use TD to isolate the effect of the return target and make no convergence claim for it.
+
+We used seeds 0 through 11, separate policy and environment streams, and matching reward and transition streams per pair across methods. Repeating a deterministic run gives no independent replication. Each run recorded cumulative results through 20,000 episodes. For \texttt{noisy\_branch} and \texttt{offset} we also randomized UCB's initial actions and ties at $c\in\{0.5,1,2\}$ with the same seeds. The $13\cdot4\cdot12+2\cdot3\cdot12=696$ runs took 13,920,000 episodes and 63,590,071 decisions. Longer episodes cost more decisions.
+
+\paragraph{Cases and oracle.}
+The base cases include \texttt{merge}, \texttt{branch} and \texttt{delay}. The case \texttt{noisy} adds the noise of Proposition~\ref{prop:noise} to \texttt{merge}. In \texttt{split} each root action has its own $y$. In \texttt{chain} eight prefix states and $y$ each have eight actions, with terminal rewards $1,0,1/128,\ldots,6/128$. In \texttt{leaky}, exit earns 1. The other action pays $-1/4$ and returns to $x$ with probability $1/2$, terminating otherwise. Its value with optimal continuation is $1/4$. Always repeating it earns $-1/2$ in expectation.
+
+We added \texttt{layered}, \texttt{noisy\_branch}, the four-step \texttt{twins} and \texttt{offset}, which pays an extra $1/4$ for root action 1 in \texttt{merge}. Both \texttt{trap} and \texttt{uncapped} use Theorem~\ref{thm:trap} at $M=16$. Only \texttt{trap} truncates episodes.
+
+For an arm with mean reward $r_a$, self-loop probability $p_a<1$ and remaining successor $d_a$, the exact oracle works backward over non-self edges. At each state,
+\[
+ V^*(s)=\max_a\left(\frac{r_a}{1-p_a}+V^*(d_a)\right),\qquad
+ Q^*(s,a)=r_a+p_aV^*(s)+(1-p_a)V^*(d_a).
+\]
+Rearranging each Bellman inequality and using equality for a maximizing action gives the first identity. Fixing the action in that formula evaluates a deterministic policy. The oracle uses rational arithmetic and evaluates \texttt{trap} against the original uncapped objective. The simulations and index comparisons use floating point.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Mean errors over 12 seeds after 20,000 episodes. We take the maximum error within each run before averaging across seeds.}\label{tab:results}
+\vspace{5pt}
+% Generated by report.py from results.json
+\begin{tabular}{@{}lrrrrrrr@{}}
+& \multicolumn{4}{c}{Maximum action error} & \multicolumn{2}{c}{State error} & \\
+Case & UCB & Gate & Unif. & TD & UCB & Gate & Loss$^{a}$ \\[3pt]
+\texttt{merge} & 1.0000 & 0.0015 & 0.0679 & 0.0001 & 0.0005 & 0.0005 & 0.0000 \\
+\texttt{branch} & 1.0000 & 0.0033 & 0.0857 & 0.0001 & 1.0000 & 0.0010 & 0.0000 \\
+\texttt{noisy} & 1.0131 & 0.0372 & 0.0678 & 0.0372 & 0.0009 & 0.0009 & 0.0000 \\
+\texttt{delay} & 1.0000 & 0.0017 & 0.0678 & 0.0124 & 0.0005 & 0.0005 & 0.0000 \\
+\texttt{leaky} & 0.1033 & 0.1737 & 0.0214 & 0.1033 & 0.0006 & 0.0006 & 0.0000 \\
+\texttt{split} & 0.0009 & 0.0030 & 0.0860 & 0.0001 & 0.0009 & 0.0030 & 0.0000 \\
+\texttt{chain} & 1.0000 & 0.0601 & 0.1653 & 0.0004 & 0.0036 & 0.0036 & 0.0000 \\
+\texttt{layered} & 1.0000 & 0.0053 & 0.0886 & 0.0002 & 1.0000 & 0.0015 & 0.0000 \\
+\texttt{noisy\_branch} & 1.0491 & 0.0380 & 0.0820 & 0.0372 & 1.0131 & 0.0027 & 0.0000 \\
+\texttt{offset} & 0.0005 & 0.0084 & 0.0614 & 0.0079 & 0.0022 & 0.0021 & 0.0000 \\
+\texttt{twins} & 0.5000 & 0.0147 & 0.0990 & 0.0010 & 0.5000 & 0.0088 & 0.5000 \\
+\texttt{trap} & 0.5694 & 0.5686 & 0.0360 & 0.7133 & 0.7447 & 0.7443 & 1.0000 \\
+\texttt{uncapped} & 0.4721 & 0.4734 & 0.0032 & 0.7129 & 0.0077 & 0.0064 & 0.0000 \\
+\end{tabular}
+\par\smallskip
+\begin{minipage}{.97\linewidth}\footnotesize
+$^{a}$ Mean of $\max_s(V^*(s)-V^{\rm greedy}(s))$ for UCB. State error uses every visit. Action error uses the final learned table. A printed zero can reflect rounding.
+\end{minipage}
+\end{table}
+
+\paragraph{Conditioning and policy loss.}
+In Table~\ref{tab:results}, action error is $\|\widehat Q-Q^*\|_\infty$ and state error is $\|\widehat V_{\rm visit}-V^*\|_\infty$. Every run sampled every pair. In \texttt{branch}, count episodes by the action at the root (rows) and at $y$ (columns). UCB gave $\left(\begin{smallmatrix}19990&0\\0&10\end{smallmatrix}\right)$ and Gate at seed 0 gave $\left(\begin{smallmatrix}2339&4\\17651&6\end{smallmatrix}\right)$. Both made ten terminal mistakes. Across the twelve seeds, the mean of the within-run future gaps on samples of $(x,1)$ was 1 for UCB and 0.00092 for Gate. UCB earned 0.9995 on average despite a state error of 1.
+
+In \texttt{twins}, UCB tried each action at $z$ 33 times. Its greedy policy lost $1/2$ from $z$ and zero from $w$. In \texttt{trap} the greedy policy lost 1 from the start on every seed. UCB's recorded returns averaged $-0.44702$ and its every-visit estimates averaged $-0.25535$, close to~\eqref{eq:cap}. Gate also lost 1 on every capped run.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Maximum action error for Gate by episode count. Each entry gives the mean across seeds and the sample standard deviation in parentheses. Untried entries retain their initial zero.}\label{tab:progress}
+\vspace{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+Case & 100 & 1,000 & 5,000 & 20,000 \\[3pt]
+\texttt{branch} & 0.2540 (0.2009) & 0.0313 (0.0235) & 0.0092 (0.0059) & 0.0033 (0.0026) \\
+\texttt{noisy\_branch} & 0.1803 (0.1407) & 0.0544 (0.0326) & 0.0409 (0.0278) & 0.0380 (0.0264) \\
+\texttt{twins} & 0.2416 (0.0775) & 0.0779 (0.0240) & 0.0351 (0.0113) & 0.0147 (0.0049) \\
+\texttt{chain} & 0.9730 (0.0730) & 0.3916 (0.2304) & 0.1923 (0.0474) & 0.0601 (0.0356) \\
+\texttt{leaky} & 0.2611 (0.2170) & 0.1773 (0.1215) & 0.1933 (0.1298) & 0.1737 (0.1360) \\
+\texttt{uncapped} & 0.7135 (1.1932) & 0.4832 (1.1185) & 0.4750 (1.1223) & 0.4734 (1.1230) \\
+\end{tabular}
+\end{table}
+
+\paragraph{Random ties and finite budgets.}
+In all 36 randomized-tie \texttt{noisy\_branch} runs, one root action occurred only with the low terminal action. At each bonus, seven of twelve seeds paired the detour with that action. All 36 \texttt{offset} runs ended with zero greedy loss. These counts describe the chosen seeds.
+
+For two seeds in \texttt{uncapped}, Gate updated the loop only once or twice. A long early episode can leave a large negative estimate for many episodes. The uniform control sampled the loop more often. Table~\ref{tab:progress} establishes no general ranking or convergence rate. The archive includes checkpoints, final tables, conditional losses, policy values and the summary generator.
+
+\section{Relation to other Monte Carlo results}
+Wang, Yuan, Shao and Ross~\cite{wang} use OPFF for Monte Carlo exploring starts. An external draw selects the initial pair, then the learner acts greedily. MC-UCB starts at a fixed state and can make several index-based choices, changing the distribution of the continuation. Chen, Ross and Youssef~\cite{chen} give finite-sample guarantees for exploring starts and discuss upper confidence bounds as an extension. Our counterexamples concern the statewise MC-UCB proof in~\cite{dwr}.
+
+Delattre and Fournier~\cite{df} use uniform exploration with probability $(1+N_s)^{-\theta}$ in their first-visit Algorithm 2. Their Theorem 5 concerns policy values for $0\le\gamma<1/2$, $0<\theta\le1$ and positive start mass at each state. Our rule uses a fixed start, no discount and an index on open gates. We assume uniform transience and the condition in~\eqref{eq:remove}.
+
+Oliviers~\cite{thesis}, Oliviers and Vinnicombe~\cite{opi,mces} and Y.~Chen~\cite{scalar} study update frequencies, exploring starts and optimistic policy iteration. In particular, \cite{mces} gives counterexamples for exploring starts and \cite{scalar} studies a discounted scalar-stepsize state-value recursion. The paired histories in Section~\ref{sec:merge} arise with a fixed start and ordinary sample means. Even with infinite sampling, the mean loss after each action must vanish for its estimate to converge to the optimal value.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{dwr} Z. Dong, C. Wang and K. Ross. On the convergence of Monte Carlo UCB for random-length episodic MDPs. \arx{2209.02864v2}, 17 March 2025. Sections 2 and 4, especially pp.~5, 6 and 9.
+\bibitem{wang} C. Wang, S. Yuan, K. Shao and K. Ross. On the convergence of the Monte Carlo exploring starts algorithm for reinforcement learning. ICLR, 2022. \arx{2002.03585v2}.
+\bibitem{chen} S.-W. Chen, K. Ross and P. Youssef. Finite-sample analysis of the Monte Carlo exploring starts algorithm for reinforcement learning. \arx{2410.02994v1}, 2024.
+\bibitem{df} S. Delattre and N. Fournier. Markov decision processes: on the convergence of the Monte-Carlo first visit algorithm. \arx{2501.08800v2}, 22 September 2025.
+\bibitem{thesis} O. F. A. Oliviers. New proofs and counterexamples for the convergence of Monte Carlo optimistic policy iteration. PhD thesis, University of Cambridge, 2025. \href{https://doi.org/10.17863/CAM.131542}{doi:10.17863/CAM.131542}.
+\bibitem{opi} O. Oliviers and G. Vinnicombe. Convergence of Monte Carlo optimistic policy iteration: beyond uniform state-action updates. \arx{2606.10580v1}, 9 June 2026.
+\bibitem{mces} O. Oliviers and G. Vinnicombe. Exploring starts are not enough: counterexamples and a fix for Monte Carlo exploring starts. \arx{2606.15247v1}, 13 June 2026.
+\bibitem{scalar} Y. Chen. Scalar-stepsize nonuniform Monte Carlo optimistic policy iteration: a certified counterexample. \arx{2606.15978v1}, 14 June 2026.
+\end{thebibliography}
+\end{document}

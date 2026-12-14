@@ -1,3 +1,4 @@
+import { study as mcUcb } from "./mc-ucb";
 import { study as passAt16 } from "./pass-at-16";
 import { study as randomWidth } from "./random-width";
 
@@ -38,7 +39,8 @@ export type Publication = {
   year: number;
   category: string;
   tags: string[];
-  author: string;
+  author: string | null;
+  byline?: string;
   pdf: string;
   source: string | null;
   system: string | null;
@@ -319,7 +321,7 @@ export const reify: Publication = {
 };
 
 // Add publications here; the archive and static paper routes use this catalog.
-export const publications: Publication[] = [randomWidth, passAt16, reify];
+export const publications: Publication[] = [mcUcb, randomWidth, passAt16, reify];
 export function publicationPath(publication: Publication) {
   return `/research/${publication.slug}`;
 }

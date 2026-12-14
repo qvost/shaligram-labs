@@ -5,7 +5,7 @@ import "./publication.css";
 export const metadata = labMetadata({
   title: "Research",
   description:
-    "Research and methods for evaluating language models and web agents from Shaligram Labs.",
+    "Shaligram Labs research on reinforcement learning, language model evaluation, speculative decoding and web agents.",
   path: "/research",
 });
 export default function Page() {

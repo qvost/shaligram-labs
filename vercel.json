@@ -17,6 +17,10 @@
       "source": "/paper.pdf",
       "headers": [
         {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"reify.pdf\""
+        },
+        {
           "key": "Link",
           "value": "<https://shaligramlabs.vercel.app/research/reify>; rel=\"canonical\""
         }
@@ -28,6 +32,33 @@
         {
           "key": "Link",
           "value": "<https://shaligramlabs.vercel.app/research/reify>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/research/:slug([a-z0-9-]+)/paper.:ext(pdf|tex)",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\":slug.:ext\""
+        }
+      ]
+    },
+    {
+      "source": "/research/reify/2026-12-12/paper.:ext(pdf|tex)",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\"reify-2026-12-12.:ext\""
+        }
+      ]
+    },
+    {
+      "source": "/research/:slug([a-z0-9-]+)/reproduction.zip",
+      "headers": [
+        {
+          "key": "Content-Disposition",
+          "value": "inline; filename=\":slug-reproduction.zip\""
         }
       ]
     }

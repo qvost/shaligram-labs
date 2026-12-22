@@ -1,0 +1,117 @@
+.lab-cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 1000;
+  pointer-events: none;
+  display: none;
+}
+
+@media screen {
+  html.lab-cursor-active,
+  html.lab-cursor-active * {
+    cursor: none !important;
+  }
+  .lab-cursor[data-mode] {
+    display: block;
+  }
+}
+
+.cursor-light,
+.cursor-tip {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  left: -22px;
+  top: -22px;
+  border-radius: 50%;
+  transition:
+    scale 190ms cubic-bezier(0.22, 0.75, 0.25, 1),
+    transform 115ms ease-out,
+    opacity 140ms;
+}
+.cursor-light {
+  opacity: 0;
+  scale: 0.35;
+  translate: var(--pull, 0 0);
+  background: radial-gradient(
+    circle at 32% 23%,
+    #e6f5ff70,
+    #457bff35 48%,
+    #285cea19
+  );
+}
+.cursor-tip {
+  display: grid;
+  place-items: center;
+  scale: 0.31;
+  color: white;
+  background: radial-gradient(
+    circle at 30% 22%,
+    #fff,
+    #699bff 18%,
+    #1945c8 52%,
+    #081c69 76%,
+    #699aff 95%
+  );
+  box-shadow: 0 6px 18px #0b246952;
+}
+.cursor-tip svg {
+  width: 24px;
+}
+.cursor-tip path {
+  display: none;
+}
+
+.lab-cursor:is([data-mode="link"], [data-mode="download"]) .cursor-light {
+  opacity: 1;
+  scale: 1;
+}
+.lab-cursor[data-mode="link"] .cursor-tip {
+  scale: 0.21;
+  box-shadow: 0 0 20px 8px #fff9;
+}
+body:has(
+    :is(
+      .button,
+      .contact-link,
+      .archive-filters [aria-pressed="true"],
+      [aria-selected="true"]
+    ):hover
+  )
+  .lab-cursor[data-mode="link"]
+  .cursor-tip,
+body:has(.button:hover) .lab-cursor[data-mode="download"] .cursor-light {
+  background: radial-gradient(circle at 35% 20%, white 30%, #b7ceff);
+  box-shadow: 0 3px 15px 6px #00134470;
+}
+.lab-cursor:is([data-mode="open"], [data-mode="download"]) .cursor-tip {
+  background: radial-gradient(circle at 30% 0%, #4c7afa, #1540bc 58%, #0c2478);
+  scale: 1;
+}
+.lab-cursor[data-mode="turn"] .cursor-tip {
+  color: var(--accent);
+  background: radial-gradient(circle at 35% 20%, white 40%, #d3e1ff);
+  scale: 1;
+}
+.lab-cursor[data-mode="download"] .cursor-tip {
+  translate: 0 -26px;
+  scale: 0.72;
+}
+.lab-cursor[data-mode="download"] .cursor-light {
+  translate: 0 0;
+  scale: 0.2;
+  background: var(--accent);
+  box-shadow: 0 0 20px 8px #fff9;
+}
+.lab-cursor[data-mode="open"] .open,
+.lab-cursor[data-mode="turn"] .turn,
+.lab-cursor[data-mode="download"] .download {
+  display: block;
+}
+.lab-cursor[data-pressed] :is(.cursor-light, .cursor-tip) {
+  transform: scale(0.78);
+}
+.lab-cursor[data-pressed][data-mode="turn"] .cursor-tip {
+  color: white;
+  background: var(--fg);
+}

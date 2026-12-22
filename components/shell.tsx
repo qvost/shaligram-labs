@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LabCursor } from "./lab-cursor";
 import { LabMark } from "./lab-mark";
 import { uncede } from "@/lib/uncede";
 
@@ -108,6 +109,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <a href="https://github.com/qvost/shaligram-labs">Source on GitHub</a>
         </div>
       </footer>
+      <LabCursor key={path} />
     </>
   );
 }

@@ -11,5 +11,25 @@
       "destination": "/research/reify/performance",
       "permanent": true
     }
+  ],
+  "headers": [
+    {
+      "source": "/paper.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://shaligramlabs.vercel.app/research/reify>; rel=\"canonical\""
+        }
+      ]
+    },
+    {
+      "source": "/research/reify/paper.pdf",
+      "headers": [
+        {
+          "key": "Link",
+          "value": "<https://shaligramlabs.vercel.app/research/reify>; rel=\"canonical\""
+        }
+      ]
+    }
   ]
 }

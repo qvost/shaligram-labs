@@ -1,0 +1,441 @@
+{
+  "date": "2026-12-13",
+  "source": "14a7e08246897ef9aee3e15e7b805cd81eb108db",
+  "binarySha256": "dc838b3cc23330f5e62b0e6f746554b235a1584582bd220292067d329d8c8a93",
+  "cached": {
+    "callsPerRun": 2000,
+    "documentBytes": 25255,
+    "errors": 0,
+    "columns": [
+      "gatewayCpuMsPerCall",
+      "completeCallP50Ms",
+      "completeCallP95Ms",
+      "peakRssMiB"
+    ],
+    "order": [
+      "baseline",
+      "withReuse"
+    ],
+    "original": {
+      "baselineSha256": "25e879088957c67739ade261b42df21a6d61c7591e801c35d42c61970fc05d36",
+      "pairs": [
+        [
+          [
+            0.305,
+            0.6302660003711935,
+            0.8199199983209837,
+            25.00390625
+          ],
+          [
+            0.09,
+            0.3827199980150908,
+            0.5567970001720823,
+            25.14453125
+          ]
+        ],
+        [
+          [
+            0.345,
+            0.6958120029594284,
+            0.9785109978110995,
+            24.640625
+          ],
+          [
+            0.07,
+            0.33765500120352954,
+            0.4833109996980056,
+            25.19140625
+          ]
+        ],
+        [
+          [
+            0.32,
+            0.6256259985093493,
+            0.9630220010876656,
+            24.5
+          ],
+          [
+            0.11,
+            0.4082849991391413,
+            1.1319579971313942,
+            24.84375
+          ]
+        ],
+        [
+          [
+            0.38999999999999996,
+            0.8117929974105209,
+            1.0771970009955112,
+            25.34765625
+          ],
+          [
+            0.11,
+            0.47643899961258285,
+            0.709443000232568,
+            25.25
+          ]
+        ],
+        [
+          [
+            0.375,
+            0.7878709984652232,
+            1.011239000945352,
+            25.734375
+          ],
+          [
+            0.095,
+            0.4053470001963433,
+            0.584032000915613,
+            24.89453125
+          ]
+        ]
+      ]
+    },
+    "isolated": {
+      "baselineSha256": "c5441e6b674e7e9f0bf12dea7bebfeeb5ee25ed593ffb7fead63b1c83c997b97",
+      "pairs": [
+        [
+          [
+            0.5499999999999999,
+            0.8721470003365539,
+            2.5360359977639746,
+            26.1171875
+          ],
+          [
+            0.105,
+            0.4226609999022912,
+            0.624984000751283,
+            26.37890625
+          ]
+        ],
+        [
+          [
+            0.62,
+            1.1787980001827236,
+            1.8857030008803122,
+            23.05078125
+          ],
+          [
+            0.1,
+            0.42533200030447915,
+            0.6347189992084168,
+            25.609375
+          ]
+        ],
+        [
+          [
+            0.46499999999999997,
+            0.8293479986605234,
+            1.7117159986810293,
+            23.4140625
+          ],
+          [
+            0.215,
+            0.7640779986104462,
+            1.3665480000781827,
+            26.546875
+          ]
+        ],
+        [
+          [
+            0.5449999999999999,
+            1.1022660000890028,
+            1.6955870014498942,
+            23.109375
+          ],
+          [
+            0.275,
+            0.9869270033959765,
+            1.4597139997931663,
+            25.09375
+          ]
+        ],
+        [
+          [
+            0.485,
+            0.9161359994322993,
+            1.7019370025082026,
+            22.1015625
+          ],
+          [
+            0.08,
+            0.3562720012268983,
+            0.533551999978954,
+            24.671875
+          ]
+        ]
+      ]
+    }
+  },
+  "warm": {
+    "unit": "ns",
+    "percentiles": [
+      50,
+      95
+    ],
+    "pairsPerFixture": 100,
+    "fixtures": [
+      {
+        "name": "catalog-v1",
+        "reify": [
+          411668,
+          563314
+        ],
+        "chromium": [
+          2375594,
+          3149251
+        ]
+      },
+      {
+        "name": "shop-v1",
+        "reify": [
+          1938757,
+          2577940
+        ],
+        "chromium": [
+          7570861,
+          9967329
+        ]
+      },
+      {
+        "name": "tracker-v1",
+        "reify": [
+          681705,
+          886214
+        ],
+        "chromium": [
+          2416833,
+          3231999
+        ]
+      },
+      {
+        "name": "booking-v1",
+        "reify": [
+          801634,
+          1041627
+        ],
+        "chromium": [
+          4106279,
+          4897939
+        ]
+      },
+      {
+        "name": "docs-v1",
+        "reify": [
+          933328,
+          1326554
+        ],
+        "chromium": [
+          1114485,
+          1479317
+        ]
+      },
+      {
+        "name": "ssr-hydration-v1",
+        "reify": [
+          1028324,
+          1319506
+        ],
+        "chromium": [
+          3407036,
+          4671613
+        ]
+      },
+      {
+        "name": "auth-csrf-v1",
+        "reify": [
+          964396,
+          1287672
+        ],
+        "chromium": [
+          3629483,
+          4868793
+        ]
+      },
+      {
+        "name": "drift-heal-v1",
+        "reify": [
+          563726,
+          743591
+        ],
+        "chromium": [
+          2418196,
+          2767666
+        ]
+      },
+      {
+        "name": "stream-sse-v1",
+        "reify": [
+          579095,
+          792998
+        ],
+        "chromium": [
+          2405634,
+          2973559
+        ]
+      }
+    ]
+  },
+  "catalogMountNs": {
+    "startup": 736935026,
+    "pooled": {
+      "count": 4,
+      "min": 489852005,
+      "max": 507920752,
+      "mean": 501006432.0,
+      "p50": 499674354,
+      "p95": 507920752
+    },
+    "chromium": {
+      "count": 5,
+      "min": 236995043,
+      "max": 255607557,
+      "mean": 246812821.6,
+      "p50": 247563168,
+      "p95": 255607557
+    }
+  },
+  "workspace": {
+    "passed": 1343,
+    "failed": 0,
+    "ignored": 35
+  },
+  "chromiumChecks": 9,
+  "clients": [
+    "2.1.319 (Claude Code)",
+    "opencode v2.2.7",
+    "codex-cli 0.177.4"
+  ],
+  "mixed": [
+    {
+      "concurrency": 1,
+      "useful": 400,
+      "errors": 0,
+      "dispatches": 300.0,
+      "admissions": 300.0
+    },
+    {
+      "concurrency": 8,
+      "useful": 400,
+      "errors": 0,
+      "dispatches": 300.0,
+      "admissions": 300.0
+    },
+    {
+      "concurrency": 32,
+      "useful": 400,
+      "errors": 0,
+      "dispatches": 300.0,
+      "admissions": 300.0
+    }
+  ],
+  "openapi": [
+    {
+      "build": "before",
+      "passed": 0,
+      "cases": 8
+    },
+    {
+      "build": "after",
+      "passed": 8,
+      "cases": 8
+    }
+  ],
+  "publicSites": [
+    {
+      "build": "before",
+      "sample": "full",
+      "totals": {
+        "profile": {
+          "selected": 11,
+          "pass": 11,
+          "fail": 0,
+          "blocked": 0,
+          "omitted": 0
+        },
+        "fresh": {
+          "selected": 10,
+          "pass": 9,
+          "fail": 1,
+          "blocked": 0,
+          "omitted": 0
+        }
+      }
+    },
+    {
+      "build": "after",
+      "sample": "full",
+      "totals": {
+        "profile": {
+          "selected": 11,
+          "pass": 10,
+          "fail": 0,
+          "blocked": 1,
+          "omitted": 0
+        },
+        "fresh": {
+          "selected": 10,
+          "pass": 9,
+          "fail": 1,
+          "blocked": 0,
+          "omitted": 0
+        }
+      }
+    },
+    {
+      "build": "before",
+      "sample": "github-repo follow-up",
+      "totals": {
+        "profile": {
+          "selected": 1,
+          "pass": 0,
+          "fail": 0,
+          "blocked": 1,
+          "omitted": 10
+        },
+        "fresh": {
+          "selected": 0,
+          "pass": 0,
+          "fail": 0,
+          "blocked": 0,
+          "omitted": 10
+        }
+      }
+    },
+    {
+      "build": "after",
+      "sample": "github-repo follow-up",
+      "totals": {
+        "profile": {
+          "selected": 1,
+          "pass": 0,
+          "fail": 0,
+          "blocked": 1,
+          "omitted": 10
+        },
+        "fresh": {
+          "selected": 0,
+          "pass": 0,
+          "fail": 0,
+          "blocked": 0,
+          "omitted": 10
+        }
+      }
+    }
+  ],
+  "sourceFilesSha256": {
+    "original.json": "e773d423b7f27be5c7827cb5bf34a8d74866f5ffd46dc381816eaf9a031d2d5a",
+    "openapi-after.json": "6b792dd2a1c4460c112f5efe89a31fa43d0c4d10e07f6713aba2273599986592",
+    "isolated.json": "ca8bd5eb92d2babc07d944497e3a85230a662274c3d7ed1643e39754831120b4",
+    "public-sites.json": "1598c10b41dcaff75b5c6bc2cc100e146354a26322e14ea2bafb457c1ea35ed0",
+    "profile.json": "4dce4be68900f89a12a7d8b7abdf42db59048088fe53e006a1d2928a9260285f",
+    "openapi-before.json": "461b64c67a1af9de7dc58c5f4629aa8119247a44b5af7137d6969ffb772e7970",
+    "mixed.json": "54cb853050489e6e00e6dda3db3adcdd56e7ba806813439e1544b7e8039a0205",
+    "multi-app.json": "c63aac9b2c7840faef629b7dcfae53e0190205e265643824353c1fb9a7b2faa5",
+    "latency.csv.gz": "59adcb32d2f145759939b0d4c9ff7c48376713890b3394071331a90b68fde61b",
+    "catalog.json": "7dba9c4670ac8175f3efa9e712341224a734afe7ed7342369cc1fcb02a5b4b90",
+    "verification.json": "552eab35e5638836256e2660734462ba6049f939029a5b87dfc90d97271ba98f",
+    "resources.json": "3d29b4715cfd963ec838def6d9d729b2313e671419858ede7cbb99b52cad7ed9",
+    "corpus.json": "7a22ba1b9f784cf184453f3d322519a16b61b0f920d8b413d56274d1e82f3d03"
+  }
+}

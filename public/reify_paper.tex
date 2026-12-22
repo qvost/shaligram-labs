@@ -17,7 +17,7 @@
     urlcolor=blue,
     pdftitle={REIFY: Ephemeral Tool Synthesis for Web Agents with a Wire-Level Description Price},
     pdfauthor={Siddid Pandey},
-    pdfsubject={Architecture and scoped evaluations, updated December 12, 2026}
+    pdfsubject={Architecture and scoped evaluations, updated December 13, 2026}
 }
 \setlength{\emergencystretch}{2em}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -29,19 +29,19 @@
     Shaligram Labs, Kathmandu, Nepal \\
     \texttt{qvostwon@gmail.com}
 }
-\date{}
+\date{Revised December 13, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Reify discovers website APIs and compiles typed, task-scoped Model Context Protocol tools. A native Rust engine combines embedded profiles, Chromium capture, schema synthesis, document extraction, and sequential workflows. This revision distinguishes historical agent results, local fixture comparisons, runtime optimization, and release verification. The November 30 suites retain output parity for 900 task pairs. A December 4 integration run checks another 900 pairs under stricter request-count controls. In the December 11 runtime study, five alternating pairs complete 32,000 useful calls with zero errors. On cached large documents, median gateway CPU falls from 0.345 to 0.285 ms per call, and pooled complete-call p50 falls from 0.625 to 0.550 ms. These are reductions of 17.4\% and 12.0\%. Mixed throughput remains admission-limited, and two original stratum regression signals remain explicit beside a separate paced investigation. The December 12 v0.2.10 verification records 1,331 passing workspace tests, zero failures, and 35 ignored tests. Three installed clients complete bootstrap, useful dispatch, and a controlled error through deterministic local providers. The earlier 20-app aggregates remain author-reported historical evidence. The results establish the stated fixture and integration behavior, without establishing general autonomous task completion or production performance.
+Reify turns website APIs into typed Model Context Protocol tools for a specific task. We evaluated a change that lets the gateway reuse Markdown when a client requests an entire document from a fresh cache entry. In five paired runs totaling 20,000 calls, median gateway CPU time fell from 0.345 to 0.095 ms per call. The median of run-level p50 latencies fell from 0.696 to 0.405 ms. A second 20,000-call comparison isolated reuse and found a 2.5 MiB increase in median sampled peak memory. Both comparisons completed without errors. On nine local fixtures, Reify and scripted Chromium produced matching outputs for all 900 task pairs. The December 13 build passed eight local OpenAPI cases without Chromium and 19 of 21 public-site tasks. These results describe the tested workloads. They do not measure autonomous task completion or production throughput.
 \end{abstract}
 
 \section{Scope and provenance}
-This revision incorporates reports through December 12, 2026. Current release verification covers integrated v0.2.10 source through \texttt{a5a6632a}; a later transport-fixture correction has separate focused checks. The December 11 runtime comparison uses two frozen v0.2.9 executables and is not a v0.2.10 release comparison. The reports identify their source snapshots, binaries, workloads, and acceptance rules~\cite{reifycurrent,reifyruntime,reifyrelease}.
+This revision covers reports through December 13, 2026. The new source at \texttt{14a7e082} and the December 12 release at \texttt{412242df} both report v0.2.10. Section~\ref{sec:dec13} identifies the executables by hash. The release checks cover integrated source through \texttt{a5a6632a} with separate checks for a later transport correction. The December 11 study used two frozen v0.2.9 executables~\cite{reifycurrent,reifyruntime,reifyrelease,reifydec13}.
 
-The earlier author-reported 20-app evaluation, in-process router samples, November 30 and December 4 Chromium fixtures, December runtime experiments, and public-site checks retain separate denominators. Updating this paper did not rerun builds, tests, native clients, public sites, or timing campaigns. Retained report and latency data supply the new results. The original November 30 PDF is preserved with the companion evidence notes.
+The historical 20-app evaluation, router samples, local fixtures, runtime experiments and public-site checks use separate denominators. We analyzed retained data for this revision without repeating the campaigns. The companion evidence notes preserve the original November 30 paper.
 
 \section{Introduction}
 An agent's tool definitions consume context before a task begins. A full static MCP server exposes operations that the current task may never use. A browser agent instead reasons about the rendered interface. Browser benchmarks such as WebArena and Mind2Web study that interaction path \cite{zhou2023webarena,deng2023mind2web}.
@@ -354,11 +354,11 @@ No mixed concurrency meets the original speed criterion. Useful throughput is ap
 A separate five-pair investigation offers 2,000 total calls at twelve calls per second, balanced across both tenants and the two flagged strata. It preserves all admission settings and is excluded from the 32,000 scored calls. Its pooled p50 is 6.998 versus 7.050 ms for API misses and 7.640 versus 7.601 ms for no-store documents. Pair signs are mixed, and neither pooled median nor p95 guard triggers. The control supports retaining the change under that paced workload. It does not erase the original signals or prove identical latency distributions for arbitrary rate-limited traffic.
 
 \subsection{Evidence and reproduction}
-The report publishes compact build receipts, paired analysis, original aggregate, final verification, and all 34,000 scored or paced latency samples. All 57 published archive entries match their manifest digests during this paper update. Cached latency percentiles were recomputed from the CSV, and CPU pairs were checked against retained resource summaries. Complete replies, origin ledgers, source snapshots, and executables remain local. The CSV alone cannot replay the content oracle~\cite{reifyruntime,reifyarchive}.
+The report publishes compact build receipts, paired analysis, original aggregate, final verification, and all 34,000 scored or paced latency samples. All 57 published archive entries matched their manifest digests in the December 12 review. Cached latency percentiles were recomputed from the CSV, and CPU pairs were checked against retained resource summaries. Complete replies, origin ledgers, source snapshots, and executables remain local. The CSV alone cannot replay the content oracle~\cite{reifyruntime,reifyarchive}.
 
 Use a fresh output directory with the maintained \path{scripts/benchmark-admission-current.py} runner and the pinned browser. Reproducing the original executables requires their frozen sources and build receipts. The published normalized paths are placeholders; the archive is not a standalone benchmark bundle. Do not infer mixed-workload, WAN, or production improvement from the cached-document result.
 
-\section{Verification and live checks}
+\section{December 12 verification and live checks}
 \label{sec:verification}
 \subsection{December 12 release checks}
 The v0.2.10 integrated source through \texttt{a5a6632a} passes 1,331 workspace tests, with zero failures and 35 ignored opt-in tests. All-target Clippy with warnings denied and formatting pass. The earlier December 11 runtime receipt records 1,319 passes and 34 ignored tests. These counts describe different source snapshots and are not combined~\cite{reifyrelease,reifyruntime}.
@@ -367,10 +367,10 @@ The separately invoked Chromium lane passes nine selected scenarios, and five ad
 
 Signed-profile verification passes 32 focused Rust tests, independent OpenSSL signature verification, real CLI pull, idempotence, tamper refusal, and offline loading. Native bindings separately pass 29 Rust tests, 16 installed-wheel Python tests, the same 16 after rebuilding from the source archive, and 15 installed Node tests. Declarations and TypeScript usage checks also pass. These overlapping check groups are not added into a coverage percentage.
 
-\subsection{Installed client paths}
+\subsection{Installed clients in the release}
 Claude Code 2.1.319, OpenCode 2.2.7 native tools, and manually configured Codex CLI 0.172.0 each complete bootstrap, useful dispatch, and a correlated controlled error. Each scenario uses four tool-driving model requests through deterministic local providers. The optimized v0.2.10 binary also passes all three scenarios. Its executable SHA-256 prefix is \texttt{25e879088957c677}~\cite{reifyrelease}.
 
-These tests establish the named runtime integration paths, not model quality or compatibility with every client version. OpenCode uses \texttt{codemode: false}; default Code Mode remains unverified. Cursor, Windsurf, and Claude Desktop runtimes are unavailable. Codex uses manual HTTP MCP configuration rather than an installer target.
+These tests establish the named runtime integration paths, not model quality or compatibility with every client version. OpenCode uses \texttt{codemode: false}; default Code Mode remains unverified. Cursor, Windsurf, and Claude Desktop runtimes are unavailable. The December 12 tests configured Codex manually over HTTP.
 
 \subsection{Public-site scope and remaining failure}
 Both frozen npm tasks pass on the integrated v0.2.10 binary. Explicit metadata selections can read real distribution tags and the manifest identified by \texttt{latest}. Full metadata and version-history selections keep the existing 4 MiB response cap. Separate per-response and combined JSON bounds do not establish a 4 MiB process-memory limit~\cite{reifyrelease}.
@@ -378,6 +378,82 @@ Both frozen npm tasks pass on the integrated v0.2.10 binary. Explicit metadata s
 The historical public-site score remains 19 of 21. The release does not rerun the complete suite. The frozen Algolia fresh-discovery task still fails. Its live page emits a cross-origin POST outside the task's permitted host and required GET contract, leaving no eligible API tool. Document fallback does not satisfy that task. The failure is retained without weakening host, credential, mutation, or \texttt{--fresh} policy~\cite{reifyrelease}.
 
 The older November 30 record remains separate. It reports 32 successful calls in a corrected 36-site subset on revision \texttt{387a62b}, with four omitted sites and other named refusals. It is not rescored as the later 19-of-21 manifest. No anti-bot challenge is bypassed.
+
+\section{December 13 source evaluation}
+\label{sec:dec13}
+The source at \texttt{14a7e082} stores the bounded Markdown for a whole document with its cache entry. A fresh hit can return that text without formatting the document again. Section requests and browser-rendered reads do not use this shortcut. Keeping both forms of a document consumes more of the cache budget and can evict other documents sooner.
+
+\subsection{Two comparisons of fresh cache hits}
+We compared one executable, SHA-256 prefix \texttt{dc838b3cc23330f5}, with two baselines. The first was the December 12 executable \texttt{25e879088957c677}. Other source changes separate those builds. To isolate Markdown reuse, we also built \texttt{c5441e6b674e7e9f} from the updated source with the same dependency lockfile and only reuse removed. We ran the comparisons separately. Their absolute timings depend on workstation load.
+
+Each comparison comprised five pairs of runs. The order of the builds alternated. Each run issued 2,000 sequential calls across two tenants, split evenly between JSON and SSE. The synthetic document contained 160 paragraphs and occupied 25,255 bytes. The runner checked the returned content against a reference read with caching disabled. Each comparison completed 20,000 useful calls without errors. The gateway recorded no new upstream admissions or dispatches during the timed calls.
+
+\begin{table}[htbp]
+\centering\small
+\caption{December 13 cache hits. Each column reports the median of five run values. For latency, each run uses the nearest index to $p(n-1)$ in its sorted sample, with ties rounded up. Percentage changes use unrounded medians. RSS is the sampled peak resident set size of the gateway.}
+\label{tab:reuse}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{Lrrr}
+\toprule
+\textbf{Compared with December 12} & \textbf{Original} & \textbf{With reuse} & \textbf{Change} \\
+\midrule
+CPU per call, ms & 0.345 & 0.095 & $-72.5\%$ \\
+Complete call p50, ms & 0.696 & 0.405 & $-41.7\%$ \\
+Complete call p95, ms & 0.979 & 0.584 & $-40.3\%$ \\
+Peak RSS, MiB & 25.004 & 25.145 & $+0.141$ MiB \\
+\midrule
+\textbf{Same source and lockfile} & \textbf{Reuse disabled} & \textbf{With reuse} & \textbf{Change} \\
+\midrule
+CPU per call, ms & 0.545 & 0.105 & $-80.7\%$ \\
+Complete call p50, ms & 0.916 & 0.425 & $-53.6\%$ \\
+Complete call p95, ms & 1.712 & 0.635 & $-62.9\%$ \\
+Peak RSS, MiB & 23.109 & 25.609 & $+2.500$ MiB \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+CPU per call and p50 fell in every pair. In pair 3 of the first comparison, p95 rose from 0.963 to 1.132 ms. The remaining nine pairs had lower p95 with reuse. Table~\ref{tab:reuse} summarizes runs separately from the pooled December 11 analysis. Neither study measures the cache hit rate in production.
+
+A separate mixed workload exercised only the new executable. It returned the expected results for all 400 calls at each concurrency level of 1, 8 and 32. Each batch recorded 300 admissions and 300 dispatches. These 1,200 checks establish correctness. They supply no throughput comparison.
+
+\subsection{Local fixtures and discovery}
+The three local suites ran on Linux x86-64 with 16 logical CPUs and Chromium 156.0.8078.4. Each fixture had five trials with alternating order, 20 timed tasks per side per trial and 100 ms pacing. All 900 paired output hashes matched. Table~\ref{tab:dec13warm} reports nearest-rank percentiles over 100 warm tasks per side per fixture. The tasks compare MCP calls with scripts that read the browser DOM. They exclude model inference.
+
+\begin{table}[htbp]
+\centering\small
+\caption{December 13 warm task times in milliseconds. Each row contains 100 matched pairs.}
+\label{tab:dec13warm}
+\vspace{4pt}
+\begin{tabularx}{\textwidth}{Lrr}
+\toprule
+\textbf{Fixture} & \textbf{Reify p50 / p95} & \textbf{Scripted Chromium p50 / p95} \\
+\midrule
+catalog-v1 & 0.412 / 0.563 & 2.376 / 3.149 \\
+shop-v1 & 1.939 / 2.578 & 7.571 / 9.967 \\
+tracker-v1 & 0.682 / 0.886 & 2.417 / 3.232 \\
+booking-v1 & 0.802 / 1.042 & 4.106 / 4.898 \\
+docs-v1 & 0.933 / 1.327 & 1.114 / 1.479 \\
+ssr-hydration-v1 & 1.028 / 1.320 & 3.407 / 4.672 \\
+auth-csrf-v1 & 0.964 / 1.288 & 3.629 / 4.869 \\
+drift-heal-v1 & 0.564 / 0.744 & 2.418 / 2.768 \\
+stream-sse-v1 & 0.579 / 0.793 & 2.406 / 2.974 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The catalog's single startup-inclusive Reify mount took 736.935 ms. Four mounts in fresh contexts on a pooled browser had p50 of 499.674 ms and p95 of 507.921 ms. Five independent Chromium launches had p50 of 247.563 ms and p95 of 255.608 ms. Pooling changes what the timer includes. The single Reify startup cannot establish a cold-start distribution.
+
+Catalog discovery supplied 344 tokens for Reify and 536 for the DOM. Both sides classified all 20 held-out cases correctly in each of five trials. Across the multi-application suite, the total retained discovery and post-call contexts varied by task. The shop used 1,927 tokens for Reify and 79,177 for Chromium. The tracker used 804 and 170, booking used 1,116 and 342, and documents used 798 and 762. Only the shop retained fewer tokens with Reify. These contexts differ in content.
+
+\subsection{Discovery without Chromium and installed clients}
+The new HTTP probe reads anonymous same-origin OpenAPI 3.x or Swagger 2.0 JSON specifications up to 1 MiB. It accepts a direct URL or follows eligible links with \texttt{--deep}. The CLI suite crossed these two paths with scalar, nullable, union and array filters. With Chromium unavailable, the original executable passed zero of eight cases. The new one passed all eight, including checks of the generated tools, exact requests and returned data~\cite{reifydec13}.
+
+The workspace recorded 1,343 passes, no failures and 35 ignored tests. Nine separately selected Chromium checks passed. Claude Code 2.1.319, OpenCode 2.2.7 with native tools and Codex CLI 0.177.4 each completed bootstrap, a useful call and a controlled error with deterministic local providers. The source adds a Codex installer for trusted projects and user configuration. The tagged v0.2.10 release still requires manual Codex configuration.
+
+\subsection{Public sites and evidence}
+The original executable passed 20 of 21 public tasks. The new executable passed 19, with one failure and one access denial. Both missed the required Algolia same-host GET. The observed request was a cross-host POST. GitHub denied the new build access in the full run and denied both builds access in separate follow-ups. The follow-ups do not change either score or establish a software regression. The new full run covered 11 profile tasks and 10 fresh discovery tasks.
+
+The companion data list each run and the source file digests~\cite{reifydec13}. They identify the local reports but omit response bodies, binaries and operational logs. The revision rechecked all 40,000 cache latency samples and the paired output hashes. These checks cannot independently replay the original sites or content comparisons.
 
 \section{Earlier negative results}
 Table~\ref{tab:negative} retains the earlier 20-app evaluation's unsuccessful variants. The historical full-OpenAPI variant differs from current synthesis of observed same-origin specifications. Its failure is not a claim that current OpenAPI support is absent.
@@ -412,7 +488,7 @@ Runtime measurements use one shared workstation. CPU sampling, tick quantization
 The v0.2.10 checks establish local correctness for recorded sources and binaries. They do not assign earlier v0.2.9 timing results to the new release, execute ignored suites, or establish every platform's packaged behavior. Raw operational evidence and complete reply bodies remain local; the public archive supports latency and identity checks without independently replaying all content assertions.
 
 \section{Conclusion}
-Reify compiles observed operations and documents into typed MCP tools and checks their execution through bounded native paths. The dated fixture campaigns preserve exact useful outputs while exposing different costs of discovery, rendering, synthesis, and execution. The December 11 study establishes lower cached-document gateway CPU and complete-call latency within its measured workload. It also identifies admission as the mixed-workload limiter and retains unsuccessful speed gates. The December 12 release adds verified client paths and selected metadata corrections while preserving the Algolia support limit. Historical agent-task aggregates remain separate from these reproducible fixture and integration records.
+Reify and scripted Chromium returned matching outputs on all nine local fixtures. Reify used fewer retained context tokens in only one of the four multi-application tasks. Reusing Markdown reduced CPU time on fresh whole-document cache hits and increased sampled peak memory in the controlled comparison. The public-site run still missed the required Algolia operation, and GitHub denied access. These outcomes limit what the local results can predict about live deployments.
 
 \begin{thebibliography}{99}
 \bibitem{reifyreadme}
@@ -469,6 +545,12 @@ Reify contributors.
 Reify contributors.
 \newblock Reify 0.2.10 release verification, December 12, 2026. Integrated source a5a6632a and separate later transport-fixture checks.
 \newblock \url{https://github.com/qvost/reify/blob/412242df/docs/verification/release-0.2.10/README.md}.
+
+\bibitem{reifydec13}
+Reify contributors.
+\newblock December 13, 2026 source evaluation. Candidate \texttt{14a7e082}, documentation and discovery cases at \texttt{205d1a3a}.
+\newblock \url{https://github.com/qvost/reify/blob/205d1a3a/README.md}.
+\newblock \url{https://shaligramlabs.vercel.app/research/reify/results-2026-12-13.json}.
 
 \bibitem{deng2023mind2web}
 Xiang Deng et al.

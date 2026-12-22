@@ -19,7 +19,7 @@ const capabilities = [
   {
     title: "Eight Rust crates and three binding crates.",
     label: "Profiles & distribution",
-    text: "The native engine includes 25 embedded profiles with 39 read operations. Python uses PyO3 abi3; Node uses napi-rs with generated TypeScript declarations. Shared bindings call the Rust compiler and transport in-process. Signed community profiles require configured trust.",
+    text: "The December 13 source build adds a 40th read operation across the same 25 profiles. Python uses PyO3 abi3. Node uses napi-rs with generated TypeScript declarations. Both call the Rust compiler and transport in-process. Signed community profiles require configured trust.",
   },
 ];
 
@@ -28,7 +28,6 @@ export function SystemCapabilities() {
     <div className="system-capabilities">
       {capabilities.map((item) => (
         <article key={item.label}>
-          <span className="mono muted">{item.label}</span>
           <div>
             <h3>{item.title}</h3>
             <p>{item.text}</p>
@@ -37,18 +36,22 @@ export function SystemCapabilities() {
       ))}
       <div className="capabilities-foot">
         <p>
-          Version {reifyRelease.version} binding verification passed 29 Rust
-          tests, 16 installed Python wheel tests, 16 source-rebuild tests, and
-          15 installed Node tests. All nine Chromium contract scenarios and
-          five separate hydration, credential and tenant checks passed.{" "}
-          <a href={reifyRelease.workflow}>Linux, macOS and Windows release CI passed</a>.
+          On December 12, version {reifyRelease.version} passed 29 Rust tests,
+          16 installed Python wheel tests, 16 source-rebuild tests, and 15
+          installed Node tests. All nine Chromium contract scenarios and five
+          separate hydration, credential and tenant checks passed.{" "}
+          <a href={reifyRelease.workflow}>
+            Linux, macOS and Windows release CI passed
+          </a>
+          .
         </p>
         <span className="mono">
-          {reifyMetrics.verification.tests.toLocaleString("en-US")} passing Rust tests /{" "}
-          {reifyMetrics.verification.failed} failed
+          {reifyMetrics.verification.tests.toLocaleString("en-US")} passing Rust
+          tests / {reifyMetrics.verification.failed} failed
           <br />
           <span className="muted">
-            {reifyMetrics.verification.ignored} ignored, not run / {reifyMetrics.verification.date}
+            {reifyMetrics.verification.ignored} ignored on{" "}
+            {reifyMetrics.verification.date}
           </span>
           <br />
           <a href={reifyMetrics.verification.source}>Verification receipt</a>

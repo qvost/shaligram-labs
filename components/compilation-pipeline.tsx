@@ -1,15 +1,7 @@
-"use client";
-
-import { useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
-
 const stages = [
   {
-    title: "Observe the wire",
-    text: "Resolve a pre-warmed profile, sniff embedded hydration state, or capture live protocol traffic through CDP.",
+    title: "Find a data source",
+    text: "Reify checks site profiles, API descriptions and embedded data. It can also observe network requests in Chromium.",
     code: "profile → hydration → network\nREST / GraphQL / gRPC-Web / WS",
   },
   {
@@ -30,54 +22,18 @@ const stages = [
 ];
 
 export function CompilationPipeline() {
-  const root = useRef<HTMLElement>(null);
-  const track = useRef<HTMLOListElement>(null);
-  useLayoutEffect(() => {
-    const section = root.current;
-    const rail = track.current;
-    if (!section || !rail) return;
-    const media = gsap.matchMedia();
-    media.add(
-      "(min-width: 900px) and (prefers-reduced-motion: no-preference)",
-      () => {
-        const context = gsap.context(() => {
-          gsap.to(rail, {
-            x: () => -Math.max(0, rail.scrollWidth - section.clientWidth),
-            ease: "none",
-            scrollTrigger: {
-              trigger: section,
-              start: "top 90px",
-              end: () => `+=${rail.scrollWidth}`,
-              scrub: 1,
-              pin: true,
-              invalidateOnRefresh: true,
-            },
-          });
-        }, section);
-        return () => context.revert();
-      },
-    );
-    return () => media.revert();
-  }, []);
-
   return (
     <section
       className="compilation-pipeline system-section"
-      ref={root}
+
       aria-labelledby="pipeline-title"
     >
       <div className="page-width section-heading">
-        <h2 id="pipeline-title" data-motion-title>
-          How Reify compiles tools.
-        </h2>
-        <span className="mono muted">The compilation pipeline</span>
+        <h2 id="pipeline-title">How Reify compiles tools</h2>
       </div>
-      <ol className="pipeline-track" ref={track}>
-        {stages.map((stage, index) => (
+      <ol className="pipeline-track page-width">
+        {stages.map((stage) => (
           <li key={stage.title} className="pipeline-card">
-            <div className="pipeline-index">
-              <span>0{index + 1}</span>
-            </div>
             <h3>{stage.title}</h3>
             <pre>{stage.code}</pre>
             <p>{stage.text}</p>

@@ -1,86 +1,69 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { LabMark } from "./lab-mark";
-import { LabCursor } from "./lab-cursor";
-import { usePageCurtain } from "./use-page-curtain";
-import { usePageMotion } from "./use-page-motion";
+import { uncede } from "@/lib/uncede";
 
-gsap.registerPlugin(ScrollTrigger);
+const navigation = [
+  ["Research", "/research"],
+  ["Reify", "/systems/reify"],
+  ["Uncede", uncede.site],
+  ["Manifesto", "/manifesto"],
+];
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const curtain = useRef<HTMLDivElement>(null);
-  const main = useRef<HTMLElement>(null);
-  const navigate = usePageCurtain(curtain, path);
-  usePageMotion(main, path);
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-    let lenis: Lenis | undefined;
-    let frame = 0;
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      lenis = new Lenis();
-      const tick = (time: number) => {
-        lenis?.raf(time);
-        frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-      lenis.on("scroll", ScrollTrigger.update);
-      return () => {
-        cancelAnimationFrame(frame);
-        lenis?.destroy();
-      };
-    });
-    return () => mm.revert();
-  }, []);
   return (
     <>
-      <a className="skip" href="#main">
+      <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header>
-        <Link className="brand" href="/" onClick={(e) => navigate(e, "/")}>
-          <LabMark /> SHALIGRAM LABS
+      <header className="masthead page-width">
+        <Link
+          className="brand"
+          href="/"
+          aria-label="Shaligram Labs home"
+          prefetch={false}
+        >
+          <LabMark />
+          <span>Shaligram Labs</span>
         </Link>
-        <nav aria-label="Main navigation">
-          {[
-            ["Research", "/research"],
-            ["Reify", "/systems/reify"],
-            ["Manifesto", "/manifesto"],
-          ].map(([label, url]) => (
+        <nav aria-label="Main">
+          {navigation.map(([name, href]) => (
             <Link
-              key={url}
+              key={href}
+              href={href}
+              prefetch={false}
               aria-current={
-                path === url || path.startsWith(`${url}/`) ? "page" : undefined
+                path === href
+                  ? "page"
+                  : path.startsWith(href + "/")
+                    ? "location"
+                    : undefined
               }
-              href={url}
-              onClick={(e) => navigate(e, url)}
             >
-              {label}
+              {name}
             </Link>
           ))}
         </nav>
+        <a className="contact-link" href="#contact">
+          Contact
+        </a>
       </header>
-      <LabCursor />
-      <main id="main" ref={main}>
-        {children}
-      </main>
-      <footer>
+      <main id="main">{children}</main>
+      <footer id="contact">
         <div className="footer-top">
           <div className="footer-credit">
-            <span className="mono muted">Designed &amp; built by</span>
+            <span className="muted">Designed &amp; built by</span>
             <a
               className="footer-author"
               href="https://github.com/qvost"
               target="_blank"
               rel="noopener noreferrer"
             >
-              qvost<span className="mono">Siddid Pandey</span>
+              qvost<span>Siddid Pandey</span>
             </a>
-            <span className="mono muted">Kathmandu, Nepal</span>
+            <span className="muted">Kathmandu, Nepal</span>
           </div>
           <ul className="footer-connections" aria-label="Connect with qvost">
             <li>
@@ -118,18 +101,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </ul>
         </div>
         <Link className="footer-logo" href="/" aria-label="Shaligram Labs home">
-          <img src="/brand/logo.svg" alt="" width="176" height="204" />
+          <LabMark />
         </Link>
-        <div className="footer-bottom mono">
-          <span>© {new Date().getFullYear()} SHALIGRAM LABS</span>
-          <a href="https://github.com/qvost/reify">Source on GitHub</a>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} Shaligram Labs</span>
+          <a href="https://github.com/qvost/shaligram-labs">Source on GitHub</a>
         </div>
       </footer>
-      <div ref={curtain} className="curtain" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <span key={i} />
-        ))}
-      </div>
     </>
   );
 }

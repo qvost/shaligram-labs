@@ -7,7 +7,11 @@ import { IntegrationTabs } from "./research-controls";
 
 const metrics = ["Gateway CPU", "Complete-call p50"];
 
-function MeasurementBars({ rows, maximum, unit }: {
+function MeasurementBars({
+  rows,
+  maximum,
+  unit,
+}: {
   rows: { name: string; value: number }[];
   maximum: number;
   unit: string;
@@ -17,7 +21,9 @@ function MeasurementBars({ rows, maximum, unit }: {
       {rows.map((row) => (
         <div className="measurement-chart-row" key={row.name}>
           <span>{row.name}</span>
-          <strong>{row.value.toFixed(3)} <small>{unit}</small></strong>
+          <strong>
+            {row.value.toFixed(3)} <small>{unit}</small>
+          </strong>
           <span
             className="measurement-bar"
             style={{ transform: `scaleX(${row.value / maximum})` }}
@@ -54,7 +60,7 @@ export function RuntimeMeasurements() {
       >
         <MeasurementBars
           rows={[
-            { name: "Current baseline", value: values.baseline },
+            { name: "December 11 baseline", value: values.baseline },
             { name: "Formatting candidate", value: values.candidate },
           ]}
           maximum={values.baseline}
@@ -62,7 +68,9 @@ export function RuntimeMeasurements() {
         />
         <p className="measurement-result">
           <strong>{values.reductionPercent.toFixed(1)}%</strong>
-          <span>lower {cpu ? "median gateway CPU" : "pooled complete-call p50"}</span>
+          <span>
+            lower {cpu ? "median gateway CPU" : "pooled complete-call p50"}
+          </span>
         </p>
       </div>
     </div>
@@ -89,7 +97,9 @@ export function AuditMeasurements() {
           value={current.run}
           aria-valuetext={`${label}. Before ${(current.before / 1000).toFixed(3)} microseconds. Prepared ${(current.after / 1000).toFixed(3)} microseconds.`}
           onChange={(event) => {
-            const next = reifyAudit.runs.find((row) => row.run === Number(event.target.value));
+            const next = reifyAudit.runs.find(
+              (row) => row.run === Number(event.target.value),
+            );
             if (next) setCurrent(next);
           }}
         />
@@ -102,7 +112,9 @@ export function AuditMeasurements() {
         maximum={370}
         unit="µs"
       />
-      <p className="measurement-note">Run averages, not latency percentiles. Both bars use the same linear scale.</p>
+      <p className="measurement-note">
+        Both bars show average time per request on the same linear scale.
+      </p>
     </div>
   );
 }

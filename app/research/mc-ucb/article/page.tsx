@@ -21,7 +21,9 @@ const image = {
 
 export const metadata = {
   ...base,
-  openGraph: { ...base.openGraph, images: [image] },
+  authors: null,
+  creator: null,
+  openGraph: { ...base.openGraph, authors: [], images: [image] },
   twitter: { ...base.twitter, card: "summary_large_image", images: [image] },
 };
 

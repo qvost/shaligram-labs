@@ -9,10 +9,13 @@ export const study = {
   name: "pass@16",
   slug: "pass-at-16",
   title: "What a pilot can predict about pass@16 variance",
+  teaser:
+    "Two tests have the same average score. Why is a perfect score about 259 times as likely on one of them?",
   summary:
     "Both tests average 92.99 out of 100. A perfect score is about 259 times as likely with ten variants of ten templates as with one variant of 100 templates. Can a pilot predict that change in spread?",
   author: "Shaligram Labs",
   year: 2026,
+  updated: "2026-12-14",
   preprintDate,
   category: "Model evaluation",
   tags: ["GSM-Symbolic", "Qwen2.5-Math", "Sampling"],

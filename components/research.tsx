@@ -2,52 +2,152 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { publications, publicationPath } from "@/lib/research";
+import type { Publication } from "@/lib/research";
+import { Sculpture } from "./sculpture";
 
-export function Research() {
+export type ResearchEntry = Omit<
+  Publication,
+  | "system"
+  | "abstractTitle"
+  | "abstract"
+  | "sections"
+  | "resources"
+  | "metrics"
+  | "year"
+> & {
+  href: string;
+  related?: { href: string; name: string };
+};
+
+const date = new Intl.DateTimeFormat("en-US", {
+  dateStyle: "long",
+  timeZone: "UTC",
+});
+const all = "All research";
+
+function PaperRow({ paper }: { paper: ResearchEntry }) {
+  const title = paper.archiveTitle ?? paper.title;
+  return (
+    <article className="publication-row">
+      <Link
+        href={paper.article ?? paper.href}
+        prefetch={false}
+        tabIndex={-1}
+        aria-hidden="true"
+        className={`cover${paper.article ? "" : " system-cover"}`}
+      >
+        <img
+          alt=""
+          loading="lazy"
+          width="1200"
+          height="720"
+          src={
+            paper.article ? paper.href + "/cover.webp" : `/${paper.slug}.webp`
+          }
+        />
+      </Link>
+      <div className="publication-info">
+        <div className="publication-meta">
+          <span>{paper.category}</span>
+          <time dateTime={paper.updated}>
+            {date.format(new Date(paper.updated))}
+          </time>
+          {paper.preprintDate && <span>Unreviewed preprint</span>}
+        </div>
+        <h2>
+          <Link href={paper.article ?? paper.href} prefetch={false}>
+            {title}
+          </Link>
+        </h2>
+        <p>{paper.summary}</p>
+        <p className="publication-author">{paper.author}</p>
+        <div className="publication-actions link-pair">
+          {paper.article && (
+            <Link href={paper.article} prefetch={false}>
+              Read article
+            </Link>
+          )}
+          <Link href={paper.href} prefetch={false} title={paper.title}>
+            Read paper
+          </Link>
+          <a href={paper.pdf}>PDF</a>
+          {paper.related && (
+            <Link href={paper.related.href} prefetch={false}>
+              {paper.related.name}
+            </Link>
+          )}
+          {paper.source && <a href={paper.source}>Code</a>}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function Research({ papers }: { papers: ResearchEntry[] }) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("All research");
+  const [category, setCategory] = useState(all);
   const [sort, setSort] = useState("newest");
-  const categories = [
-    "All research",
-    ...new Set(publications.map((paper) => paper.category)),
-  ];
-  const filtered = publications
-    .filter(
-      (paper) =>
-        (category === "All research" || paper.category === category) &&
-        `${paper.name} ${paper.title} ${paper.archiveTitle ?? ""} ${paper.summary} ${paper.category} ${paper.tags.join(" ")} ${paper.byline ?? paper.author} ${paper.year}`
-          .toLowerCase()
-          .includes(query.toLowerCase().trim()),
-    )
+  const categories = [all, ...new Set(papers.map((paper) => paper.category))];
+  const words = query.toLowerCase().trim().split(/\s+/);
+  const filtered = papers
+    .filter((paper) => {
+      if (category !== all && paper.category !== category) return false;
+      const text = [
+        paper.name,
+        paper.title,
+        paper.archiveTitle,
+        paper.summary,
+        ...paper.tags,
+        paper.author,
+        paper.updated,
+        paper.preprintDate,
+        paper.category,
+        paper.article && "interactive article",
+        paper.preprintDate && "preprint",
+      ]
+        .join(" ")
+        .toLowerCase();
+      return words.every((word) => text.includes(word));
+    })
     .sort((a, b) =>
       sort === "title"
-        ? (a.archiveTitle ?? a.title).localeCompare(b.archiveTitle ?? b.title)
-        : b.year - a.year,
+        ? (a.archiveTitle ?? a.title).localeCompare(
+            b.archiveTitle ?? b.title,
+            "en",
+          )
+        : b.updated.localeCompare(a.updated),
     );
+  const citations = filtered.map((paper) => paper.citation).join("\n\n");
 
   return (
     <div className="research-index page-width">
       <section className="archive-hero">
-        <h1 data-motion-title>Research.</h1>
-        <div className="archive-intro">
-          <p>
-            Reinforcement learning, language model evaluation, speculative decoding
-            and web agents.
-          </p>
-        </div>
+        <h1>
+          Research <em>archive</em>
+        </h1>
+        <Sculpture shape="archive" />
       </section>
       <section className="archive" aria-label="Publications">
         <div className="archive-toolbar">
           <label className="search-field">
-            <span aria-hidden="true">⌕</span>
             <span className="sr-only">Search publications</span>
             <input
               type="search"
-              placeholder="Search"
+              placeholder="Search by paper, topic or author"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
             />
+          </label>
+          <label className="area-field">
+            <span className="sr-only">Filter by research area</span>
+            <select
+              value={category}
+              onChange={(event) => setCategory(event.target.value)}
+            >
+              {categories.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
           </label>
           <label className="sort-field">
             <span className="sr-only">Sort publications</span>
@@ -72,81 +172,39 @@ export function Research() {
               onClick={() => setCategory(item)}
             >
               {item}
-              {item === "All research" && <span>{publications.length}</span>}
             </button>
           ))}
         </div>
-        <p className="results-count" role="status">
-          {filtered.length}{" "}
-          {filtered.length === 1 ? "publication" : "publications"}
-          {query && ` matching "${query}"`}
-        </p>
+        <div className="results-toolbar">
+          <p className="results-count" role="status">
+            {filtered.length}{" "}
+            {filtered.length === 1 ? "publication" : "publications"}
+            {query && ` matching "${query}"`}
+          </p>
+          {citations && (
+            <a
+              className="text-link"
+              download="shaligram-labs.bib"
+              href={`data:application/x-bibtex;charset=utf-8,${encodeURIComponent(citations)}`}
+            >
+              Export BibTeX
+            </a>
+          )}
+        </div>
         <div className="publication-list">
           {filtered.map((paper) => (
-            <article className="publication-row" key={paper.slug}>
-              <div className="publication-year">
-                {paper.year}
-                <span>
-                  {paper.preprintDate ? "Unreviewed preprint" : "Research paper"}
-                </span>
-              </div>
-              <div className="publication-info">
-                <div className="publication-meta">
-                  <span>{paper.name}</span>
-                  <span>{paper.category}</span>
-                </div>
-                <h2>
-                  <Link href={publicationPath(paper)}>
-                    {paper.archiveTitle ?? paper.title}
-                  </Link>
-                </h2>
-                <p>{paper.summary}</p>
-                <div className="publication-tags">
-                  {paper.tags.map((tag) => (
-                    <span key={tag}>{tag}</span>
-                  ))}
-                </div>
-                <div className="publication-author">
-                  {paper.byline ?? paper.author}
-                </div>
-              </div>
-              <div className="publication-actions">
-                {paper.article && (
-                  <Link className="button" href={paper.article}>
-                    Read article
-                  </Link>
-                )}
-                <Link
-                  className={paper.article ? undefined : "button"}
-                  href={publicationPath(paper)}
-                >
-                  Read paper
-                </Link>
-                <a href={paper.pdf} download>
-                  PDF
-                </a>
-                {!paper.article &&
-                  paper.resources
-                    .filter((resource) => resource.href.endsWith(".tex"))
-                    .map((resource) => (
-                      <a key={resource.href} href={resource.href} download>
-                        LaTeX
-                      </a>
-                    ))}
-                {paper.source && <a href={paper.source}>Code</a>}
-              </div>
-            </article>
+            <PaperRow paper={paper} key={paper.slug} />
           ))}
         </div>
         {!filtered.length && (
           <div className="archive-empty">
             <h2>No publications found.</h2>
-            <p>Try another title, topic, or author.</p>
+            <p>Try another title, topic or author.</p>
             <button
               className="button"
               onClick={() => {
                 setQuery("");
-                setCategory("All research");
+                setCategory(all);
               }}
             >
               Clear filters
@@ -155,15 +213,11 @@ export function Research() {
         )}
       </section>
       <div className="archive-end">
-        <LabNote />
+        <p>Send us research questions or corrections.</p>
         <a className="text-link" href="mailto:qvostwon@gmail.com">
           Email the lab
         </a>
       </div>
     </div>
   );
-}
-
-function LabNote() {
-  return <p>Send us research questions or implementation feedback.</p>;
 }

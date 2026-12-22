@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const siteUrl = "https://shaligramlabs.vercel.app";
-export const siteTitle = "Shaligram Labs | Web agent research by qvost";
+export const siteTitle = "Shaligram Labs | Independent AI research";
 export const siteDescription =
-  "Shaligram Labs is an independent research lab in Kathmandu, Nepal. Siddid Pandey, known online as qvost, develops open tools for web agents, including Reify.";
+  "Shaligram Labs is an independent AI research lab in Kathmandu, Nepal. Read our papers, reproduce the experiments and try our open source tools, Reify and Uncede.";
 
 export function pageMetadata({
   title,

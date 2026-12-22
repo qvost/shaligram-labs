@@ -1,105 +1,178 @@
 import Link from "next/link";
-import { publicationPath, reify } from "@/lib/research";
+import {
+  publicationPath,
+  publications,
+  reify,
+  reifyRuntime,
+} from "@/lib/research";
+import { uncede } from "@/lib/uncede";
 import { InteractiveMark } from "./interactive-mark";
-import { Wire } from "./wire";
+import { Fossil } from "./fossil";
+import { Sculpture } from "./sculpture";
+
+function Experiments() {
+  return (
+    <section
+      className="page-width latest"
+      id="selected-research"
+      aria-labelledby="interactive-heading"
+    >
+      <div className="latest-heading">
+        <h2 id="interactive-heading">Interactive research</h2>
+        <Link className="text-link" href="/research">
+          All papers
+        </Link>
+      </div>
+      <div className="studies">
+        {publications.map(
+          (paper) =>
+            paper.article && (
+              <article key={paper.slug}>
+                <Link
+                  href={paper.article}
+                  prefetch={false}
+                  className="study-link"
+                >
+                  <div className="cover">
+                    <img
+                      src={publicationPath(paper) + "/cover.webp"}
+                      width="1200"
+                      height="720"
+                      loading="lazy"
+                      alt=""
+                    />
+                  </div>
+                  <h3>{paper.archiveTitle ?? paper.title}</h3>
+                </Link>
+                <p>{paper.teaser ?? paper.summary}</p>
+                <div className="link-pair">
+                  <Link href={paper.article} prefetch={false}>
+                    Read article
+                  </Link>
+                  <Link href={publicationPath(paper)} prefetch={false}>
+                    View preprint
+                  </Link>
+                </div>
+                {paper.byline && <small>{paper.byline}</small>}
+              </article>
+            ),
+        )}
+      </div>
+    </section>
+  );
+}
 
 export function Home() {
   return (
     <>
-      <section className="lab-hero page-width">
-        <div className="lab-location">
-          <span>Independent research, Kathmandu</span>
+      <section className="page-width splash">
+        <div className="intro">
+          <h1>
+            Independent
+            <br /> <em>AI research.</em>
+          </h1>
+          <p>
+            Based in Kathmandu, Nepal, we study how agents learn, test language
+            models and build open tools for the web.
+          </p>
+          <div className="actions">
+            <Link className="button" href="/research" prefetch={false}>
+              Explore research
+            </Link>
+            <a href="#projects">
+              Our projects
+              <svg
+                width="21"
+                height="16"
+                viewBox="0 0 21 16"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 8h18m-6-6 6 6-6 6"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </a>
+          </div>
         </div>
-        <h1 className="lab-title" data-motion-title>
-          SHALIGRAM LABS
-        </h1>
-        <div className="lab-hero-grid">
+        <Fossil />
+      </section>
+      <Experiments />
+      <div className="feature" id="projects">
+        <section className="page-width split" id="reify">
+          <Sculpture shape="reify" />
           <div>
-            <h2 data-motion-title>
-              <span>Research for</span>{" "}
-              <span className="block">web agents.</span>
+            <h2>
+              <Link href="/systems/reify">Reify</Link>
             </h2>
             <p>
-              Shaligram Labs is an independent research lab in Kathmandu,
-              Nepal. We build open tools that let agents use websites.
+              Reify turns website data and network traffic into typed tools for
+              an agent&apos;s current task.
             </p>
-            <Link className="button" href="/research">
-              Explore our research
-            </Link>
-          </div>
-          <InteractiveMark />
-        </div>
-        <div className="hero-foot">
-          <a href="#selected-research">
-            Selected work <span aria-hidden="true">↓</span>
-          </a>
-        </div>
-      </section>
-
-      <section id="selected-research" className="selected-research page-width">
-        <div className="section-heading">
-          <div>
-            <span className="section-kicker">Selected work</span>
-            <h2 data-motion-title>Research in practice.</h2>
-          </div>
-          <Link className="text-link" href="/research">
-            Research library
-          </Link>
-        </div>
-        <article className="featured-paper lab-project">
-          <div className="featured-visual">
-            <div className="featured-visual-heading">
-              <span>Live web</span>
-              <span>Web → tool</span>
-            </div>
-            <Wire />
-            <div className="featured-visual-footer">
-              <span>Observe</span>
-              <span>Compile</span>
-            </div>
-          </div>
-          <div className="featured-content">
-            <div className="publication-meta">
-              <span>Open source system</span>
-              <span>{reify.year}</span>
-            </div>
-            <h3>
-              <Link href="/systems/reify">{reify.name}</Link>
-            </h3>
             <p>
-              Reify compiles website data and network traffic into typed
-              tools for an agent&apos;s current task. The December 11 runtime
-              study validates 32,000 complete useful calls with zero errors.
+              In the December 11 test, Reify completed{" "}
+              {reifyRuntime.scoredCalls.toLocaleString("en-US")} calls without
+              errors. A formatting change cut median gateway CPU time by{" "}
+              {reifyRuntime.cached.cpu.reductionPercent}% for large cached
+              documents.
             </p>
             <div className="link-pair">
-              <Link className="text-link" href="/systems/reify">
-                Explore Reify
-              </Link>
-              <Link className="text-link" href={publicationPath(reify)}>
-                Read the paper
-              </Link>
+              <Link href="/systems/reify#quickstart">Try Reify</Link>
+              <Link href="/research/reify/benchmarks">Benchmarks</Link>
+              <Link href={publicationPath(reify)}>Read the paper</Link>
             </div>
           </div>
-        </article>
-      </section>
-
-      <section className="lab-thesis page-width">
+        </section>
+        <section className="page-width split" id="uncede">
+          <Sculpture shape="uncede" />
+          <div>
+            <h2>
+              <a href={uncede.site}>Uncede</a>
+            </h2>
+            <p>
+              Uncede moves selected Notion databases to self-hosted Grist. It
+              runs locally and checks how your data behaves after the move.
+            </p>
+            <p>
+              Change a number in the demo to see whether a formula still
+              calculates the right answer.
+            </p>
+            <div className="link-pair">
+              <a href={uncede.site}>Visit Uncede</a>
+              <a href={uncede.demo}>Try the demo</a>
+              <a href={uncede.paper}>Read the paper</a>
+            </div>
+          </div>
+        </section>
+        <section className="page-width split" id="emend">
+          <Sculpture shape="emend" />
+          <div>
+            <h2>Emend</h2>
+            <p>
+              Emend is in development. We study whether a recurrent language
+              model can update its memory after several deletions at a lower
+              cost than rereading the remaining text.
+            </p>
+          </div>
+        </section>
+      </div>
+      <section className="page-width split lab-thesis">
+        <InteractiveMark />
         <div>
-          <span className="section-kicker">Our approach</span>
-          <h2 data-motion-title>
-            <span>Built to be</span>{" "}
-            <span className="block">understood.</span>
-          </h2>
-        </div>
-        <div>
-          <p>
-            We develop working systems and publish the evidence behind them:
-            code, methods, measurements, and the approaches that failed.
-          </p>
+          <h2>About the lab</h2>
           <p>
             Siddid Pandey, known online as{" "}
-            <a className="text-link" href="https://github.com/qvost">qvost</a>,
-            builds the lab&apos;s website and develops Reify.
+            <a href="https://github.com/qvost">qvost</a>, runs Shaligram Labs in
+            Kathmandu, Nepal. The lab takes its name from the stones of the Kali
+            Gandaki.
+          </p>
+          <p>
+            We publish the code, test cases and measurements for our research,
+            including the cases that failed.
           </p>
           <Link className="text-link" href="/manifesto">
             Read our manifesto

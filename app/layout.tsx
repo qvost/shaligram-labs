@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Shell } from "@/components/shell";
+import { markPath } from "@/components/lab-mark";
 import { pageMetadata, siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  ...pageMetadata({ title: siteTitle, description: siteDescription, path: "/" }),
+  ...pageMetadata({
+    title: siteTitle,
+    description: siteDescription,
+    path: "/",
+  }),
   metadataBase: new URL(siteUrl),
   title: {
     default: siteTitle,
@@ -17,7 +22,7 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
   icons: {
     icon: [
-      { url: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { url: markPath, sizes: "any", type: "image/svg+xml" },
       {
         url: "/favicon.ico",
         sizes: "16x16 32x32 48x48 64x64",
@@ -36,6 +41,22 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
+      <head>
+        <link
+          rel="preload"
+          href="/fonts/newsreader.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="preload"
+          href="/fonts/newsreader-italic.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <Shell>{children}</Shell>
       </body>

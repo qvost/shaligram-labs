@@ -1,11 +1,13 @@
+export const markPath = "/brand/shaligram-lines-clean-mark-only.svg";
+
 export function LabMark({ className = "" }: { className?: string }) {
   return (
-    <svg
+    <img
       className={`lab-mark ${className}`}
-      viewBox="-20 -20 460 460"
-      aria-hidden="true"
-    >
-      <use href="/brand/mark.svg#shaligram-symbol" />
-    </svg>
+      src={markPath}
+      width={460}
+      height={460}
+      alt=""
+    />
   );
 }

@@ -14,24 +14,17 @@ export const metadata = pageMetadata({
 export default function Page() {
   return (
     <>
-      <section className="manifesto-hero section">
-        <h1 className="display" data-motion-title>
-          <span>Agents need</span>{" "}
-          <span className="block">reliable tools.</span>
+      <section className="manifesto-hero page-width">
+        <h1 className="display">
+          <span>Agents need</span> <em className="block">reliable tools.</em>
         </h1>
         <p className="lead">
           We build the interfaces that let agents use websites.
         </p>
         <nav className="manifesto-principles" aria-label="Manifesto principles">
-          <a href="#working-interfaces">
-            Try an interface <span aria-hidden="true">↓</span>
-          </a>
-          <a href="#measured-results">
-            Inspect the evidence <span aria-hidden="true">↓</span>
-          </a>
-          <a href="#our-name">
-            Our name <span aria-hidden="true">↓</span>
-          </a>
+          <a href="#working-interfaces">Try an interface</a>
+          <a href="#measured-results">Inspect the evidence</a>
+          <a href="#our-name">Our name</a>
         </nav>
         <div className="stone" aria-hidden="true">
           <LabMark />
@@ -39,11 +32,11 @@ export default function Page() {
       </section>
       <article className="manifesto-body">
         <section id="working-interfaces">
-          <h2 data-motion-title>A model still needs a working interface.</h2>
+          <h2>What can an agent call?</h2>
           <p>
-            More parameters do not fix a broken selector. A larger context
-            window does not make an irrelevant tool useful. An agent needs to
-            know what it can call and what each call expects.
+            An agent searching a catalog needs to know which arguments the
+            search accepts. A missing query or an invalid result limit should
+            produce an error before the request reaches the site.
           </p>
           <p>
             We build small, typed interfaces that agents can inspect and use.
@@ -53,7 +46,7 @@ export default function Page() {
           <ManifestoContract />
         </section>
         <section id="measured-results">
-          <h2 data-motion-title>Measure completed tasks.</h2>
+          <h2>How we test tools</h2>
           <p>
             A working tool must encode the URL, validate its inputs, and
             dispatch the request. These operations should follow explicit rules.
@@ -78,34 +71,36 @@ export default function Page() {
                 ))}
               </div>
               <p className="note">
-                Earlier author-reported paper results. Profile mount time excludes
-                process startup and network I/O; task completion is measured
-                separately. The December 11 runtime study validates 32,000
-                complete useful calls with zero errors.
+                The original paper measured task completion across 20 services.
+                The profile mount time excludes startup and network calls. In a
+                separate test on December 11, Reify completed{" "}
+                {reifyRuntime.scoredCalls.toLocaleString("en-US")} scored calls
+                without errors.
               </p>
-              <Link
-                className="text-link"
-                href={publicationPath(reify) + "#evaluation"}
-              >
-                Read the evaluation
-              </Link>
-              {" "}
-              <a className="text-link" href={reifyRuntime.report}>
-                Read the runtime report
-              </a>
+              <div className="link-pair">
+                <Link href="/research/reify/benchmarks#cached-title">
+                  December 11 results
+                </Link>
+                <Link href="/research/reify/benchmarks">
+                  December 13 results
+                </Link>
+                <Link href={publicationPath(reify) + "#evaluation"}>
+                  Earlier evaluation
+                </Link>
+              </div>
             </div>
           </details>
         </section>
         <section id="our-name">
-          <h2 data-motion-title>Shaligram.</h2>
+          <h2>Our name</h2>
           <p>
-            Our name comes from the stones of Nepal&apos;s Kali Gandaki. We are an
-            independent research venture in Kathmandu.
+            Our name comes from the stones of Nepal&apos;s Kali Gandaki. We are
+            an independent research venture in Kathmandu.
           </p>
           <p>
             Reify is our first system. It discovers data in websites, infers
-            schemas, and exposes tools for an agent&apos;s current task. The paper
-            and source code document its methods and limits.
+            schemas, and exposes tools for an agent&apos;s current task. The
+            paper and source code document its methods and limits.
           </p>
           <Link className="button" href="/research">
             Read the research

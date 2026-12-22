@@ -6,8 +6,7 @@ import {
   publications,
   type ResearchSection,
 } from "@/lib/research";
-import "../publication.css";
-import { labMetadata, pageMetadata } from "@/lib/seo";
+import { labMetadata, pageMetadata, siteUrl } from "@/lib/seo";
 import { Benchmarks } from "@/components/benchmarks";
 import { Copy } from "@/components/copy";
 import { PaperNavigation } from "@/components/paper-navigation";
@@ -26,27 +25,36 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const paper = publications.find((item) => item.slug === slug);
-  if (paper?.author === "Shaligram Labs" || paper?.author === null) {
-    const base = labMetadata({
-      title: paper.title,
-      description: paper.summary,
-      path: publicationPath(paper),
-    });
-    if (paper.author) return base;
-    return {
-      ...base,
+  if (!paper) return {};
+  const title = paper.preprintDate
+    ? paper.title
+    : `${paper.name}: ${paper.title}`;
+  const describe = paper.preprintDate ? labMetadata : pageMetadata;
+  const metadata = describe({
+    title,
+    description: paper.summary,
+    path: publicationPath(paper),
+  });
+  return {
+    ...metadata,
+    ...(!paper.author && {
       authors: null,
       creator: null,
-      openGraph: { ...base.openGraph, type: "article", authors: [] },
-    };
-  }
-  return paper
-    ? pageMetadata({
-        title: `${paper.name} research paper by ${paper.author}`,
-        description: paper.summary,
-        path: publicationPath(paper),
-      })
-    : {};
+      openGraph: {
+        ...metadata.openGraph,
+        type: "article" as const,
+        authors: [],
+      },
+    }),
+    other: {
+      citation_title: title,
+      ...(paper.author && { citation_author: paper.author }),
+      citation_publication_date: paper.preprintDate
+        ? paper.updated.replaceAll("-", "/")
+        : String(paper.year),
+      citation_pdf_url: new URL(paper.pdf, siteUrl).href,
+    },
+  };
 }
 
 function SectionContent({ section }: { section: ResearchSection }) {
@@ -59,9 +67,7 @@ function SectionContent({ section }: { section: ResearchSection }) {
       return <LatencyBench />;
     case "text":
       return section.paragraphs.map((paragraph) => (
-        <p className="[overflow-wrap:anywhere]" key={paragraph}>
-          {paragraph}
-        </p>
+        <p key={paragraph}>{paragraph}</p>
       ));
     case "benchmarks":
       return (
@@ -121,46 +127,95 @@ export default async function Page({
   const { slug } = await params;
   const paper = publications.find((item) => item.slug === slug);
   if (!paper) notFound();
+  const article = {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    headline: paper.preprintDate
+      ? paper.title
+      : `${paper.name}: ${paper.title}`,
+    description: paper.summary,
+    url: new URL(publicationPath(paper), siteUrl).href,
+    dateModified: paper.updated,
+    author:
+      paper.author === null
+        ? undefined
+        : paper.author === "Shaligram Labs"
+          ? { "@type": "Organization", name: paper.author, url: siteUrl }
+          : {
+              "@type": "Person",
+              name: paper.author,
+              url: "https://github.com/qvost",
+            },
+    publisher: {
+      "@type": "Organization",
+      name: "Shaligram Labs",
+      url: siteUrl,
+    },
+    encoding: {
+      "@type": "MediaObject",
+      encodingFormat: "application/pdf",
+      contentUrl: new URL(paper.pdf, siteUrl).href,
+    },
+  };
   return (
     <>
-      <section
-        className="publication-hero page-width"
-        data-study={paper.preprintDate ? "preprint" : undefined}
-      >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(article).replace(/</g, "\\u003c"),
+        }}
+      />
+      <section className="publication-hero page-width">
         <Link className="back-link" href="/research">
-          {!paper.plainLinks && "← "}All research
+          All research
         </Link>
-        {!paper.preprintDate && (
-          <div className="publication-meta">
-            <span>{paper.category}</span>
-            <span>Research paper / {paper.year}</span>
-          </div>
-        )}
-        <h1 data-motion-title>{paper.title}</h1>
+        <h1>
+          {!paper.preprintDate && <em>{paper.name}: </em>}
+          {paper.title}
+        </h1>
         <div className="paper-meta">
           <div>
             <strong>{paper.byline ?? paper.author}</strong>
             <span>
               {paper.preprintDate
-                ? paper.preprintDate + " · Unreviewed preprint"
+                ? "Unreviewed preprint"
                 : "Shaligram Labs, Kathmandu"}
             </span>
+            <time dateTime={paper.updated}>
+              {paper.preprintDate ??
+                `Updated ${new Date(paper.updated).toLocaleDateString("en-US", {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                })}`}
+            </time>
+            {paper.resources
+              .filter(
+                ({ previousEdition, href }) =>
+                  previousEdition && href.endsWith(".pdf"),
+              )
+              .map(({ href, label }) => (
+                <a key={href} href={href} className="text-link">
+                  {label}
+                </a>
+              ))}
           </div>
           <div className="paper-resources">
             {paper.article && (
-              <Link className="text-link" href={paper.article}>
-                Read the interactive article
+              <Link className="button" href={paper.article}>
+                Interactive article
               </Link>
             )}
-            <a className="button" href={paper.pdf} download>
-              {paper.article ? "Paper (PDF)" : "Download research paper (PDF)"}{" "}
-              {!paper.plainLinks && <span aria-hidden="true">↓</span>}
+            <a
+              className={paper.article ? "text-link" : "button"}
+              href={paper.pdf}
+              download={paper.slug + ".pdf"}
+            >
+              Download PDF
             </a>
             {paper.resources
               .filter(
-                (resource) =>
-                  resource.href.endsWith(".tex") ||
-                  resource.href.endsWith(".zip"),
+                ({ href, previousEdition }) =>
+                  !previousEdition && /\.(tex|zip|csv)$/.test(href),
               )
               .map((resource) => (
                 <a
@@ -169,8 +224,7 @@ export default async function Page({
                   key={resource.href}
                   download
                 >
-                  {resource.label}{" "}
-                  {!paper.plainLinks && <span aria-hidden="true">↓</span>}
+                  {resource.label}
                 </a>
               ))}
             {paper.source && (
@@ -183,6 +237,9 @@ export default async function Page({
                 Use {paper.name}
               </Link>
             )}
+            <a className="text-link" href="#citation">
+              Cite this paper
+            </a>
           </div>
         </div>
         {paper.metrics.length > 0 && (
@@ -193,9 +250,15 @@ export default async function Page({
                 <span>{metric.label}</span>
               </div>
             ))}
-            <p>
-              Author-reported results. See evaluation and measurement notes.
-            </p>
+            <div className="link-pair">
+              <a href="#evaluation">Original evaluation</a>
+              <Link href="/research/reify/benchmarks#cached-title">
+                December 11 test
+              </Link>
+              <Link href="/research/reify/benchmarks">
+                December 13 benchmarks
+              </Link>
+            </div>
           </div>
         )}
       </section>
@@ -209,22 +272,19 @@ export default async function Page({
         />
         <article className="paper-body">
           <section id="abstract">
-            {!paper.preprintDate && (
-              <span className="section-kicker">Abstract</span>
-            )}
-            <h2 data-motion-title>{paper.abstractTitle}</h2>
+            <h2>{paper.abstractTitle}</h2>
             {paper.abstract.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </section>
           {paper.sections.map((section) => (
             <section id={section.id} key={section.id}>
-              <h2 data-motion-title>{section.title}</h2>
+              <h2>{section.title}</h2>
               <SectionContent section={section} />
             </section>
           ))}
           <section id="citation">
-            <h2 data-motion-title>Cite the paper.</h2>
+            <h2>Citation and resources</h2>
             <div className="code-block">
               <Copy value={paper.citation} />
               <pre>{paper.citation}</pre>

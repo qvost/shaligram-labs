@@ -17,8 +17,8 @@ export function TradeoffCurve() {
   return (
     <div className="tradeoff-figure">
       <p>
-        Move the budget to inspect the paper&apos;s tradeoff between initial schema
-        size and task completion across 20 services.
+        Move the budget to inspect the paper&apos;s tradeoff between initial
+        schema size and task completion across 20 services.
       </p>
       <svg
         viewBox="0 0 660 300"
@@ -36,13 +36,6 @@ export function TradeoffCurve() {
         </desc>
         {[100, 85, 70, 55].map((value) => (
           <g key={value}>
-            <line
-              x1="48"
-              y1={30 + (100 - value) * 4.4}
-              x2="625"
-              y2={30 + (100 - value) * 4.4}
-              stroke="var(--line)"
-            />
             <text x="12" y={34 + (100 - value) * 4.4}>
               {value}
             </text>
@@ -93,7 +86,7 @@ export function TradeoffCurve() {
       <p className="note" aria-live="polite">
         {rows.filter((row) => row.tokens <= budget).length} of {rows.length}{" "}
         methods fit this budget. Visual agents still consume tokens during
-        execution; these are initial schema counts.
+        execution. This chart counts initial schemas only.
       </p>
     </div>
   );
@@ -122,9 +115,8 @@ export function BookingTrace() {
   return (
     <div className="booking-trace">
       <p>
-        Five steps through the same booking goal. This is an illustrative
-        architecture playback, not a recorded run or an evaluation of booking
-        latency.
+        Step through a sample booking to see how each approach passes
+        information to the next request. The example uses simulated data.
       </p>
       <ol className="booking-steps" aria-label="Booking workflow">
         {steps.map((label, index) => (
@@ -133,7 +125,6 @@ export function BookingTrace() {
             data-visited={index <= step}
             aria-current={index === step ? "step" : undefined}
           >
-            <span>0{index + 1}</span>
             {label}
           </li>
         ))}
@@ -171,7 +162,6 @@ export function BookingTrace() {
           }}
         >
           {playing ? "Pause playback" : "Play trace"}
-          <span aria-hidden="true">{playing ? "Ⅱ" : "▷"}</span>
         </button>
         <button
           disabled={step === steps.length - 1}
@@ -196,7 +186,7 @@ export function BookingTrace() {
       </div>
       <p className="note">
         One MCP tool call can contain the sequence. Execution is bounded and
-        sequential; a failed later step does not roll back upstream mutations.
+        sequential. A failure leaves earlier writes in place.
       </p>
     </div>
   );

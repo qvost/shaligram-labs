@@ -1,0 +1,272 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { createShell } from "@/lib/fossil";
+
+const views = ["Shell", "Segments", "Points"] as const;
+type View = (typeof views)[number];
+const opening = 22;
+const initialTilt = 0.04;
+
+export function Fossil() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [view, setView] = useState<View>("Shell");
+  const [still, setStill] = useState(false);
+  const [turned, setTurned] = useState(false);
+  const controls = useRef<{ show(view: View): void; reset(): void } | null>(
+    null,
+  );
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const shell = createShell(canvas);
+    if (!shell) {
+      setStill(true);
+      return;
+    }
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let frame = 0;
+    let previous = 0;
+    let angle = opening;
+    let tilt = initialTilt;
+    let yaw = angle;
+    let pitch = tilt;
+    let hoverX = 0;
+    let hoverY = 0;
+    let split = 0;
+    let scan = 0;
+    let mode: View = "Shell";
+    let drag: {
+      x: number;
+      y: number;
+      angle: number;
+      tilt: number;
+      moved: boolean;
+    } | null = null;
+
+    const paint = (now: number) => {
+      const dt = previous ? now - previous : 16;
+      previous = now;
+      frame = 0;
+      const follow = (value: number, target: number, speed: number) => {
+        const delta = (value - target) * Math.exp(-dt / speed);
+        return reduced.matches || Math.abs(delta) < 0.001
+          ? target
+          : target + delta;
+      };
+      const targetX = angle + hoverX;
+      const targetY = tilt + hoverY;
+      const layers = Number(mode === "Segments");
+      const points = Number(mode === "Points");
+      yaw = drag ? targetX : follow(yaw, targetX, 72);
+      pitch = drag ? targetY : follow(pitch, targetY, 72);
+      split = follow(split, layers, 96);
+      scan = follow(scan, points, 120);
+      const moving =
+        yaw !== targetX ||
+        pitch !== targetY ||
+        split !== layers ||
+        scan !== points;
+      shell.paint((yaw * Math.PI) / 180, pitch, split, scan, moving || !!drag);
+      canvas.dataset.painted = "";
+      if (moving) frame = requestAnimationFrame(paint);
+      else previous = 0;
+    };
+    const redraw = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+    const turn = (next: number, vertical = initialTilt) => {
+      angle = Math.max(-180, Math.min(180, next));
+      tilt = Math.max(-0.38, Math.min(0.38, vertical));
+      hoverX = hoverY = 0;
+      setTurned(angle !== opening || tilt !== initialTilt);
+      canvas.setAttribute("aria-valuenow", String(Math.round(angle)));
+      redraw();
+    };
+    controls.current = {
+      show(next) {
+        mode = next;
+        redraw();
+      },
+      reset: () => turn(opening),
+    };
+    const stop = () => {
+      listeners.abort();
+      cancelAnimationFrame(frame);
+      shell.destroy();
+      controls.current = null;
+      delete canvas.dataset.active;
+      delete canvas.dataset.painted;
+    };
+    canvas.dataset.active = "";
+    redraw();
+    reduced.addEventListener(
+      "change",
+      () => {
+        hoverX = hoverY = 0;
+        redraw();
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "webglcontextlost",
+      () => {
+        stop();
+        setStill(true);
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (!event.isPrimary || event.button !== 0) return;
+        drag = {
+          x: event.clientX,
+          y: event.clientY,
+          angle: yaw,
+          tilt: pitch,
+          moved: false,
+        };
+        canvas.setPointerCapture(event.pointerId);
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "pointermove",
+      (event) => {
+        if (!event.isPrimary) return;
+        if (drag && canvas.hasPointerCapture(event.pointerId)) {
+          const dx = event.clientX - drag.x;
+          const dy = event.clientY - drag.y;
+          if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+          drag.moved = true;
+          turn(
+            drag.angle + (dx * 250) / canvas.clientWidth,
+            drag.tilt + dy / canvas.clientHeight,
+          );
+        } else if (event.pointerType === "mouse" && !reduced.matches) {
+          hoverX = (event.offsetX / canvas.clientWidth - 0.5) * 12;
+          hoverY = (event.offsetY / canvas.clientHeight - 0.5) * 0.17;
+          redraw();
+        }
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "pointerleave",
+      () => {
+        if (!hoverX && !hoverY) return;
+        hoverX = hoverY = 0;
+        redraw();
+      },
+      { signal },
+    );
+    const alternate = () => (Math.abs(angle - opening) < 12 ? -48 : opening);
+    canvas.addEventListener(
+      "pointerup",
+      (event) => {
+        if (event.isPrimary && drag && !drag.moved) turn(alternate());
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "lostpointercapture",
+      (event) => {
+        if (!event.isPrimary) return;
+        drag = null;
+        redraw();
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "keydown",
+      (event) => {
+        const angles: Record<string, number> = {
+          ArrowLeft: angle - 15,
+          ArrowDown: angle - 15,
+          ArrowRight: angle + 15,
+          ArrowUp: angle + 15,
+          Home: -180,
+          End: 180,
+          Escape: opening,
+          Enter: alternate(),
+        };
+        if (Object.hasOwn(angles, event.key)) {
+          event.preventDefault();
+          turn(angles[event.key]);
+        }
+      },
+      { signal },
+    );
+    return stop;
+  }, []);
+
+  const image =
+    still && view !== "Shell"
+      ? `/ammonite-${view.toLowerCase()}.webp`
+      : "/ammonite.webp";
+  return (
+    <figure className="fossil">
+      <div className="fossil-art">
+        <img
+          src={image}
+          fetchPriority="high"
+          width="1100"
+          height="1100"
+          alt={`Blue ammonite, ${view.toLowerCase()} view`}
+        />
+        <canvas
+          ref={ref}
+          width="1100"
+          height="1100"
+          tabIndex={0}
+          role="slider"
+          aria-label="Turn the ammonite"
+          aria-describedby="turn-help"
+          aria-valuenow={opening}
+          aria-valuemin={-180}
+          aria-valuemax={180}
+        />
+      </div>
+      <figcaption>
+        <div role="group" aria-label="Ammonite view" className="views">
+          {views.map((name) => (
+            <button
+              type="button"
+              key={name}
+              aria-pressed={view === name}
+              onClick={() => {
+                setView(name);
+                controls.current?.show(name);
+              }}
+            >
+              <span aria-hidden="true" className={name.toLowerCase()} />
+              {name}
+            </button>
+          ))}
+        </div>
+        {!still && (
+          <div className="turn-hint">
+            <span id="turn-help">Use arrow keys to turn. Escape resets.</span>
+            {turned ? (
+              <button
+                type="button"
+                onClick={() => {
+                  controls.current?.reset();
+                  ref.current?.focus({ preventScroll: true });
+                }}
+              >
+                Reset angle
+              </button>
+            ) : (
+              <span>Drag to rotate</span>
+            )}
+          </div>
+        )}
+      </figcaption>
+    </figure>
+  );
+}

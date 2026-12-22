@@ -3,8 +3,8 @@
   "short_name": "Shaligram",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#e5e3dc",
-  "theme_color": "#141414",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -1,10 +1,10 @@
 import { Quickstart } from "@/components/quickstart";
-import { reify } from "@/lib/research";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Reify | Typed tools for web agents",
-  description: reify.summary,
+  title: "Install Reify and connect an MCP client",
+  description:
+    "Install the Reify CLI, run a local MCP gateway and configure Claude Code, OpenCode or Codex. Find setup examples for Rust, Python and TypeScript.",
   path: "/systems/reify",
 });
 

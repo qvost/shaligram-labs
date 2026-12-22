@@ -13,11 +13,13 @@ export const study = {
   slug: "random-width",
   title,
   archiveTitle: articleTitle,
-  plainLinks: true,
+  teaser:
+    "Change how the verifier chooses a token. See which of 16 cases forces it to reject a draft.",
   summary:
     "A verifier can accept all 16 cases in a two-token example. Requiring the right distribution at each draft count cuts that to 15. Compare both rules and two fixed-width samplers on Pythia.",
   author: "Shaligram Labs",
   year: 2026,
+  updated: "2026-12-14",
   preprintDate: "December 14, 2026",
   category: "Speculative decoding",
   tags: ["Draft width", "K-SEQ", "Pythia"],

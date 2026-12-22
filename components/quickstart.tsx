@@ -2,9 +2,15 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { publicationPath, reify, reifyMetrics, reifyRelease, reifyRuntime } from "@/lib/research";
+import {
+  publicationPath,
+  reify,
+  reifyMetrics,
+  reifyRelease,
+  reifyRuntime,
+} from "@/lib/research";
 import { Copy } from "./copy";
-import { Wire } from "./wire";
+import { cpuSaving, study, checkedPairs } from "@/lib/reify-results";
 import { IntegrationTabs } from "./research-controls";
 import { DiscoveryExplorer } from "./discovery-explorer";
 import { ProtocolExplorer } from "./protocol-explorer";
@@ -64,7 +70,7 @@ const snippets = {
   },
   Codex: {
     code: '# Add to ~/.codex/config.toml\n[mcp_servers.reify]\nurl = "http://127.0.0.1:8080/mcp"\nenabled_tools = ["reify", "reify_call"]',
-    note: "Codex CLI 0.172.0 passed with manual HTTP MCP configuration and a local deterministic provider. The installer has no Codex target. Keep your normal tool approval policy.",
+    note: "Codex CLI 0.172.0 passed with manual HTTP MCP configuration and a local deterministic provider. Use this manual setup with the December 12 release. Keep your normal tool approval policy.",
   },
 };
 const clients: Array<keyof typeof snippets> = [
@@ -75,23 +81,93 @@ const clients: Array<keyof typeof snippets> = [
   "Codex",
 ];
 
-const metrics = [
-  {
-    value: reifyRuntime.scoredCalls.toLocaleString("en-US"),
-    label: "scored complete useful calls",
-    context: "five alternating pairs / zero errors",
-  },
-  {
-    value: `${reifyRuntime.cached.cpu.reductionPercent.toFixed(1)}%`,
-    label: "less gateway CPU on cached large documents",
-    context: "0.345 to 0.285 ms per call",
-  },
-  {
-    value: reifyMetrics.verification.tests.toLocaleString("en-US"),
-    label: "passing Rust workspace tests",
-    context: `${reifyMetrics.verification.date} / ${reifyMetrics.verification.ignored} ignored`,
-  },
-];
+const codexSetup =
+  "reify install --agent codex --local --dry-run\nreify install --agent codex --local";
+const inspectSpec = `reify --fresh call "$SPEC_URL" --goal 'list items' --list
+reify --fresh --deep call "$PAGE_URL" --goal 'list items' --list`;
+
+function TestResults() {
+  const [source, setSource] = useState(false);
+  const { cached, scoredCalls, errors } = reifyRuntime;
+  const { verification } = reifyMetrics;
+  return (
+    <div className="run-summary">
+      <div className="run-options" role="group" aria-label="Reify measurements">
+        <button aria-pressed={!source} onClick={() => setSource(false)}>
+          December 11 and 12
+        </button>
+        <button aria-pressed={source} onClick={() => setSource(true)}>
+          December 13
+        </button>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        {source ? (
+          <>
+            <div className="metric-strip">
+              <div>
+                <strong>{cpuSaving}%</strong>
+                <span>less gateway CPU time on full document cache hits</span>
+              </div>
+              <div>
+                <strong>{checkedPairs}</strong>
+                <span>matching pairs on nine local sites</span>
+              </div>
+              <div>
+                <strong>
+                  {study.workspace.passed.toLocaleString("en-US")}
+                </strong>
+                <span>
+                  Rust tests passed, {study.workspace.ignored} ignored
+                </span>
+              </div>
+            </div>
+            <p className="note">
+              On December 13, we tested Markdown reuse in revision{" "}
+              <code>{study.source.slice(0, 8)}</code>. Median CPU time fell from
+              0.345 to 0.095 ms for fresh, full document cache hits. We did not
+              measure production hit rates.{" "}
+              <Link href="/research/reify/benchmarks">Compare the runs</Link>.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="metric-strip">
+              <div>
+                <strong>{scoredCalls.toLocaleString("en-US")}</strong>
+                <span>
+                  scored calls across {reifyRuntime.pairs} alternating pairs,{" "}
+                  {errors} errors
+                </span>
+              </div>
+              <div>
+                <strong>{cached.cpu.reductionPercent}%</strong>
+                <span>less gateway CPU time for large cached documents</span>
+              </div>
+              <div>
+                <strong>{verification.tests.toLocaleString("en-US")}</strong>
+                <span>
+                  Rust tests passed on December 12, {verification.ignored}{" "}
+                  ignored
+                </span>
+              </div>
+            </div>
+            <p className="note">
+              The December 11 formatting test used two v0.2.9 builds. Median CPU
+              time per cached call fell from {cached.cpu.baseline} to{" "}
+              {cached.cpu.candidate} ms. Pooled median latency fell{" "}
+              {cached.pooledP50.reductionPercent.toFixed(1)}%. This synthetic
+              test does not establish a production speedup.{" "}
+              <Link href="/research/reify/benchmarks#cached-title">
+                View the results
+              </Link>{" "}
+              or read the <a href={reifyRuntime.report}>runtime report</a>.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export function Quickstart() {
   const [client, setClient] = useState<keyof typeof snippets>("Claude Code");
@@ -103,86 +179,77 @@ export function Quickstart() {
   return (
     <>
       <section className="system-hero page-width">
-        <span className="section-kicker">Research system / Rust</span>
-        <h1 className="reify-title" data-motion-title>
-          REIFY
-        </h1>
-        <div className="system-intro">
-          <h2 data-motion-title>
-            <span>Compile websites</span>{" "}
-            <span className="block">into typed tools.</span>
-          </h2>
+        <div className="split system-intro">
+          <h1>
+            <em>Reify</em>
+          </h1>
           <div>
             <p>
-              Reify is an on-demand compiler for task-scoped MCP tools. It
-              checks 25 embedded profiles with 39 read operations first. Live
-              discovery compiles REST, OpenAPI, GraphQL, streaming, document,
-              and multi-step workflow tools when there is no profile match.
+              Give Reify a URL and a task. It finds the data behind the page and
+              builds typed tools that agents can use through the Model Context
+              Protocol (MCP). Version {reifyRelease.version} includes 25 site
+              profiles with 39 read operations.
             </p>
-            <div className="link-pair">
-              <Link className="button" href={publicationPath(reify)}>
-                Read the paper
-              </Link>
-              {reify.source && (
-                <a className="text-link" href={reifyRelease.url}>
-                  Download v{reifyRelease.version}
-                </a>
-              )}
+            <div className="actions">
+              <a className="button" href="#quickstart">
+                Install Reify
+              </a>
+              <Link href={publicationPath(reify)}>Read the paper</Link>
             </div>
           </div>
         </div>
-        <div className="metric-strip">
-          {metrics.map(({ value, label, context }) => (
-            <div key={label}>
-              <strong>{value}</strong>
-              <span>{label}</span>
-              <span>{context}</span>
-            </div>
-          ))}
-        </div>
-        <p className="note">
-          December 11 synthetic JSON/SSE workload. Cached-document pooled
-          complete-call p50 fell 12.0%. No mixed-throughput or production speedup
-          was demonstrated. <a href={reifyRuntime.report}>Read the runtime report</a>.
-        </p>
-        <Wire compact />
+        <TestResults />
       </section>
       <section className="system-section page-width" id="protocols">
         <div className="section-heading">
-          <h2 data-motion-title>Supported protocols.</h2>
+          <h2>Supported protocols</h2>
         </div>
         <ProtocolExplorer />
       </section>
       <section className="system-section page-width" id="discovery">
         <div className="section-heading">
-          <h2 data-motion-title>Three tiers of discovery.</h2>
+          <h2>How Reify finds data</h2>
         </div>
         <DiscoveryExplorer />
+        <div className="integration">
+          <h3>Read an API description without a browser</h3>
+          <p>
+            In the December 13 source build, set <code>SPEC_URL</code> to a
+            public OpenAPI 3.x or Swagger 2.0 JSON file up to 1 MiB. For a page
+            that links to a specification on the same origin, set{" "}
+            <code>PAGE_URL</code> to the page. Each command lists available
+            tools.
+          </p>
+          <div className="code-block">
+            <Copy value={inspectSpec} />
+            <pre>{inspectSpec}</pre>
+          </div>
+        </div>
       </section>
       <CompilationPipeline />
       <section className="system-section page-width" id="bench">
         <div className="section-heading">
-          <h2 data-motion-title>Latency and measurement scope.</h2>
+          <h2>Local benchmarks</h2>
         </div>
         <LatencyBench />
       </section>
       <section className="system-section page-width" id="architecture">
         <div className="section-heading">
-          <h2 data-motion-title>Reify architecture.</h2>
+          <h2>Architecture</h2>
         </div>
         <SystemCapabilities />
       </section>
       <section className="system-section page-width" id="quickstart">
         <div className="section-heading">
-          <h2 data-motion-title>Get started locally.</h2>
+          <h2>Install Reify</h2>
         </div>
         <div className="integration" id="release">
           <h3>Reify v{reifyRelease.version}</h3>
           <p>
-            Download a CLI archive for Linux, macOS or Windows, or a Python wheel
-            or Node native package for your platform. The GitHub release includes
-            all 23 assets and their checksums. Python and Node packages are not
-            published to PyPI or npm.
+            Download a CLI archive for Linux, macOS or Windows, or a Python
+            wheel or Node native package for your platform. The GitHub release
+            includes all 23 assets and their checksums. Python and Node packages
+            are not published to PyPI or npm.
           </p>
           <div className="link-pair">
             <a href={reifyRelease.url}>Download v{reifyRelease.version}</a>
@@ -190,16 +257,19 @@ export function Quickstart() {
             <a href={reifyRelease.report}>Release verification</a>
           </div>
           <p>
-            Selected npm metadata now reads the real distribution tags and their
-            exact latest manifest within the existing response limits. MCP
-            bootstrap returns the mount and schema in text as well as structured
-            content, so clients that forward text can make the next call.
+            Reify reads npm distribution tags and the manifest for the latest
+            tag. Full metadata and version history have a 4 MiB response limit.
+            The gateway returns the mount and schema as both text and structured
+            content.
           </p>
           <p className="note">
-            The frozen Algolia fresh-discovery task still fails. Both npm tasks
-            pass, but the historical public-site score remains 19/21 because the
-            full suite was not rescored. Full npm metadata and version history
-            retain the 4 MiB response cap. HTTP/3 duplex uploads remain a follow-up.
+            The December 13 source build passed 19 of 21 public cases. Algolia
+            exposed a request outside the expected host and method. GitHub
+            denied access.{" "}
+            <Link href="/research/reify/benchmarks#discovery-results">
+              See the test conditions
+            </Link>
+            .
           </p>
         </div>
         <div className="system-setup integration">
@@ -208,8 +278,8 @@ export function Quickstart() {
             <p>
               Extract the downloaded CLI, add it to your PATH, then run{" "}
               <code>reify serve</code>. To build from source, run these commands
-              from a checkout of <code>v{reifyRelease.version}</code>. The gateway
-              serves <code>http://127.0.0.1:8080/mcp</code>.
+              from a checkout of <code>v{reifyRelease.version}</code>. The
+              gateway serves <code>http://127.0.0.1:8080/mcp</code>.
             </p>
             <div className="code-block">
               <Copy value={setup} />
@@ -264,9 +334,10 @@ export function Quickstart() {
           <h3>Connect an agent</h3>
           <p>
             Keep the gateway running separately. Installer commands preview the
-            configuration with <code>--dry-run</code> before saving it. Codex uses
-            manual HTTP configuration. Clients bootstrap through <code>reify</code>
-            {" "}and pass the returned mount token to <code>reify_call</code>.
+            configuration with <code>--dry-run</code> before saving it. Use the
+            manual Codex configuration with v0.2.10. Clients bootstrap through{" "}
+            <code>reify</code> and pass the returned mount token to{" "}
+            <code>reify_call</code>.
           </p>
           <IntegrationTabs
             options={clients}
@@ -285,6 +356,26 @@ export function Quickstart() {
             <pre>{snippets[client].code}</pre>
           </div>
           <p className="note">{snippets[client].note}</p>
+          {client === "Codex" && (
+            <div className="integration">
+              <h3>Codex installer for the December 13 source build</h3>
+              <p>
+                Build from revision <code>{study.source.slice(0, 8)}</code> with{" "}
+                <code>cargo install --locked --path crates/reify-cli</code>. Run
+                the installer in a trusted project to write{" "}
+                <code>.codex/config.toml</code>. Use <code>--global</code>{" "}
+                instead of <code>--local</code> for your account.
+              </p>
+              <div className="code-block">
+                <Copy value={codexSetup} />
+                <pre>{codexSetup}</pre>
+              </div>
+              <p className="note">
+                We tested Codex CLI 0.177.4 with a local deterministic provider.
+                The December 12 download requires the manual setup above.
+              </p>
+            </div>
+          )}
           <p className="note">
             Cursor, Windsurf and Claude Desktop runtimes remain unverified.{" "}
             <a href={reifyRelease.clients}>Read the tested client matrix</a>.

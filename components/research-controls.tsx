@@ -1,9 +1,7 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef } from "react";
-import gsap from "gsap";
+import { useId, useRef } from "react";
 
-// Measured selection geometry follows the BLANK tabs-subtle source recipe.
 export function IntegrationTabs<T extends string>({
   options,
   value,
@@ -18,50 +16,6 @@ export function IntegrationTabs<T extends string>({
   label?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  const indicator = useRef<HTMLSpanElement>(null);
-  const initialized = useRef(false);
-  useLayoutEffect(() => {
-    const container = root.current;
-    const marker = indicator.current;
-    if (!container || !marker) return;
-    const media = gsap.matchMedia();
-    media.add(
-      {
-        reduced: "(prefers-reduced-motion: reduce)",
-        motion: "(prefers-reduced-motion: no-preference)",
-      },
-      (context) => {
-        const position = () => {
-          const active = container.querySelector<HTMLButtonElement>(
-            '[aria-selected="true"]',
-          );
-          if (!active) return;
-          gsap.to(marker, {
-            x: active.offsetLeft,
-            y: active.offsetTop - 4,
-            width: active.offsetWidth,
-            height: active.offsetHeight,
-            duration:
-              context.conditions?.reduced || !initialized.current ? 0 : 0.24,
-            ease: "power3.out",
-            overwrite: true,
-          });
-          initialized.current = true;
-        };
-        position();
-        const observer = new ResizeObserver(position);
-        observer.observe(container);
-        container
-          .querySelectorAll("button")
-          .forEach((button) => observer.observe(button));
-        return () => {
-          observer.disconnect();
-          gsap.killTweensOf(marker);
-        };
-      },
-    );
-    return () => media.revert();
-  }, [value]);
   return (
     <div
       ref={root}
@@ -69,7 +23,6 @@ export function IntegrationTabs<T extends string>({
       role="tablist"
       aria-label={label}
     >
-      <span ref={indicator} className="tab-indicator" aria-hidden="true" />
       {options.map((option, index) => (
         <button
           key={option}
@@ -141,7 +94,6 @@ export function BudgetScrubber({
         <span>25,000</span>
       </div>
       <div className="budget-presets">
-        <span>Inspect a budget</span>
         {[400, 18500, 25000].map((budget) => (
           <button
             key={budget}

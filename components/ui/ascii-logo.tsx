@@ -21,8 +21,8 @@ export interface AsciiLogoProps {
   chars?: string;
   /** Brightness (0–1) a sampled pixel must clear to become a glyph. */
   threshold?: number;
-  /** Use opacity when sampling a dark mark on a transparent background. */
-  sampleMode?: "brightness" | "alpha";
+  /** Use alpha for transparent artwork or ink for dark artwork on white. */
+  sampleMode?: "brightness" | "alpha" | "ink";
   /** Cell size / gap in px (desktop, then below mobileBreakpoint). */
   cellSize?: number;
   cellGap?: number;
@@ -139,13 +139,14 @@ export default function AsciiLogo({
           let char = " ";
           if (inLogo) {
             const idx = ((row - startRow) * logoCols + (col - startCol)) * 4;
-            const brightness =
+            const luminance =
               sampleMode === "alpha"
                 ? data[idx + 3] / 255
                 : (data[idx] * 0.299 +
                     data[idx + 1] * 0.587 +
                     data[idx + 2] * 0.114) /
                   255;
+            const brightness = sampleMode === "ink" ? 1 - luminance : luminance;
             isLit = brightness > threshold;
             char = isLit
               ? chars[

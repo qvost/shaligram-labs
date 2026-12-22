@@ -5,7 +5,7 @@ The website for Shaligram Labs, an independent research lab in Kathmandu working
 ## Projects
 
 - [Reify](https://github.com/qvost/reify) compiles websites and APIs into typed MCP tools for a task. The [system page](https://shaligramlabs.vercel.app/systems/reify) includes downloads, setup and verification limits.
-- [Uncede](https://github.com/qvost/uncede) is a local Rust CLI for moving selected Notion databases into self-hosted Grist. It retains source evidence, independently checks declared behavior, and backs up and restores native Grist documents. Supported behavior and unresolved checks are documented in its repository.
+- [Uncede](https://shaligramlabs-uncede.vercel.app/) is a local Rust CLI for moving selected Notion databases into self-hosted Grist. It retains source evidence, independently checks declared behavior, and backs up and restores native Grist documents. Its [repository](https://github.com/qvost/uncede) documents supported behavior and unresolved checks.
 - [Emend](https://github.com/qvost/emend) researches whether a frozen recurrent LLM can revise its memory after context deletions at lower total cost than replay. Its source module, replay runner and frozen assay are implemented. Model task ability, repair quality and performance remain unverified.
 
 ## Develop
@@ -24,9 +24,10 @@ npm run lint
 
 ## Pages
 
-- `/`: Shaligram Labs introduction, a concise preview of current work, and the lab's approach.
-- `/research`: searchable publication library and PDF/LaTeX downloads.
-- `/research/[slug]`: individual papers with schema-budget controls, SVG tradeoff plot, searchable aggregate benchmark table, illustrative booking playback, negative results, and citation copy.
+- `/` introduces the lab, its interactive 3D ammonite, selected studies and projects.
+- `/research` lets readers search and filter publications and download the matching BibTeX entries.
+- `/research/[slug]` presents each paper with its methods, findings, limitations, citations and downloads. Uncede links to its own site.
+- `/research/[slug]/article` contains the interactive articles for MC-UCB, random-width verification and pass@16.
 - `/systems/reify`: protocol/discovery inspectors, benchmark comparison, production architecture, CLI/Rust/Python/TypeScript examples, and agent integration.
 - `/manifesto`: the lab's research philosophy.
 
@@ -56,8 +57,8 @@ The November 30 native binding checks separately passed 22 Rust, 14 Python wheel
 
 ## Typography
 
-Barlow Condensed, Manrope, and IBM Plex Mono are served locally from `public/fonts/`. Their SIL Open Font Licenses are included alongside them. The site does not depend on the previous external font host.
+Newsreader and Manrope are served locally from `public/fonts/`. Their SIL Open Font Licenses are included alongside them.
 
 ## Logo
 
-The current scanline ammonite mark is `public/brand/mark.svg`. The header, homepage, wire diagrams, manifesto, favicon, and touch/app icons share its geometry. The footer uses `public/brand/logo.svg`; a PNG lockup is available at `public/brand/logo.png`. Backgrounds are transparent and vector ink inherits `currentColor`. Source filenames and adaptations are documented in [component provenance](docs/component-provenance.md).
+The header, footer and interactive mark use `public/brand/shaligram-lines-clean-mark-only.svg`. The favicon and touch icons use the same artwork.

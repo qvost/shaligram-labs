@@ -24,7 +24,6 @@ export function Benchmarks({ rows }: { rows: Benchmark[] }) {
       <div className="evidence-chart">
         <div className="chart-heading">
           <h3>Task success within a schema budget</h3>
-          <span>Paper results</span>
         </div>
         <div className="success-bars">
           {rows.map((row) => (

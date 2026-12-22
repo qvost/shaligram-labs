@@ -1,3 +1,5 @@
+import { markPath } from "./lab-mark";
+
 export function Wire({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`wire ${compact ? "compact" : ""}`} data-motion-wire>
@@ -27,12 +29,8 @@ export function Wire({ compact = false }: { compact?: boolean }) {
           cy="150"
           r="44"
           fill="var(--wire-surface, var(--bg))"
-          stroke="currentColor"
         />
-        <use
-          href="/brand/mark.svg#shaligram-symbol"
-          transform="translate(468 118) scale(.15238)"
-        />
+        <image href={markPath} x="465" y="115" width="70" height="70" />
       </svg>
     </div>
   );

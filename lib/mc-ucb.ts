@@ -10,12 +10,14 @@ export const study = {
   slug: "mc-ucb",
   title,
   archiveTitle: articleTitle,
-  plainLinks: true,
+  teaser:
+    "Replay a run of 20,000 episodes to see why the learner got every detour wrong.",
   summary:
     "In 20,000 episodes, Monte Carlo UCB made ten mistakes. All ten came after the same first move. Replay the run to see why the learner gives an optimal action a value of zero.",
   author: null,
   byline: "AI-generated draft for independent review",
   year: 2026,
+  updated: "2026-12-14",
   preprintDate: "December 14, 2026",
   category: "Reinforcement learning",
   tags: ["Monte Carlo", "Exploration", "Value estimation"],

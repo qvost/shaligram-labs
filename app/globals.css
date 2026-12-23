@@ -1059,6 +1059,17 @@ pre {
   background: var(--accent);
   color: white;
 }
+@media (width > 800px) {
+  #citation {
+    --copy-space: min(15vw, 160px);
+  }
+  #citation .copy {
+    max-width: var(--copy-space);
+  }
+  #citation pre {
+    padding-right: var(--copy-space);
+  }
+}
 .table-scroll,
 .measurement-table-scroll {
   overflow: auto;

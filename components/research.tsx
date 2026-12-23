@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import type { Publication } from "@/lib/research";
 import { Sculpture } from "./sculpture";
 
@@ -24,6 +24,18 @@ const date = new Intl.DateTimeFormat("en-US", {
   timeZone: "UTC",
 });
 const all = "All research";
+const defaultFilters = { query: "", category: all, sort: "newest" };
+
+type ArchiveVisit = {
+  filters: typeof defaultFilters;
+  href?: string;
+  heading?: boolean;
+};
+
+function saveVisit(researchArchive: ArchiveVisit) {
+  // Keep the router's state and avoid creating a Back step for each edit.
+  history.replaceState({ ...history.state, researchArchive }, "");
+}
 
 function PaperRow({ paper }: { paper: ResearchEntry }) {
   const title = paper.archiveTitle ?? paper.title;
@@ -84,9 +96,45 @@ function PaperRow({ paper }: { paper: ResearchEntry }) {
 }
 
 export function Research({ papers }: { papers: ResearchEntry[] }) {
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState(all);
-  const [sort, setSort] = useState("newest");
+  const [filters, setFilters] = useState(defaultFilters);
+  const { query, category, sort } = filters;
+  const list = useRef<HTMLDivElement>(null);
+
+  function updateFilters(changes: Partial<typeof defaultFilters>) {
+    const next = { ...filters, ...changes };
+    setFilters(next);
+    saveVisit({ filters: next });
+  }
+
+  function rememberResult(event: MouseEvent<HTMLDivElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    const link = event.target instanceof Element && event.target.closest("a");
+    if (!link) return;
+    saveVisit({
+      filters,
+      href: link.href,
+      heading: !link.closest(".publication-actions"),
+    });
+  }
+
+  useLayoutEffect(() => {
+    const visit: ArchiveVisit | undefined = history.state?.researchArchive;
+    if (!visit?.filters) return;
+    setFilters(visit.filters);
+    if (!visit.href) return;
+
+    // Restore focus after the rows reorder. Covers share their heading's link.
+    const frame = requestAnimationFrame(() => {
+      const selector = visit.heading ? "h2 a" : ".publication-actions a";
+      const links = list.current?.querySelectorAll<HTMLAnchorElement>(selector);
+      Array.from(links ?? [])
+        .find((link) => link.href === visit.href)
+        ?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const categories = [all, ...new Set(papers.map((paper) => paper.category))];
   const words = query.toLowerCase().trim().split(/\s+/);
   const filtered = papers
@@ -135,14 +183,16 @@ export function Research({ papers }: { papers: ResearchEntry[] }) {
               type="search"
               placeholder="Search by paper, topic or author"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => updateFilters({ query: event.target.value })}
             />
           </label>
           <label className="area-field">
             <span className="sr-only">Filter by research area</span>
             <select
               value={category}
-              onChange={(event) => setCategory(event.target.value)}
+              onChange={(event) =>
+                updateFilters({ category: event.target.value })
+              }
             >
               {categories.map((item) => (
                 <option key={item}>{item}</option>
@@ -153,7 +203,7 @@ export function Research({ papers }: { papers: ResearchEntry[] }) {
             <span className="sr-only">Sort publications</span>
             <select
               value={sort}
-              onChange={(event) => setSort(event.target.value)}
+              onChange={(event) => updateFilters({ sort: event.target.value })}
             >
               <option value="newest">Newest first</option>
               <option value="title">Title A to Z</option>
@@ -169,7 +219,7 @@ export function Research({ papers }: { papers: ResearchEntry[] }) {
             <button
               key={item}
               aria-pressed={category === item}
-              onClick={() => setCategory(item)}
+              onClick={() => updateFilters({ category: item })}
             >
               {item}
             </button>
@@ -191,7 +241,11 @@ export function Research({ papers }: { papers: ResearchEntry[] }) {
             </a>
           )}
         </div>
-        <div className="publication-list">
+        <div
+          className="publication-list"
+          ref={list}
+          onClickCapture={rememberResult}
+        >
           {filtered.map((paper) => (
             <PaperRow paper={paper} key={paper.slug} />
           ))}
@@ -202,10 +256,7 @@ export function Research({ papers }: { papers: ResearchEntry[] }) {
             <p>Try another title, topic or author.</p>
             <button
               className="button"
-              onClick={() => {
-                setQuery("");
-                setCategory(all);
-              }}
+              onClick={() => updateFilters({ query: "", category: all })}
             >
               Clear filters
             </button>

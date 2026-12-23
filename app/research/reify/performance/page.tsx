@@ -203,7 +203,7 @@ export default function PerformancePage() {
           current implementation. Reproducing the historical comparison also
           requires the original baseline sources and executable.
         </p>
-        <div className="measurement-command">
+        <div className="measurement-command router-command">
           <Copy value={command} />
           <pre>{command}</pre>
         </div>

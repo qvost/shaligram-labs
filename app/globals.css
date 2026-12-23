@@ -1060,13 +1060,16 @@ pre {
   color: white;
 }
 @media (width > 800px) {
-  #citation {
+  #citation,
+  .router-command {
     --copy-space: min(15vw, 160px);
   }
-  #citation .copy {
+  #citation .copy,
+  .router-command .copy {
     max-width: var(--copy-space);
   }
-  #citation pre {
+  #citation pre,
+  .router-command pre {
     padding-right: var(--copy-space);
   }
 }

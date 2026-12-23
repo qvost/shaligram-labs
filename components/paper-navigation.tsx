@@ -39,7 +39,11 @@ export function PaperNavigation({ items }: { items: PaperLink[] }) {
       const atBottom =
         window.scrollY + innerHeight >=
         document.documentElement.scrollHeight - 2;
-      if (atBottom && last.bounds.top < innerHeight) current = last.id;
+      const previous = sections[sections.length - 2];
+      const pastPrevious = previous && previous.bounds.bottom <= 0;
+      if (last.bounds.top < innerHeight && (atBottom || pastPrevious)) {
+        current = last.id;
+      }
       if (current !== activeId.current) {
         activeId.current = current;
         setActive(current);

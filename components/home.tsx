@@ -9,6 +9,7 @@ import { uncede } from "@/lib/uncede";
 import { InteractiveMark } from "./interactive-mark";
 import { Fossil } from "./fossil";
 import { Sculpture } from "./sculpture";
+import { StudyList } from "./study-list";
 
 function Experiments() {
   return (
@@ -23,7 +24,7 @@ function Experiments() {
           All papers
         </Link>
       </div>
-      <div className="studies">
+      <StudyList>
         {publications.map(
           (paper) =>
             paper.article && (
@@ -57,7 +58,7 @@ function Experiments() {
               </article>
             ),
         )}
-      </div>
+      </StudyList>
     </section>
   );
 }

@@ -90,6 +90,19 @@ export function LabCursor() {
     for (const type of ["pointermove", "pointerdown", "pointerup"] as const) {
       document.addEventListener(type, track, options);
     }
+    // The canvas can disappear under a stationary pointer.
+    document.addEventListener(
+      "webglcontextlost",
+      (event) => {
+        if (
+          cursor.dataset.mode === "turn" &&
+          event.target === document.querySelector(".fossil canvas")
+        ) {
+          hide();
+        }
+      },
+      options,
+    );
     for (const type of [
       "pointercancel",
       "dragstart",

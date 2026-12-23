@@ -40,6 +40,7 @@ export function Fossil() {
     let scan = 0;
     let mode: View = "Shell";
     let drag: {
+      pointerId: number;
       x: number;
       y: number;
       angle: number;
@@ -95,6 +96,9 @@ export function Fossil() {
     };
     const stop = () => {
       listeners.abort();
+      if (drag && canvas.hasPointerCapture(drag.pointerId)) {
+        canvas.releasePointerCapture(drag.pointerId);
+      }
       cancelAnimationFrame(frame);
       shell.destroy();
       controls.current = null;
@@ -124,6 +128,7 @@ export function Fossil() {
       (event) => {
         if (!event.isPrimary || event.button !== 0) return;
         drag = {
+          pointerId: event.pointerId,
           x: event.clientX,
           y: event.clientY,
           angle: yaw,

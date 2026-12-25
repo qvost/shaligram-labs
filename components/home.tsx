@@ -6,6 +6,8 @@ import {
   reifyRuntime,
 } from "@/lib/research";
 import { uncede } from "@/lib/uncede";
+import { study as branch, articleTitle } from "@/lib/mc-ucb";
+import { BranchReplay } from "./branch-replay";
 import { InteractiveMark } from "./interactive-mark";
 import { Fossil } from "./fossil";
 import { PaperCover } from "./paper-cover";
@@ -48,8 +50,33 @@ function Experiments() {
         </Link>
       </div>
       <StudyList>
+        <article className="lead-study">
+          <div>
+            <Link className="study-link" href={branch.article} prefetch={false}>
+              <h3>{articleTitle}</h3>
+            </Link>
+            <p>
+              Both routes end at the same choice. One action earns a point. The
+              other earns nothing. Switch from MC-UCB to Fresh gates to see
+              where the learner makes mistakes.
+            </p>
+          </div>
+          <BranchReplay />
+          <div>
+            <small>{branch.byline}</small>
+            <div className="link-pair">
+              <Link href={branch.article} prefetch={false}>
+                Interactive article
+              </Link>
+              <Link href={publicationPath(branch)} prefetch={false}>
+                View preprint
+              </Link>
+            </div>
+          </div>
+        </article>
         {publications.map(
           (paper) =>
+            paper.slug !== branch.slug &&
             paper.article && (
               <article key={paper.slug}>
                 <Link
@@ -67,7 +94,7 @@ function Experiments() {
                 <p>{paper.teaser ?? paper.summary}</p>
                 <div className="link-pair">
                   <Link href={paper.article} prefetch={false}>
-                    Read article
+                    Interactive article
                   </Link>
                   <Link href={publicationPath(paper)} prefetch={false}>
                     View preprint
@@ -97,9 +124,9 @@ export function Home() {
               language models and build open tools for the web.
             </p>
             <div className="actions">
-              <Link className="button" href="/research" prefetch={false}>
+              <a className="button" href="#selected-research">
                 Explore research <Arrow />
-              </Link>
+              </a>
               <a href="#projects">Our projects</a>
             </div>
           </div>

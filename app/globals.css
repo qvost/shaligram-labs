@@ -716,11 +716,103 @@ main:has(.lab-thesis) + footer {
 }
 .studies {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(22px, 2.3vw, 42px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 5vw, 88px) 5%;
 }
 .study-link {
   display: block;
+}
+.lead-study {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  grid-template-rows: 60% 40%;
+  column-gap: 5%;
+}
+.lead-study > div:first-child {
+  align-self: end;
+}
+.branch {
+  grid-area: 1/2/3/3;
+  align-self: center;
+  font-size: 16px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.branch-rules {
+  display: inline-flex;
+  padding: 4px;
+  background: var(--surface);
+  border-radius: 32px;
+  font-weight: 620;
+}
+.branch-rules button {
+  min-height: 44px;
+  padding-inline: clamp(16px, 2vw, 36px);
+}
+.branch-map {
+  position: relative;
+  container-type: inline-size;
+  margin-block: 8px;
+  user-select: none;
+}
+.branch-map img {
+  width: 100%;
+}
+.branch-map span {
+  position: absolute;
+  left: 5%;
+  top: 11%;
+  font-weight: 650;
+  font-size: clamp(13px, 2.6cqw, 19px);
+}
+.branch-map span + span {
+  top: auto;
+  bottom: 9%;
+}
+.branch-map i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 5.5%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 33% 17%, #4569dc, #0a1c58 60%, #07122f);
+  color: white;
+  border-radius: 50%;
+  font: 710 clamp(10px, 2.6cqw, 18px)/1 var(--heading);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 1.4cqw 0.25cqw #fff, 0 0.6cqw 1.4cqw #07163a66;
+  transition: top 360ms cubic-bezier(.2,.75,.2,1), opacity 160ms;
+}
+.branch-map [data-current="true"] {
+  color: var(--accent);
+  background: white;
+  box-shadow: 0 0 1.6cqw 0.6cqw #052051bb;
+}
+.branch-progress {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 640;
+}
+.branch-progress button {
+  color: var(--accent);
+  min-height: 44px;
+  background: var(--surface);
+}
+.branch figcaption {
+  color: var(--muted);
+  font-size: 14px;
+  text-wrap: balance;
+}
+.branch [role="status"] {
+  color: var(--fg);
+  font-size: clamp(16px, 1.4vw, 22px);
+  margin-bottom: 3px;
+}
+.branch strong {
+  color: var(--accent);
+  margin-left: 4px;
 }
 .cover {
   overflow: hidden;
@@ -831,6 +923,12 @@ main:has(.lab-thesis) + footer {
   font-size: clamp(28px, 2.73vw, 44px);
   line-height: 1.08;
   text-wrap: pretty;
+}
+.lead-study h3 {
+  margin-top: 0;
+  font-size: clamp(42px, 4.3vw, 72px);
+  text-wrap: balance;
+  line-height: 1;
 }
 .studies p {
   font-size: clamp(16px, 1.22vw, 19px);
@@ -1791,14 +1889,6 @@ tr.highlight {
     font-size: 16px;
   }
 }
-@media (min-width: 931px) {
-  .studies article {
-    display: grid;
-    grid-row: span 4;
-    grid-template-rows: subgrid;
-    row-gap: 0;
-  }
-}
 @media (681px <= width <= 930px) {
   .turn-hint > :is(button, span:not(#turn-help)) {
     background: #fffffff2;
@@ -1834,29 +1924,12 @@ tr.highlight {
     box-shadow: 0 6px 18px #142b6926;
     backdrop-filter: blur(12px);
   }
-  .studies {
-    grid-template-columns: 1fr;
-    gap: 48px;
+  .lead-study {
+    display: block;
   }
-  .studies article {
-    display: grid;
-    grid-template-columns: 38% 1fr;
-    column-gap: 26px;
-  }
-  .study-link {
-    display: contents;
-  }
-  .study-link:focus-visible h3 {
-    outline: 3px solid var(--accent);
-    outline-offset: 4px;
-  }
-  .study-link .cover {
-    grid-area: 1/1/5/2;
-    align-self: start;
-  }
-  .studies h3 {
-    margin-top: 0;
-    font-size: 34px;
+  .branch {
+    margin: 26px auto;
+    max-width: 620px;
   }
 }
 @media (max-width: 800px) {
@@ -2156,13 +2229,24 @@ tr.highlight {
   .latest-heading .more-link {
     font-size: 14px;
   }
-  .studies article,
-  .study-link {
-    display: block;
+  .studies {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .studies h3 {
-    margin-top: 22px;
-    font-size: clamp(31px, 7.8vw, 42px);
+  .lead-study h3 {
+    font-size: clamp(32px, 8.5vw, 42px);
+  }
+  .branch {
+    font-size: 14px;
+  }
+  .branch-map {
+    margin-inline: -4%;
+  }
+  .branch-map span {
+    top: 5%;
+  }
+  .branch-map span + span {
+    top: auto;
+    bottom: 1%;
   }
 }
 @media (max-width: 570px) {

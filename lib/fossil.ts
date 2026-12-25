@@ -260,31 +260,33 @@ export function createShell(canvas: HTMLCanvasElement) {
       gl.uniform1f(scan, points);
       gl.uniform1f(section, cutaway);
       gl.uniform1f(size, canvas.width / 850);
+      const limited = moving && slow;
       if (points < 1) {
         gl.uniform1i(pass, 0);
         // Projected area falls exponentially towards the center.
-        if (moving && slow) {
-          band(0, 15, 32, 12);
-          band(15, 15, 18, 8);
-          band(30, 42, 10, 5);
+        if (limited) {
+          band(0, 15, 26, 10);
+          band(15, 15, 14, 6);
+          band(30, 42, 8, 4);
         } else {
           band(0, 15, moving ? 44 : 64, moving ? 15 : 22);
           band(15, 15, moving ? 24 : 36, moving ? 10 : 15);
           band(30, 42, moving ? 12 : 16, moving ? 6 : 8);
         }
       }
-      if (points > 0) {
+      // The last part of the fade no longer shows any of the cloud.
+      if (points > 0.05) {
         gl.uniform1i(pass, 1);
         gl.depthMask(false);
         // Keep approximately the same coverage while using fewer points.
-        const count = moving ? (slow ? 12000 : 26000) : 77000;
+        const count = limited ? 7800 : moving ? 26000 : 77000;
         gl.uniform1f(size, (canvas.width / 850) * Math.sqrt(77000 / count));
         gl.drawArrays(gl.POINTS, 0, count);
         gl.uniform1f(size, canvas.width / 850);
         gl.depthMask(true);
       }
       gl.uniform1i(pass, 2);
-      gl.drawArrays(gl.POINTS, 0, 7200);
+      gl.drawArrays(gl.POINTS, 0, limited ? 3600 : 7200);
     },
     destroy() {
       gl.deleteProgram(program);

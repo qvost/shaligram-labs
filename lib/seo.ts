@@ -5,6 +5,19 @@ export const siteTitle = "Shaligram Labs | Independent AI research";
 export const siteDescription =
   "Shaligram Labs is an independent AI research lab in Kathmandu, Nepal. Read our papers, reproduce the experiments and try our open source tools, Reify and Uncede.";
 
+const shareArtwork: Record<string, string> = {
+  "/manifesto": "manifesto",
+  "/research": "archive",
+  "/research/mc-ucb": "mc-ucb",
+  "/research/random-width": "random-width",
+  "/research/pass-at-16": "pass-at-16",
+  "/research/pass-at-16/article": "perfect",
+  "/research/reify": "reify-paper",
+  "/research/reify/benchmarks": "benchmarks",
+  "/research/reify/performance": "performance",
+  "/systems/reify": "reify",
+};
+
 export function pageMetadata({
   title,
   description,
@@ -15,6 +28,14 @@ export function pageMetadata({
   path: string;
 }): Metadata {
   const socialTitle = path === "/" ? title : `${title} | Shaligram Labs`;
+  const images = [
+    {
+      url: `/share/${shareArtwork[path] ?? "home"}.jpg`,
+      width: 1200,
+      height: 630,
+      alt: socialTitle,
+    },
+  ];
 
   return {
     title,
@@ -27,9 +48,11 @@ export function pageMetadata({
       title: socialTitle,
       description,
       url: path,
+      images,
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
+      images,
       creator: "@qvostlost",
       title: socialTitle,
       description,
@@ -43,23 +66,19 @@ export function labMetadata({
   path,
 }: Parameters<typeof pageMetadata>[0]): Metadata {
   const lab = "Shaligram Labs";
-  const socialTitle = title + " | " + lab;
+  const base = pageMetadata({ title, description, path });
   return {
-    ...pageMetadata({ title, description, path }),
+    ...base,
     authors: [{ name: lab }],
     creator: lab,
     publisher: lab,
     openGraph: {
+      ...base.openGraph,
       ...(path === "/research"
         ? { type: "website" as const }
         : { type: "article" as const, authors: [lab] }),
-      title: socialTitle,
-      description,
-      url: path,
-      siteName: lab,
-      locale: "en_US",
     },
-    twitter: { card: "summary", title: socialTitle, description },
+    twitter: { ...base.twitter, creator: undefined },
   };
 }
 

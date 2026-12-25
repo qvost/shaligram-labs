@@ -4,9 +4,7 @@ import { createProgram } from "./webgl";
 // use the same mesh with separate rings for the top and bottom of each layer.
 const shapes = { reify: 0, uncede: 1, emend: 2, archive: 3 };
 export type Shape = keyof typeof shapes;
-const vertex = `#version 300 es
-precision highp float;
-uniform highp int shape;
+const vertex = `
 uniform vec2 turn;
 const float tau=6.2831853;
 out vec3 normal;
@@ -82,9 +80,7 @@ void main() {
   gl_Position=vec4(position*vec3(.7042,1.,-.4)*scale,1.-position.z*.135);
 }`;
 
-const fragment = `#version 300 es
-precision highp float;
-uniform highp int shape;
+const fragment = `
 in vec3 normal;
 in vec3 position;
 in vec2 uv;
@@ -118,13 +114,17 @@ void main(){
 }`;
 
 export function createSculpture(canvas: HTMLCanvasElement, shape: Shape) {
-  const renderer = createProgram(canvas, vertex, fragment);
+  // Each canvas keeps one shape. Let the compiler omit the other meshes.
+  const header = `#version 300 es
+precision highp float;
+const int shape = ${shapes[shape]};`;
+  const renderer = createProgram(canvas, header + vertex, header + fragment);
   if (!renderer) return;
   const { gl, program } = renderer;
   const turn = gl.getUniformLocation(program, "turn");
-  gl.uniform1i(gl.getUniformLocation(program, "shape"), shapes[shape]);
   return {
     paint(x: number, y: number) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(turn, x, y);
       if (shape === "archive" || shape === "emend") {

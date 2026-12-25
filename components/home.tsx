@@ -127,8 +127,9 @@ export function Home() {
               <br /> <em>AI research.</em>
             </h1>
             <p>
-              Based in Kathmandu, Nepal, we study how agents learn, test
-              language models and build open tools for the web.
+              We study how agents learn, test language models and build open
+              web tools in Kathmandu, Nepal. Our name comes from the stones of
+              the Kali Gandaki.
             </p>
             <div className="actions">
               <Link
@@ -230,8 +231,7 @@ export function Home() {
           <p>
             Siddid Pandey, known online as{" "}
             <a href="https://github.com/qvost">qvost</a>, runs Shaligram Labs in
-            Kathmandu, Nepal. The lab takes its name from the stones of the Kali
-            Gandaki.
+            Kathmandu, Nepal.
           </p>
           <p>
             We publish the code, test cases and measurements for our research,

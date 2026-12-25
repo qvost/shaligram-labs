@@ -30,6 +30,7 @@ export function Fossil() {
     const { signal } = listeners;
     let frame = 0;
     let previous = 0;
+    let slow = false;
     let angle = opening;
     let tilt = initialTilt;
     let yaw = angle;
@@ -51,6 +52,8 @@ export function Fossil() {
 
     const paint = (now: number) => {
       const dt = previous ? now - previous : 16;
+      // Keep a stable drawing buffer during a gesture, then restore full detail.
+      if (dt > 32) slow = true;
       previous = now;
       frame = 0;
       const follow = (value: number, target: number, speed: number) => {
@@ -66,9 +69,9 @@ export function Fossil() {
       const cutaway = Number(mode === "Cutaway");
       yaw = drag ? targetX : follow(yaw, targetX, 72);
       pitch = drag ? targetY : follow(pitch, targetY, 72);
-      split = follow(split, layers, 96);
-      scan = follow(scan, points, 120);
-      section = follow(section, cutaway, 100);
+      split = follow(split, layers, 80);
+      scan = follow(scan, points, 84);
+      section = follow(section, cutaway, 82);
       const moving =
         yaw !== targetX ||
         pitch !== targetY ||
@@ -82,10 +85,14 @@ export function Fossil() {
         scan,
         section,
         moving || !!drag,
+        slow,
       );
-      canvas.dataset.painted = "";
+      if (!canvas.hasAttribute("data-painted")) canvas.dataset.painted = "";
       if (moving) frame = requestAnimationFrame(paint);
-      else previous = 0;
+      else if (!drag) {
+        previous = 0;
+        slow = false;
+      }
     };
     const redraw = () => {
       if (!frame) frame = requestAnimationFrame(paint);
@@ -100,8 +107,13 @@ export function Fossil() {
     };
     controls.current = {
       show(next) {
+        if (mode === next) return;
         mode = next;
-        redraw();
+        // Let the selection paint before starting WebGL work on slow devices.
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(paint);
+        });
       },
       reset: () => turn(opening),
     };

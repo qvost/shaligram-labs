@@ -1,6 +1,6 @@
 import { createProgram } from "./webgl";
 
-// The three views share a logarithmic spiral. Repeat the end rings so
+// All four views share a logarithmic spiral. Repeat the end rings so
 // adjacent chambers can slide apart without stretching the surface.
 const vertex = `#version 300 es
 precision highp float;
@@ -54,13 +54,14 @@ void main() {
     float u=noise1(k+1.), v=noise1(.56*k+4.), w=noise1(.832*k+17.);
     bool stone=j<34;
     float a=(stone?k*2.4:k*.0167)+turn.x*.7+scan*.35;
-    float jitter=stone?.285:pow(u,2.)*.31;
-    float r=1.145+.042*sin(3.*a+.23*turn.x)+jitter*(v-.5)+.025*cos(w*13.);
-    vec3 p=vec3(r*cos(a),r*sin(a),jitter*(w-.5));
+    float strand=float(j%3)-1.;
+    float jitter=stone?.285:.018+.23*pow(u,3.);
+    float r=1.145+.042*sin(3.*a+.23*turn.x)+jitter*(v-.5)+strand*.057*cos(3.*a+turn.x);
+    vec3 p=vec3(r*cos(a),r*sin(a),jitter*(w-.5)+.082*strand*sin(a*3.+turn.x));
     p.yz=rotate(1.17+turn.y*.27)*p.yz;
     p.xy=rotate(-.523+turn.x*.097)*p.xy;
     normal=vec3(0.,0.,1.);
-    weight=stone?1.:(.4+.55*w)*(1.-u*.71);
+    weight=stone?1.:(.5+.43*w)*(1.-u*.71);
     uvw=vec3(stone?1.:0.,0.,0.);
     float d=noise1(k*.815+5.);
     gl_PointSize=stone?size*(4.+33.*pow(v,5.)):max(1.,size*(1.5+1.69*v+pow(d,33.)*3.6));
@@ -84,9 +85,15 @@ void main() {
   }
   vec3 p=shell(a,v);
   float r=exp(a*.155);
-  vec3 da=shell(a+.001,v)-shell(a-.001,v);
-  vec3 dv=shell(a,v+.004)-shell(a,v-.004);
-  vec3 n=normalize(cross(da,dv));
+  vec3 n;
+  if(pass==1) {
+    // The point cloud only needs the direction out of the spiral tube.
+    n=vec3(cos(a+1.01)*cos(v),sin(a+1.01)*cos(v),sin(v));
+  } else {
+    vec3 da=shell(a+.001,v)-shell(a-.001,v);
+    vec3 dv=shell(a,v+.004)-shell(a,v-.004);
+    n=normalize(cross(da,dv));
+  }
   if (pass==0 && section>0.) {
     p=mix(p,cutaway(a,v,f,p),section);
     chamber=vec2(f,section*smoothstep(0.,.1,sin(v)));
@@ -135,10 +142,10 @@ vec3 calcite(vec3 n, float f, float v, float a) {
   float depth=.40*key+.32*stone+.13*vein+.08*grain;
   vec3 body=mix(vec3(.006,.018,.093),vec3(.04,.24,.81),smoothstep(.09,.8,depth));
   vec3 silver=vec3(.81,.91,1.);
-  body+=vec3(.47,.76,1.)*(.77*glint+.72*pow(grain,14.)+.32*smoothstep(.65,.95,depth));
-  body+=vec3(.38,.67,.86)*smoothstep(.85,.99,vein)*smoothstep(.51,1.,stone);
+  body+=vec3(.34,.79,1.)*(.68*glint+.69*pow(grain,17.)+.32*smoothstep(.65,.95,depth));
+  body+=vec3(.21,.73,.94)*smoothstep(.85,.99,vein)*smoothstep(.51,1.,stone);
   float band=edge+.018*(stone-.8);
-  body=mix(body,silver,.57*(1.-smoothstep(.002,.012,abs(band-.079))));
+  body=mix(body,silver,.6*(1.-smoothstep(.002,.014,abs(band-.079))));
   return mix(silver*(.89+.18*key+.13*grain),body,smoothstep(.026,.055,band));
 }
 void main(){
@@ -177,20 +184,20 @@ void main(){
   }
   float phase=a*32.-1.23*cos(v)-1.31*cos(v*2.)+.4*sin(8.*a+cos(v))+.081*cos(a*15.-v*6.);
   float ribs=.5+.5*cos(phase);
-  float grain=hash(gl_FragCoord.xy)-.5;
+  float grain=hash(floor(vec2(a*727.,v*380.)))-.5;
   float flake=hash(floor(vec2(a*270.,v*110.)))-.5;
   float grooves=sin(phase*6.+.37*sin(13.*v+3.*a))+.55*sin(phase*11.+sin(v*7.));
   float trace=sin(v*112.+sin(phase)*1.3+sin(8.*a)*.7);
   float cavity=smoothstep(-1.,.15,cos(v));
-  float occlusion=(.46+.54*cavity)*(.79+.21*smoothstep(.0,.85,r));
+  float occlusion=(.32+.68*cavity)*(.79+.21*smoothstep(.0,.85,r));
   vec2 strata=vec2(a*3.7+sin(v*4.),v*4.7);
   float crystal=mineral(strata)+.43*mineral(strata*3.4);
-  float vein=1.-smoothstep(.0,.055,abs(crystal-.67));
+  float vein=1.-smoothstep(.0,.039,abs(crystal-.67));
   float lumen=.20+.34*light+.22*ribs+.27*n.z;
   float etch=.023*grooves+.013*trace+.048*grain+.038*flake+.102*(crystal-.64);
   lumen=(lumen+etch)*occlusion;
   vec3 ink=vec3(.008,.022,.082);
-  vec3 blue=vec3(.036,.176,.63);
+  vec3 blue=vec3(.021,.133,.57);
   vec3 pearl=vec3(.90,.949,1.);
   vec3 c=mix(ink,blue,smoothstep(.06,.54,lumen));
   c=mix(c,pearl,smoothstep(.371,.98,lumen));
@@ -200,8 +207,10 @@ void main(){
   float strip=1.-smoothstep(.04,.29,abs(reflection.x+.35*reflection.y-.48));
   c+=vec3(.97,.93,1.)*(pow(shine,30.)*.59+pow(bounce,8.)*.43+strip*.42*smoothstep(-.55,.91,reflection.y))*occlusion;
   c+=vec3(.16,.34,.61)*pow(1.-abs(n.z),3.);
-  c+=vec3(.51,.76,.93)*(.29*vein+.48*pow(flake+.5,29.))*occlusion;
-  c+=.045*grain;
+  c+=vec3(.51,.76,.93)*(.5*vein+.44*pow(flake+.5,29.))*occlusion;
+  float rim=1.-smoothstep(.0,.31,abs(reflection.x-.68*reflection.y+.44));
+  c+=vec3(.15,.61,.84)*rim*max(0.,reflection.y)*occlusion;
+  c+=.04*grain;
   if(n.z<0.) c=mix(ink*.62,c,.39+.46*exp(a*4.));
   float lip=1.-smoothstep(.0,.014,-a);
   c=mix(c,pearl,.72*lip);
@@ -234,11 +243,12 @@ export function createShell(canvas: HTMLCanvasElement) {
       points: number,
       cutaway: number,
       moving: boolean,
+      slow = false,
     ) {
       // Supersample the fine ribs, but cap the cost of a drag or mode change.
       const scale = Math.max(1.35, devicePixelRatio);
       const resolution = Math.min(
-        moving ? 460 : 1100,
+        moving ? (slow ? 320 : 460) : 1100,
         Math.ceil(canvas.clientWidth * scale) || 1100,
       );
       if (canvas.width !== resolution)
@@ -253,16 +263,23 @@ export function createShell(canvas: HTMLCanvasElement) {
       if (points < 1) {
         gl.uniform1i(pass, 0);
         // Projected area falls exponentially towards the center.
-        band(0, 15, moving ? 44 : 64, moving ? 15 : 22);
-        band(15, 15, moving ? 24 : 36, moving ? 10 : 15);
-        band(30, 42, moving ? 12 : 16, moving ? 6 : 8);
+        if (moving && slow) {
+          band(0, 15, 32, 12);
+          band(15, 15, 18, 8);
+          band(30, 42, 10, 5);
+        } else {
+          band(0, 15, moving ? 44 : 64, moving ? 15 : 22);
+          band(15, 15, moving ? 24 : 36, moving ? 10 : 15);
+          band(30, 42, moving ? 12 : 16, moving ? 6 : 8);
+        }
       }
       if (points > 0) {
         gl.uniform1i(pass, 1);
         gl.depthMask(false);
         // Keep approximately the same coverage while using fewer points.
-        if (moving) gl.uniform1f(size, (canvas.width / 850) * 1.5);
-        gl.drawArrays(gl.POINTS, 0, moving ? 34000 : 77000);
+        const count = moving ? (slow ? 12000 : 26000) : 77000;
+        gl.uniform1f(size, (canvas.width / 850) * Math.sqrt(77000 / count));
+        gl.drawArrays(gl.POINTS, 0, count);
         gl.uniform1f(size, canvas.width / 850);
         gl.depthMask(true);
       }

@@ -7,86 +7,106 @@ import { BudgetScrubber } from "./research-controls";
 const rows: Benchmark[] = reify.sections.flatMap((section) =>
   section.kind === "benchmarks" ? section.rows : [],
 );
-const points = rows.filter(
-  (row) =>
-    !row.name.includes("browser action") && !row.name.includes("profile"),
-);
+
+// A point can stand for multiple methods with the same measured result.
+const points: { tokens: number; success: number; methods: string[] }[] = [];
+for (const { tokens, success, name } of rows) {
+  const point = points.find((p) => p.tokens === tokens && p.success === success);
+  if (point) point.methods.push(name);
+  else points.push({ tokens, success, methods: [name] });
+}
+const description = points
+  .map(
+    ({ tokens, success, methods }) =>
+      `${methods.join(", ")}. ${tokens.toLocaleString("en-US")} tokens, ${success}% success.`,
+  )
+  .join(" ");
+
+function tokenX(tokens: number) {
+  return `${(tokens / 25000) * 100}%`;
+}
+
+function successY(percent: number) {
+  return 18 + (100 - percent) * 4.8;
+}
 
 export function TradeoffCurve() {
   const [budget, setBudget] = useState(25000);
   return (
     <div className="tradeoff-figure">
       <p>
-        Move the budget to inspect the paper&apos;s tradeoff between initial
-        schema size and task completion across 20 services.
+        Compare task success across 20 services. Move the schema budget to see
+        which methods fit. Hollow points exceed the budget.
       </p>
       <svg
-        viewBox="0 0 660 300"
         role="img"
-        aria-labelledby="tradeoff-chart-title tradeoff-chart-description"
+        aria-labelledby="tradeoff-chart-title"
+        aria-describedby="tradeoff-chart-description"
       >
         <title id="tradeoff-chart-title">
           Task success versus initial schema tokens
         </title>
-        <desc id="tradeoff-chart-description">
-          Reify: 380 tokens, 92.5% success. Full static MCP: 24,100 tokens, 89%.
-          Unpruned wire: 18,450 tokens, 82.5%. Visual browser-use: zero initial
-          schema tokens, 61% success. Points beyond the selected budget are
-          faded.
-        </desc>
+        <desc id="tradeoff-chart-description">{description}</desc>
         {[100, 85, 70, 55].map((value) => (
-          <g key={value}>
-            <text x="12" y={34 + (100 - value) * 4.4}>
-              {value}
-            </text>
-          </g>
+          <text key={value} x="-16" y={successY(value) + 5} textAnchor="end">
+            {value}%
+          </text>
         ))}
         <line
-          x1={50 + (budget / 25000) * 560}
-          y1="24"
-          x2={50 + (budget / 25000) * 560}
-          y2="245"
-          stroke="var(--fg)"
+          x1={tokenX(budget)}
+          x2={tokenX(budget)}
+          y1="12"
+          y2="242"
+          stroke="var(--muted)"
           strokeDasharray="3 5"
         />
-        {points.map((row) => {
-          const x = 50 + (row.tokens / 25000) * 560;
-          const y = 30 + (100 - row.success) * 4.4;
+        {points.map(({ tokens, success, methods }) => {
+          const x = tokenX(tokens);
+          const y = successY(success);
+          const right = tokens > 12500;
+          const shared = methods.length > 1;
+          const fits = tokens <= budget;
           return (
-            <g key={row.name} opacity={row.tokens > budget ? 0.25 : 1}>
+            <g key={methods[0]}>
+              {shared && fits && (
+                <circle cx={x} cy={y} r="13" fill="var(--tint)" />
+              )}
               <circle
                 cx={x}
                 cy={y}
-                r={row.family === "reify" ? 6 : 4}
-                fill="currentColor"
+                r={shared ? 7 : 5}
+                fill={fits ? "currentColor" : "var(--bg)"}
+                stroke={fits ? "none" : "var(--muted)"}
+                strokeWidth="2"
               />
               <text
-                x={x > 470 ? x - 12 : x + 12}
-                y={y - 12}
-                textAnchor={x > 470 ? "end" : "start"}
+                x={x}
+                dx={right ? -13 : 14}
+                y={y + (right ? 6 : -10)}
+                textAnchor={right ? "end" : "start"}
               >
-                {row.family === "reify"
-                  ? "Reify / SSR"
-                  : row.name.replace(" (Playwright)", "")}
+                {shared
+                  ? `Reify, ${methods.length} methods`
+                  : methods[0].replace(" (Playwright)", "")}
               </text>
             </g>
           );
         })}
-        <text x="48" y="265">
+        <text x="0" y="264">
           0
         </text>
-        <text x="610" y="265" textAnchor="end">
+        <text x="100%" y="264" textAnchor="end">
           25,000
         </text>
-        <text x="330" y="293" textAnchor="middle">
-          Initial schema tokens / task success (%)
+        <text x="50%" y="288" textAnchor="middle">
+          Initial schema tokens
         </text>
       </svg>
       <BudgetScrubber value={budget} onChange={setBudget} />
       <p className="note" aria-live="polite">
         {rows.filter((row) => row.tokens <= budget).length} of {rows.length}{" "}
         methods fit this budget. Visual agents still consume tokens during
-        execution. This chart counts initial schemas only.
+        execution.
       </p>
     </div>
   );

@@ -77,7 +77,7 @@ export function Benchmarks({ rows }: { rows: Benchmark[] }) {
         </label>
       </div>
       <div
-        className="table-scroll"
+        className="table-scroll benchmark-table"
         tabIndex={0}
         role="region"
         aria-label="Complete benchmark comparison"
@@ -102,10 +102,22 @@ export function Benchmarks({ rows }: { rows: Benchmark[] }) {
                 className={row.family === "reify" ? "highlight" : ""}
               >
                 <th scope="row">{row.name}</th>
-                <td>{row.tokens.toLocaleString("en-US")}</td>
-                <td>{row.cold}</td>
-                <td>{row.warm}</td>
-                <td>{row.success.toFixed(1)}%</td>
+                <td>
+                  <span aria-hidden="true">Schema tokens</span>
+                  {row.tokens.toLocaleString("en-US")}
+                </td>
+                <td>
+                  <span aria-hidden="true">Cold mount</span>
+                  {row.cold}
+                </td>
+                <td>
+                  <span aria-hidden="true">Warm call (µs)</span>
+                  {row.warm}
+                </td>
+                <td>
+                  <span aria-hidden="true">Task success</span>
+                  {row.success.toFixed(1)}%
+                </td>
               </tr>
             ))}
           </tbody>

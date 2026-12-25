@@ -174,15 +174,30 @@
 }
 .bin .tick {
   left: 50%;
-  bottom: -23px;
+  bottom: -28px;
   transform: translateX(-50%);
 }
-.bin[data-selected="true"],
-.bin:hover {
-  background: #dde7ff;
+@media (hover: hover) {
+  .bin:hover {
+    --ink: var(--fg);
+  }
+}
+.bin[data-selected="true"] {
+  --ink: #a23818;
+}
+.bin[data-selected="true"]::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 7px;
+  background: var(--ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 .bin[data-selected="true"] .tick {
-  color: var(--fg);
+  color: var(--ink);
   font-weight: bold;
 }
 .lookup {

@@ -60,8 +60,9 @@ function Experiments() {
               <h3>{articleTitle}</h3>
             </Link>
             <p>
-              At the end of either route, one action pays a point and the other
-              pays nothing.
+              Both routes end at the same choice. One action pays a point, the
+              other pays nothing. With Fresh gates, a separate coin flip at
+              each step decides whether the learner explores.
             </p>
           </div>
           <BranchReplay />

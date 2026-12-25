@@ -1,35 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import replay from "./replay.json";
+import {
+  BranchMap,
+  end,
+  rules,
+  useBranchReplay,
+} from "@/components/branch-replay";
 import results from "./results.json";
 import styles from "./study.module.css";
 
 const count = new Intl.NumberFormat("en-US");
-const methods = [
-  { key: "ucb", name: "MC-UCB" },
-  { key: "gated", name: "Fresh gates" },
-] as const;
-
-// Each branch replay stops at episode 1, each mistake in order, and episode 20,000.
-const end = replay.ucb.length - 1;
 
 export function Replay() {
-  const [method, setMethod] = useState<keyof typeof replay>("ucb");
-  const [step, setStep] = useState(end);
-  const frames = replay[method];
-  const frame = frames[step];
-  const mistakes = frames.slice(1, end);
-  const seen = mistakes.slice(0, step);
-  const detourMisses = seen.filter(({ missed }) => missed === "detour").length;
-  const detours = frame.detour + detourMisses;
-  const episode = "Episode " + count.format(frame.episode);
-  const event = frame.missed
-    ? "Mistake " + step + " on the " + frame.missed + " route."
-    : step === 0
-      ? "The direct route earned 1."
-      : "End of the run.";
-
+  const { rule, setRule, step, setStep, frame, visits, episode, event } =
+    useBranchReplay();
   return (
     <figure
       className={styles.replay}
@@ -40,36 +25,20 @@ export function Replay() {
         role="group"
         aria-label="Exploration rule"
       >
-        {methods.map(({ key, name }) => (
+        {rules.map(({ key, label }) => (
           <label key={key}>
             <input
               type="radio"
               name="branch-rule"
               value={key}
-              checked={method === key}
-              onChange={() => setMethod(key)}
+              checked={rule === key}
+              onChange={() => setRule(key)}
             />
-            <span>{name}</span>
+            <span>{label}</span>
           </label>
         ))}
       </div>
-      <div className={styles.trackTitle}>Route taken on each mistake</div>
-      <div className={styles.tracks} aria-hidden="true">
-        <span>Direct</span>
-        <span>Detour</span>
-        {mistakes.map(({ missed }, index) => (
-          <div className={styles.slot} key={index}>
-            <span
-              className={styles.mark}
-              data-route={missed}
-              data-current={step === index + 1}
-              hidden={index >= step}
-            >
-              {index + 1}
-            </span>
-          </div>
-        ))}
-      </div>
+      <BranchMap rule={rule} step={step} />
       <div className={styles.position}>
         <label htmlFor="branch-step">{episode}</label>
         <button type="button" onClick={() => setStep(step === end ? 1 : end)}>
@@ -89,16 +58,7 @@ export function Replay() {
         aria-valuetext={episode + ". " + event}
       />
       <div aria-live="polite" aria-atomic="true">
-        <p className={styles.event}>
-          {step === end ? (
-            <>
-              Of the {seen.length} mistakes, {seen.length - detourMisses} came
-              on the direct route and {detourMisses} on the detour.
-            </>
-          ) : (
-            event
-          )}
-        </p>
+        <p className={styles.event}>{event}</p>
         <div className={styles.returns}>
           <ReturnMean
             label="All episodes"
@@ -108,13 +68,13 @@ export function Replay() {
           <ReturnMean
             label="Detours only"
             wins={frame.detour}
-            visits={detours}
+            visits={visits}
           />
         </div>
       </div>
       <figcaption>
         Mean reward through episode {count.format(frame.episode)} in the branch
-        experiment, seed 0. The slider stops at each mistake.
+        experiment, seed 0. Numbers mark mistakes in order.
       </figcaption>
     </figure>
   );
@@ -293,10 +253,10 @@ export function Explorer() {
               <dd>
                 <div
                   className={styles.bar}
+                  data-positive={values[time] > 0}
                   aria-hidden="true"
                   style={{
-                    transform:
-                      "scaleX(" + (scale ? values[time] / scale : 0) + ")",
+                    width: (scale ? (100 * values[time]) / scale : 0) + "%",
                   }}
                 />
                 {values[time] > 0 && values[time] < 0.00005

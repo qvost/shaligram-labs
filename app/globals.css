@@ -1016,6 +1016,9 @@ main:has(.lab-thesis) + footer {
 .spotlight .split {
   align-items: center;
 }
+.spotlight :focus-visible {
+  outline-color: white;
+}
 .spotlight .sculpture {
   grid-area: 1 / 2;
   justify-self: center;

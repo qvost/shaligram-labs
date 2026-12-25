@@ -104,7 +104,7 @@ export function BranchReplay() {
             Mistakes on the detour, {detour}.
           </span>
         </div>
-        Each number marks a mistake in the run with seed 0.
+        Numbers mark mistakes in order for seed 0.
       </figcaption>
     </figure>
   );

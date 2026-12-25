@@ -69,15 +69,18 @@ function PaperRow({ paper }: { paper: ResearchEntry }) {
           </Link>
         </h2>
         <p>{paper.summary}</p>
+        {paper.archiveTitle && (
+          <p className="publication-title">{paper.title}</p>
+        )}
         <p className="publication-author">{paper.author}</p>
         <div className="publication-actions link-pair">
           {paper.article && (
             <Link href={paper.article} prefetch={false}>
-              Read article
+              Interactive article
             </Link>
           )}
-          <Link href={paper.href} prefetch={false} title={paper.title}>
-            Read paper
+          <Link href={paper.href} prefetch={false}>
+            {paper.article ? "View preprint" : "Read paper"}
           </Link>
           <a href={paper.pdf}>PDF</a>
           {paper.related && (

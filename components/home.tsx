@@ -7,6 +7,10 @@ import {
 } from "@/lib/research";
 import { uncede } from "@/lib/uncede";
 import { study as branch, articleTitle } from "@/lib/mc-ucb";
+import {
+  articleTitle as scoreQuestion,
+  study as scores,
+} from "@/lib/pass-at-16";
 import { BranchReplay } from "./branch-replay";
 import { InteractiveMark } from "./interactive-mark";
 import { Fossil } from "./fossil";
@@ -56,9 +60,8 @@ function Experiments() {
               <h3>{articleTitle}</h3>
             </Link>
             <p>
-              Both routes end at the same choice. One action earns a point. The
-              other earns nothing. Switch from MC-UCB to Fresh gates to see
-              where the learner makes mistakes.
+              At the end of either route, one action pays a point and the other
+              pays nothing.
             </p>
           </div>
           <BranchReplay />
@@ -78,7 +81,7 @@ function Experiments() {
           (paper) =>
             paper.slug !== branch.slug &&
             paper.article && (
-              <article key={paper.slug}>
+              <article key={paper.slug} className="study-summary">
                 <Link
                   href={paper.article}
                   prefetch={false}
@@ -89,7 +92,11 @@ function Experiments() {
                     name={paper.name}
                     artwork={publicationPath(paper) + "/cover.webp"}
                   />
-                  <h3>{paper.archiveTitle ?? paper.title}</h3>
+                  <h3>
+                    {paper.slug === scores.slug
+                      ? scoreQuestion
+                      : (paper.archiveTitle ?? paper.title)}
+                  </h3>
                 </Link>
                 <p>{paper.teaser ?? paper.summary}</p>
                 <div className="link-pair">

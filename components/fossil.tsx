@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createShell } from "@/lib/fossil";
+import styles from "./fossil.module.css";
 
 const views = ["Shell", "Cutaway", "Segments", "Points"] as const;
 type View = (typeof views)[number];
@@ -13,9 +14,11 @@ export function Fossil() {
   const [view, setView] = useState<View>("Shell");
   const [still, setStill] = useState(false);
   const [turned, setTurned] = useState(false);
-  const controls = useRef<{ show(view: View): void; reset(): void } | null>(
-    null,
-  );
+  const controls = useRef<{
+    show(view: View): void;
+    reveal(fraction: number): void;
+    reset(): void;
+  } | null>(null);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -41,6 +44,8 @@ export function Fossil() {
     let split = 0;
     let scan = 0;
     let section = 0;
+    let exposure = 1;
+    let scrubbing = false;
     let mode: View = "Shell";
     let drag: {
       pointerId: number;
@@ -72,19 +77,21 @@ export function Fossil() {
       const targetY = tilt + hoverY;
       const layers = Number(mode === "Segments");
       const points = Number(mode === "Points");
-      const cutaway = Number(mode === "Cutaway");
+      const cutaway = mode === "Cutaway" ? exposure : 0;
       yaw = drag ? targetX : follow(yaw, targetX, 72);
       pitch = drag ? targetY : follow(pitch, targetY, 72);
       split = follow(split, layers, 80);
       scan = follow(scan, points, 84);
-      section = follow(section, cutaway, 82);
+      section = scrubbing ? cutaway : follow(section, cutaway, 82);
       deferred = false;
       const moving =
+        (scrubbing && !reduced.matches) ||
         yaw !== targetX ||
         pitch !== targetY ||
         split !== layers ||
         section !== cutaway ||
         scan !== points;
+      scrubbing = false;
       shell.paint(
         (yaw * Math.PI) / 180,
         pitch,
@@ -124,11 +131,18 @@ export function Fossil() {
       show(next) {
         if (mode === next) return;
         mode = next;
+        exposure = 1;
+        scrubbing = false;
         // Let the selection paint before starting WebGL work on slow devices.
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
           frame = requestAnimationFrame(paint);
         });
+      },
+      reveal(fraction) {
+        exposure = fraction;
+        scrubbing = true;
+        redraw();
       },
       reset: () => turn(opening),
     };
@@ -297,6 +311,19 @@ export function Fossil() {
             </button>
           ))}
         </div>
+        {!still && view === "Cutaway" && (
+          <label className={styles.reveal}>
+            Reveal
+            <input
+              type="range"
+              aria-label="Reveal ammonite chambers"
+              defaultValue={100}
+              onChange={(event) =>
+                controls.current?.reveal(event.currentTarget.valueAsNumber / 100)
+              }
+            />
+          </label>
+        )}
         {!still && (
           <div className="turn-hint">
             <span id="turn-help">Use arrow keys to turn. Escape resets.</span>

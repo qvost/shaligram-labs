@@ -94,9 +94,12 @@ void main() {
     vec3 dv=shell(a,v+.004)-shell(a,v-.004);
     n=normalize(cross(da,dv));
   }
-  if (pass==0 && section>0.) {
-    p=mix(p,cutaway(a,v,f,p),section);
-    chamber=vec2(f,section*smoothstep(0.,.1,sin(v)));
+  // The radius increases along the spiral. Keep the transition inside a
+  // fraction of one chamber so the leading edge follows the shell as it turns.
+  if (pass==0 && section>0. && r<1.02*section) {
+    float exposed=smoothstep(r,1.02*r,1.02*section);
+    p=mix(p,cutaway(a,v,f,p),exposed);
+    chamber=vec2(f,exposed*smoothstep(0.,.1,sin(v)));
   }
   p.xy-=vec2(.263,.198);
   p.z+=cut*.44*r*cos(.61*id+.4);

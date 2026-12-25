@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createShell } from "@/lib/fossil";
 
-const views = ["Shell", "Segments", "Points"] as const;
+const views = ["Shell", "Cutaway", "Segments", "Points"] as const;
 type View = (typeof views)[number];
 const opening = 22;
 const initialTilt = 0.04;
@@ -38,6 +38,7 @@ export function Fossil() {
     let hoverY = 0;
     let split = 0;
     let scan = 0;
+    let section = 0;
     let mode: View = "Shell";
     let drag: {
       pointerId: number;
@@ -62,16 +63,26 @@ export function Fossil() {
       const targetY = tilt + hoverY;
       const layers = Number(mode === "Segments");
       const points = Number(mode === "Points");
+      const cutaway = Number(mode === "Cutaway");
       yaw = drag ? targetX : follow(yaw, targetX, 72);
       pitch = drag ? targetY : follow(pitch, targetY, 72);
       split = follow(split, layers, 96);
       scan = follow(scan, points, 120);
+      section = follow(section, cutaway, 100);
       const moving =
         yaw !== targetX ||
         pitch !== targetY ||
         split !== layers ||
+        section !== cutaway ||
         scan !== points;
-      shell.paint((yaw * Math.PI) / 180, pitch, split, scan, moving || !!drag);
+      shell.paint(
+        (yaw * Math.PI) / 180,
+        pitch,
+        split,
+        scan,
+        section,
+        moving || !!drag,
+      );
       canvas.dataset.painted = "";
       if (moving) frame = requestAnimationFrame(paint);
       else previous = 0;
@@ -107,6 +118,7 @@ export function Fossil() {
     };
     canvas.dataset.active = "";
     redraw();
+    window.addEventListener("resize", redraw, { signal });
     reduced.addEventListener(
       "change",
       () => {
@@ -221,7 +233,11 @@ export function Fossil() {
           fetchPriority="high"
           width="1100"
           height="1100"
-          alt={`Blue ammonite, ${view.toLowerCase()} view`}
+          alt={
+            view === "Cutaway"
+              ? "Blue ammonite cut open to show its spiral of mineral chambers"
+              : `Blue ammonite, ${view.toLowerCase()} view`
+          }
         />
         <canvas
           ref={ref}

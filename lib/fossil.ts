@@ -5,12 +5,13 @@ import { createProgram } from "./webgl";
 const vertex = `#version 300 es
 precision highp float;
 uniform vec2 turn;
-uniform float split, scan, size;
+uniform float split, scan, size, section;
 uniform highp int pass;
 out vec3 normal;
 out vec3 uvw;
 out vec3 point;
 out float weight;
+out vec2 chamber;
 const float tau=6.2831853;
 uniform highp ivec3 mesh;
 float noise1(float n) {
@@ -27,6 +28,18 @@ vec3 shell(float a,float v) {
   vec2 radial=vec2(cos(angle),sin(angle));
   return vec3(radial*(1.+.49*h*cos(v)),.567*h*sin(v))*r;
 }
+// Cut the front half of the tube back to curved septa. The floor of each
+// chamber tapers to the original shell at both edges and the partition walls.
+vec3 cutaway(float a, float v, float f, vec3 exterior) {
+  float rim=sin(v);
+  float angle=a+1.08+.145*rim*rim;
+  float basin=pow(max(0.,sin(f*tau*.5)*rim),.59);
+  // The inner edge meets the preceding whorl after one full turn.
+  float width=(1.-exp(-.155*tau))/(1.+exp(-.155*tau));
+  vec2 xy=vec2(cos(angle),sin(angle))*(1.+width*cos(v));
+  float z=.035*rim-.26*basin;
+  return mix(vec3(xy,z)*exp(a*.155),exterior,smoothstep(.0,.57,-rim));
+}
 mat2 rotate(float a){ return mat2(cos(a),sin(a),-sin(a),cos(a)); }
 vec3 pose(vec3 p){
   p.xz=rotate(-turn.x)*p.xz;
@@ -35,6 +48,7 @@ vec3 pose(vec3 p){
 }
 void main() {
   int j=gl_VertexID;
+  chamber=vec2(0.);
   if(pass==2){
     float k=float(j);
     float u=noise1(k+1.), v=noise1(.56*k+4.), w=noise1(.832*k+17.);
@@ -57,14 +71,14 @@ void main() {
   }
   float id=float(mesh.z+gl_InstanceID);
   float cut=pass==1?0.:split*(1.-smoothstep(14.,28.,id));
-  float a,v;
+  float a,v,f=0.;
   if(pass==1) {
     a=log(.025+.975*sqrt(noise1(float(j)+34.)))/.155;
     v=tau*noise1(float(j)*.37+16.);
   } else {
     int ring=mesh.x+1;
     int strip=j/(2*ring);
-    float f=float(strip+j%2)/float(mesh.y);
+    f=float(strip+j%2)/float(mesh.y);
     v=tau*float(j/2%ring)/float(mesh.x);
     a=-(id+mix(f,.1+.80*f,cut))*tau/15.;
   }
@@ -73,6 +87,10 @@ void main() {
   vec3 da=shell(a+.001,v)-shell(a-.001,v);
   vec3 dv=shell(a,v+.004)-shell(a,v-.004);
   vec3 n=normalize(cross(da,dv));
+  if (pass==0 && section>0.) {
+    p=mix(p,cutaway(a,v,f,p),section);
+    chamber=vec2(f,section*smoothstep(0.,.1,sin(v)));
+  }
   p.xy-=vec2(.263,.198);
   p.z+=cut*.44*r*cos(.61*id+.4);
   p.xy*=1.+cut*.085;
@@ -96,10 +114,33 @@ in vec3 normal;
 in vec3 uvw;
 in vec3 point;
 in float weight;
+in vec2 chamber;
 uniform float scan;
 uniform highp int pass;
 out vec4 color;
 float hash(vec2 p) { vec3 c=fract(vec3(p.xyx)*.1031); c+=dot(c,c.yzx+33.33);return fract((c.x+c.y)*c.z); }
+float mineral(vec2 st){
+  vec2 i=floor(st),f=fract(st);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+vec3 calcite(vec3 n, float f, float v, float a) {
+  vec2 st=vec2(a*11.,cos(v)*7.);
+  float stone=mineral(st)+.45*mineral(st*3.2)+.22*mineral(st*9.7);
+  float edge=min(min(f,1.-f),.52*(1.-abs(cos(v))));
+  float vein=sin(65.*edge+stone*7.1);
+  float grain=hash(floor(st*16.));
+  float key=dot(n,normalize(vec3(-.42,-.73,.53)));
+  float glint=pow(max(0.,dot(n,normalize(vec3(.37,-.32,.87)))),9.);
+  float depth=.40*key+.32*stone+.13*vein+.08*grain;
+  vec3 body=mix(vec3(.006,.018,.093),vec3(.04,.24,.81),smoothstep(.09,.8,depth));
+  vec3 silver=vec3(.81,.91,1.);
+  body+=vec3(.47,.76,1.)*(.77*glint+.72*pow(grain,14.)+.32*smoothstep(.65,.95,depth));
+  body+=vec3(.38,.67,.86)*smoothstep(.85,.99,vein)*smoothstep(.51,1.,stone);
+  float band=edge+.018*(stone-.8);
+  body=mix(body,silver,.57*(1.-smoothstep(.002,.012,abs(band-.079))));
+  return mix(silver*(.89+.18*key+.13*grain),body,smoothstep(.026,.055,band));
+}
 void main(){
   if(pass==2){
     float d=length(gl_PointCoord-.5);
@@ -129,6 +170,11 @@ void main(){
     return;
   }
   if(reveal>.998) discard;
+  vec3 face=cross(dFdy(point),dFdx(point));
+  if (chamber.y>=.999) {
+    color=vec4(calcite(normalize(face),chamber.x,v,a),1.-reveal);
+    return;
+  }
   float phase=a*32.-1.23*cos(v)-1.31*cos(v*2.)+.4*sin(8.*a+cos(v))+.081*cos(a*15.-v*6.);
   float ribs=.5+.5*cos(phase);
   float grain=hash(gl_FragCoord.xy)-.5;
@@ -137,11 +183,14 @@ void main(){
   float trace=sin(v*112.+sin(phase)*1.3+sin(8.*a)*.7);
   float cavity=smoothstep(-1.,.15,cos(v));
   float occlusion=(.46+.54*cavity)*(.79+.21*smoothstep(.0,.85,r));
-  float lumen=.26+.315*light+.20*ribs+.27*n.z;
-  float etch=.026*grooves+.017*trace+.069*grain+.042*flake;
+  vec2 strata=vec2(a*3.7+sin(v*4.),v*4.7);
+  float crystal=mineral(strata)+.43*mineral(strata*3.4);
+  float vein=1.-smoothstep(.0,.055,abs(crystal-.67));
+  float lumen=.20+.34*light+.22*ribs+.27*n.z;
+  float etch=.023*grooves+.013*trace+.048*grain+.038*flake+.102*(crystal-.64);
   lumen=(lumen+etch)*occlusion;
-  vec3 ink=vec3(.007,.018,.105);
-  vec3 blue=vec3(.026,.19,.735);
+  vec3 ink=vec3(.008,.022,.082);
+  vec3 blue=vec3(.036,.176,.63);
   vec3 pearl=vec3(.90,.949,1.);
   vec3 c=mix(ink,blue,smoothstep(.06,.54,lumen));
   c=mix(c,pearl,smoothstep(.371,.98,lumen));
@@ -150,11 +199,15 @@ void main(){
   vec3 reflection=reflect(vec3(0.,0.,-1.),n);
   float strip=1.-smoothstep(.04,.29,abs(reflection.x+.35*reflection.y-.48));
   c+=vec3(.97,.93,1.)*(pow(shine,30.)*.59+pow(bounce,8.)*.43+strip*.42*smoothstep(-.55,.91,reflection.y))*occlusion;
-  c+=vec3(.12,.25,.49)*pow(1.-abs(n.z),3.);
+  c+=vec3(.16,.34,.61)*pow(1.-abs(n.z),3.);
+  c+=vec3(.51,.76,.93)*(.29*vein+.48*pow(flake+.5,29.))*occlusion;
   c+=.045*grain;
   if(n.z<0.) c=mix(ink*.62,c,.39+.46*exp(a*4.));
   float lip=1.-smoothstep(.0,.014,-a);
   c=mix(c,pearl,.72*lip);
+  if (chamber.y>0.) {
+    c=mix(c,calcite(normalize(face),chamber.x,v,a),chamber.y);
+  }
   color=vec4(c,1.-reveal);
 }`;
 
@@ -165,6 +218,7 @@ export function createShell(canvas: HTMLCanvasElement) {
   const turn = gl.getUniformLocation(program, "turn");
   const split = gl.getUniformLocation(program, "split");
   const scan = gl.getUniformLocation(program, "scan");
+  const section = gl.getUniformLocation(program, "section");
   const pass = gl.getUniformLocation(program, "pass");
   const size = gl.getUniformLocation(program, "size");
   const mesh = gl.getUniformLocation(program, "mesh");
@@ -178,9 +232,15 @@ export function createShell(canvas: HTMLCanvasElement) {
       y: number,
       layers: number,
       points: number,
+      cutaway: number,
       moving: boolean,
     ) {
-      const resolution = moving ? 576 : 1100;
+      // Supersample the fine ribs, but cap the cost of a drag or mode change.
+      const scale = Math.max(1.35, devicePixelRatio);
+      const resolution = Math.min(
+        moving ? 460 : 1100,
+        Math.ceil(canvas.clientWidth * scale) || 1100,
+      );
       if (canvas.width !== resolution)
         canvas.width = canvas.height = resolution;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -188,6 +248,7 @@ export function createShell(canvas: HTMLCanvasElement) {
       gl.uniform2f(turn, x, y);
       gl.uniform1f(split, layers);
       gl.uniform1f(scan, points);
+      gl.uniform1f(section, cutaway);
       gl.uniform1f(size, canvas.width / 850);
       if (points < 1) {
         gl.uniform1i(pass, 0);

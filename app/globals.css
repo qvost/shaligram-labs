@@ -547,6 +547,7 @@ main:has(.lab-thesis) + footer {
   }
 }
 .fossil {
+  container-type: inline-size;
   width: min(99%, max(430px, 65svh), 710px);
   justify-self: center;
 }
@@ -623,7 +624,7 @@ main:has(.lab-thesis) + footer {
   background: var(--fg);
   color: white;
 }
-.views button[aria-pressed="true"] :is(.segments, .points) {
+.views button[aria-pressed="true"] :is(.cutaway, .segments, .points) {
   filter: brightness(0) invert(1);
 }
 .views span {
@@ -641,6 +642,10 @@ main:has(.lab-thesis) + footer {
     #061755 75%,
     #699aff 94%
   );
+}
+.views .cutaway {
+  background: repeating-conic-gradient(#1646ce 0deg 22deg, transparent 22deg 30deg);
+  mask-image: radial-gradient(transparent 14%, black 17%);
 }
 .views .segments {
   background: repeating-linear-gradient(
@@ -2419,6 +2424,23 @@ tr.highlight {
   }
   .views button {
     padding-inline: 10px;
+  }
+}
+@container (max-width: 545px) {
+  .views button {
+    padding-inline: 9px;
+    gap: 5px;
+  }
+}
+@container (max-width: 485px) {
+  .views span {
+    display: none;
+  }
+}
+@container (max-width: 305px) {
+  .views button {
+    font-size: 13px;
+    padding-inline: 7px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

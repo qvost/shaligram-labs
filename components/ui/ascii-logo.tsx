@@ -105,7 +105,7 @@ export default function AsciiLogo({
       const h = root.clientHeight;
       cols = Math.floor(w / step);
       rows = Math.floor(h / step);
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = w * dpr;
       canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -157,6 +157,7 @@ export default function AsciiLogo({
                 ]
               : " ";
           }
+          if (!isLit && gridColor === "transparent") continue;
           cells.push({
             col,
             row,
@@ -176,9 +177,11 @@ export default function AsciiLogo({
       const h = root.clientHeight;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = gridColor;
-      for (const { col, row } of cells) {
-        ctx.fillRect(col * step, row * step, size, size);
+      if (gridColor !== "transparent") {
+        ctx.fillStyle = gridColor;
+        for (const { col, row } of cells) {
+          ctx.fillRect(col * step, row * step, size, size);
+        }
       }
 
       ctx.font = `${size + 2}px monospace`;
@@ -204,7 +207,6 @@ export default function AsciiLogo({
         return;
       setupCanvas();
       sampleLogoIntoCells();
-      renderFrame();
       ready = true;
       root.dataset.ready = "true";
       syncPlayback();
@@ -214,6 +216,7 @@ export default function AsciiLogo({
     let idleTimer: ReturnType<typeof setTimeout> | null = null;
 
     const updatePhysics = () => {
+      let moving = false;
       for (const cell of cells) {
         if (!cell.isLit) continue;
         if (mouse.isMoving) {
@@ -238,25 +241,37 @@ export default function AsciiLogo({
         if (Math.abs(cell.offsetY) < 0.01 && Math.abs(cell.velY) < 0.01) {
           cell.offsetY = cell.velY = 0;
         }
+        if (cell.offsetX || cell.offsetY || cell.velX || cell.velY) moving = true;
       }
+      return moving;
     };
 
     let frame = 0;
     let previousTime = 0;
     let accumulatedTime = 0;
+    let lastShuffle = 0;
     const tick = 1000 / 60;
     const animationLoop = (time: number) => {
-      if (disposed) return;
+      frame = 0;
+      if (disposed || !visible || reduced.matches || document.hidden) return;
       accumulatedTime += previousTime
         ? Math.min(50, time - previousTime)
         : tick;
       previousTime = time;
+      let moving = true;
       while (accumulatedTime >= tick) {
-        updatePhysics();
+        moving = updatePhysics();
         accumulatedTime -= tick;
       }
+      if (time - lastShuffle >= flickerMs) {
+        for (const cell of cells) {
+          if (cell.isLit) cell.char = chars[Math.floor(Math.random() * chars.length)];
+        }
+        lastShuffle = time;
+      }
       renderFrame();
-      frame = requestAnimationFrame(animationLoop);
+      if (moving || mouse.isMoving) frame = requestAnimationFrame(animationLoop);
+      else previousTime = accumulatedTime = 0;
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -266,6 +281,7 @@ export default function AsciiLogo({
       mouse.col = (e.clientX - rect.left) / step;
       mouse.row = (e.clientY - rect.top) / step;
       mouse.isMoving = true;
+      if (!frame) frame = requestAnimationFrame(animationLoop);
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = setTimeout(() => {
         mouse.isMoving = false;
@@ -279,11 +295,13 @@ export default function AsciiLogo({
     };
 
     const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = previousTime = accumulatedTime = 0;
       onPointerLeave();
       for (const cell of cells) {
         cell.offsetX = cell.offsetY = cell.velX = cell.velY = 0;
       }
-      renderFrame();
+      if (visible && ready && !document.hidden && !reduced.matches) renderFrame();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -298,32 +316,16 @@ export default function AsciiLogo({
         mouse.col = cols / 2;
         mouse.row = rows / 2;
         mouse.isMoving = true;
+        if (!frame) frame = requestAnimationFrame(animationLoop);
         if (idleTimer) clearTimeout(idleTimer);
         idleTimer = setTimeout(onPointerLeave, flickerMs);
       }
     };
 
-    let flicker: ReturnType<typeof setInterval> | null = null;
     const syncPlayback = () => {
-      cancelAnimationFrame(frame);
-      if (flicker) clearInterval(flicker);
-      flicker = null;
-      previousTime = accumulatedTime = 0;
       root.tabIndex = reduced.matches ? -1 : 0;
       root.setAttribute("aria-disabled", String(reduced.matches));
-      if (disposed || !ready) return;
-      if (!visible || reduced.matches || document.hidden) {
-        reset();
-        return;
-      }
-      frame = requestAnimationFrame(animationLoop);
-      flicker = setInterval(() => {
-        for (const cell of cells) {
-          if (cell.isLit) {
-            cell.char = chars[Math.floor(Math.random() * chars.length)];
-          }
-        }
-      }, flickerMs);
+      if (!disposed && ready) reset();
     };
 
     const startWhenReady = () => {
@@ -346,29 +348,28 @@ export default function AsciiLogo({
 
     root.addEventListener("pointermove", onPointerMove);
     root.addEventListener("pointerdown", onPointerMove);
-    root.addEventListener("pointerleave", onPointerLeave);
+    root.addEventListener("pointerleave", reset);
     root.addEventListener("pointerup", onPointerLeave);
     root.addEventListener("pointercancel", onPointerLeave);
     root.addEventListener("keydown", onKeyDown);
-    root.addEventListener("blur", onPointerLeave);
+    root.addEventListener("blur", reset);
     document.addEventListener("visibilitychange", syncPlayback);
     reduced.addEventListener("change", syncPlayback);
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
-      if (flicker) clearInterval(flicker);
       if (idleTimer) clearTimeout(idleTimer);
       observer.disconnect();
       visibility.disconnect();
       logoImg.removeEventListener("load", startWhenReady);
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerdown", onPointerMove);
-      root.removeEventListener("pointerleave", onPointerLeave);
+      root.removeEventListener("pointerleave", reset);
       root.removeEventListener("pointerup", onPointerLeave);
       root.removeEventListener("pointercancel", onPointerLeave);
       root.removeEventListener("keydown", onKeyDown);
-      root.removeEventListener("blur", onPointerLeave);
+      root.removeEventListener("blur", reset);
       document.removeEventListener("visibilitychange", syncPlayback);
       reduced.removeEventListener("change", syncPlayback);
       delete root.dataset.ready;

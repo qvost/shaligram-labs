@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { reify, type Benchmark } from "@/lib/research";
 import { BudgetScrubber } from "./research-controls";
 
@@ -121,8 +121,24 @@ const steps = [
 ];
 
 export function BookingTrace() {
+  const trace = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (!playing || !trace.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setPlaying(false);
+    });
+    const onVisibility = () => {
+      if (document.hidden) setPlaying(false);
+    };
+    observer.observe(trace.current);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [playing]);
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
@@ -133,7 +149,7 @@ export function BookingTrace() {
   }, [playing, step]);
 
   return (
-    <div className="booking-trace">
+    <div className="booking-trace" ref={trace}>
       <p>
         Step through a sample booking to see how each approach passes
         information to the next request. The example uses simulated data.

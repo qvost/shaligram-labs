@@ -29,6 +29,7 @@ export function Fossil() {
     const listeners = new AbortController();
     const { signal } = listeners;
     let frame = 0;
+    let deferred = false;
     let previous = 0;
     let slow = false;
     let angle = opening;
@@ -51,14 +52,19 @@ export function Fossil() {
     } | null = null;
 
     const paint = (now: number) => {
-      const dt = previous ? now - previous : 16;
+      frame = 0;
+      const bounds = canvas.getBoundingClientRect();
+      if (document.hidden || bounds.bottom <= 0 || bounds.top >= innerHeight) {
+        deferred = true;
+        return;
+      }
+      const dt = previous && !deferred ? now - previous : 16;
       // Keep a stable drawing buffer during a gesture, then restore full detail.
       if (dt > 32) slow = true;
       previous = now;
-      frame = 0;
       const follow = (value: number, target: number, speed: number) => {
         const delta = (value - target) * Math.exp(-dt / speed);
-        return reduced.matches || Math.abs(delta) < 0.001
+        return deferred || reduced.matches || Math.abs(delta) < 0.001
           ? target
           : target + delta;
       };
@@ -72,6 +78,7 @@ export function Fossil() {
       split = follow(split, layers, 80);
       scan = follow(scan, points, 84);
       section = follow(section, cutaway, 82);
+      deferred = false;
       const moving =
         yaw !== targetX ||
         pitch !== targetY ||
@@ -97,6 +104,14 @@ export function Fossil() {
     const redraw = () => {
       if (!frame) frame = requestAnimationFrame(paint);
     };
+    // If a transition left the viewport, draw its final pose on return.
+    const visibility = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && deferred) redraw();
+    });
+    visibility.observe(canvas);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && deferred) redraw();
+    }, { signal });
     const turn = (next: number, vertical = initialTilt) => {
       angle = Math.max(-180, Math.min(180, next));
       tilt = Math.max(-0.38, Math.min(0.38, vertical));
@@ -119,6 +134,7 @@ export function Fossil() {
     };
     const stop = () => {
       listeners.abort();
+      visibility.disconnect();
       if (drag && canvas.hasPointerCapture(drag.pointerId)) {
         canvas.releasePointerCapture(drag.pointerId);
       }

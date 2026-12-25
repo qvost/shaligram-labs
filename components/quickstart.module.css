@@ -1,0 +1,100 @@
+.identity {
+  display: flex;
+  align-items: center;
+  container-type: inline-size;
+  max-width: 680px;
+  padding-right: 5%;
+}
+.identity h1 {
+  font-size: 33cqw;
+}
+.identity :global(.sculpture) {
+  flex: 1;
+  min-width: 0;
+  margin-left: -6%;
+  align-self: center;
+}
+.guide :global(.discovery-options) {
+  margin-top: 18px;
+}
+.guide :global(.discovery-checks) {
+  margin-top: 24px;
+}
+.guide :global(.discovery-result) {
+  grid-template-columns: minmax(0, 2fr) 1fr;
+  margin-top: 26px;
+}
+.guide :global(.discovery-explorer) {
+  margin-bottom: 52px;
+}
+.guide :global(.code-block) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 12px 20px;
+}
+.guide :global(.copy) {
+  position: static;
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin: 0;
+}
+.guide :global(.code-block) pre {
+  grid-area: 1/1;
+  align-self: center;
+  padding: 0;
+}
+.installer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-block: 22px;
+}
+.installer :global(.code-block) {
+  margin: 0;
+  align-items: center;
+}
+.installer :global(.code-block) pre {
+  grid-area: 2/1/3/-1;
+}
+@media (max-width: 1060px) {
+  .guide :global(.copy) {
+    justify-self: end;
+    grid-column: 1/-1;
+  }
+  .guide :global(.code-block) pre {
+    grid-area: 2/1/3/-1;
+  }
+  .installer :global(.code-block) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .installer pre {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 800px) {
+  .identity {
+    max-width: 460px;
+    padding: 0;
+  }
+  .guide :global(.discovery-result),
+  .installer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide :global(.discovery-options) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .guide :global(.discovery-options) button {
+    padding: 8px 4px;
+    width: 100%;
+    min-height: 54px;
+    font-size: clamp(14px, 3.8vw, 16px);
+    text-wrap: balance;
+    border-radius: 16px;
+  }
+}

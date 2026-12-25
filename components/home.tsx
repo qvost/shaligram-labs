@@ -181,7 +181,9 @@ export function Home() {
                   Try Reify <Arrow />
                 </Link>
                 <span>
-                  <Link href="/research/reify/benchmarks">Benchmarks</Link>
+                  <Link href="/research/reify/benchmarks#cached-title">
+                    Benchmarks
+                  </Link>
                   <Link href={publicationPath(reify)}>Read the paper</Link>
                 </span>
               </div>

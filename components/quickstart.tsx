@@ -10,6 +10,8 @@ import {
   reifyRuntime,
 } from "@/lib/research";
 import { Copy } from "./copy";
+import { Sculpture } from "./sculpture";
+import styles from "./quickstart.module.css";
 import { cpuSaving, study, checkedPairs } from "@/lib/reify-results";
 import { IntegrationTabs } from "./research-controls";
 import { DiscoveryExplorer } from "./discovery-explorer";
@@ -53,19 +55,19 @@ const setup =
 const mount = 'reify https://news.ycombinator.com "search stories"';
 const snippets = {
   "Claude Code": {
-    code: "reify install --agent claude --local --dry-run\nreify install --agent claude --local",
+    install: "reify install --agent claude --local",
     note: "Claude Code 2.1.319 passed bootstrap, a useful call and a controlled error using a local deterministic provider.",
   },
   Cursor: {
-    code: "reify install --agent cursor --local --dry-run\nreify install --agent cursor --local",
+    install: "reify install --agent cursor --local",
     note: "The installer writes Cursor configuration. Its runtime was unavailable for release verification.",
   },
   Windsurf: {
-    code: "reify install --agent windsurf --global --dry-run\nreify install --agent windsurf --global",
+    install: "reify install --agent windsurf --global",
     note: "Windsurf requires user-scoped configuration. Its runtime was unavailable for release verification.",
   },
   OpenCode: {
-    code: "reify install --agent opencode --local --dry-run\nreify install --agent opencode --local",
+    install: "reify install --agent opencode --local",
     note: "Set mcp.servers.reify.codemode to false in opencode.json. OpenCode 2.2.7 passed with native tools and a local deterministic provider. Default Code Mode remains unverified.",
   },
   Codex: {
@@ -81,8 +83,24 @@ const clients: Array<keyof typeof snippets> = [
   "Codex",
 ];
 
-const codexSetup =
-  "reify install --agent codex --local --dry-run\nreify install --agent codex --local";
+function Installer({ command }: { command: string }) {
+  const preview = command + " --dry-run";
+  return (
+    <div className={styles.installer}>
+      <div className="code-block" role="group" aria-label="Preview changes">
+        <strong>Preview changes</strong>
+        <Copy value={preview} />
+        <pre>{preview}</pre>
+      </div>
+      <div className="code-block" role="group" aria-label="Save configuration">
+        <strong>Save configuration</strong>
+        <Copy value={command} />
+        <pre>{command}</pre>
+      </div>
+    </div>
+  );
+}
+
 const inspectSpec = `reify --fresh call "$SPEC_URL" --goal 'list items' --list
 reify --fresh --deep call "$PAGE_URL" --goal 'list items' --list`;
 
@@ -173,6 +191,7 @@ export function Quickstart() {
   const [client, setClient] = useState<keyof typeof snippets>("Claude Code");
   const [language, setLanguage] = useState<Language>("CLI");
   const id = useId();
+  const snippet = snippets[client];
   const nativePanelId = `${id}-native`;
   const integrationPanelId = `${id}-integration`;
 
@@ -180,9 +199,12 @@ export function Quickstart() {
     <>
       <section className="system-hero page-width">
         <div className="split system-intro">
-          <h1>
-            <em>Reify</em>
-          </h1>
+          <div className={styles.identity}>
+            <h1>
+              <em>Reify</em>
+            </h1>
+            <Sculpture shape="reify" />
+          </div>
           <div>
             <p>
               Give Reify a URL and a task. It finds the data behind the page and
@@ -206,7 +228,10 @@ export function Quickstart() {
         </div>
         <ProtocolExplorer />
       </section>
-      <section className="system-section page-width" id="discovery">
+      <section
+        className={"system-section page-width " + styles.guide}
+        id="discovery"
+      >
         <div className="section-heading">
           <h2>How Reify finds data</h2>
         </div>
@@ -239,7 +264,10 @@ export function Quickstart() {
         </div>
         <SystemCapabilities />
       </section>
-      <section className="system-section page-width" id="quickstart">
+      <section
+        className={"system-section page-width " + styles.guide}
+        id="quickstart"
+      >
         <div className="section-heading">
           <h2>Install Reify</h2>
         </div>
@@ -346,16 +374,21 @@ export function Quickstart() {
             panelId={integrationPanelId}
           />
           <div
-            className="code-block"
             role="tabpanel"
             id={integrationPanelId}
             aria-labelledby={`${integrationPanelId}-tab-${clients.indexOf(client)}`}
             tabIndex={0}
           >
-            <Copy key={client} value={snippets[client].code} />
-            <pre>{snippets[client].code}</pre>
+            {"install" in snippet ? (
+              <Installer key={client} command={snippet.install} />
+            ) : (
+              <div className="code-block">
+                <Copy value={snippet.code} />
+                <pre>{snippet.code}</pre>
+              </div>
+            )}
           </div>
-          <p className="note">{snippets[client].note}</p>
+          <p className="note">{snippet.note}</p>
           {client === "Codex" && (
             <div className="integration">
               <h3>Codex installer for the December 13 source build</h3>
@@ -366,10 +399,7 @@ export function Quickstart() {
                 <code>.codex/config.toml</code>. Use <code>--global</code>{" "}
                 instead of <code>--local</code> for your account.
               </p>
-              <div className="code-block">
-                <Copy value={codexSetup} />
-                <pre>{codexSetup}</pre>
-              </div>
+              <Installer command="reify install --agent codex --local" />
               <p className="note">
                 We tested Codex CLI 0.177.4 with a local deterministic provider.
                 The December 12 download requires the manual setup above.

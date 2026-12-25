@@ -13,18 +13,15 @@ const tiers = {
     label: "Profile match",
     description: (
       <>
-        Reify v0.2.10 checks 25 embedded profiles with 39 read operations. The
-        earlier paper reports a {reifyMetrics.profileMount.value} mount.
-        Matching and mounting make no network requests. Tool calls still use the
-        upstream API.
+        Reify v0.2.10 checks 25 embedded profiles with 39 read operations.
+        The profile defines the request plan and schema. Matching and mounting
+        make no network requests. Tool calls still use the upstream API.
       </>
     ),
     result: "Reify mounts the matching profile.",
-    detail:
-      "The profile already defines the request plan and its schema. Reify can skip live discovery for this task.",
     checks: ["Match found", "Not needed", "Not needed"],
     value: reifyMetrics.profileMount.value,
-    measurement: "Paper profile mount time",
+    measurement: "Profile mount time in the paper",
   },
   hydration: {
     title: "Embedded data",
@@ -34,15 +31,13 @@ const tiers = {
         If no profile matches, Reify checks the HTML for{" "}
         <code>__NEXT_DATA__</code>, <code>__remixContext</code>,{" "}
         <code>__NUXT_DATA__</code>, or <code>__next_f</code>. It infers Draft
-        2020-12 JSON Schemas. The earlier paper reports 14.8 ms for this path.
+        2020-12 JSON Schemas without starting a browser.
       </>
     ),
     result: "Reify compiles the page's embedded data.",
-    detail:
-      "No profile matches, but the HTML contains usable hydration state. Reify infers a typed interface without starting a browser.",
     checks: ["No match", "State found", "Not needed"],
     value: "14.8 ms",
-    measurement: "Paper SSR path time",
+    measurement: "SSR path time in the paper",
   },
   network: {
     title: "Network capture",
@@ -55,8 +50,6 @@ const tiers = {
       </>
     ),
     result: "Reify compiles captured network requests.",
-    detail:
-      "The HTTP path cannot resolve the task. A browser probe captures structured requests and responses for schema inference.",
     checks: ["No match", "No usable state", "Traffic captured"],
     value: "CDP",
     measurement: "Live Chromium capture",
@@ -68,7 +61,6 @@ const tiers = {
     label: string;
     description: ReactNode;
     result: string;
-    detail: string;
     checks: string[];
     value: string;
     measurement: string;
@@ -120,7 +112,6 @@ export function DiscoveryExplorer() {
                 <span className="discovery-title">{tiers[tier].title}</span>
               </button>
             </h3>
-            <p>{tiers[tier].description}</p>
           </li>
         ))}
       </ol>
@@ -140,9 +131,9 @@ export function DiscoveryExplorer() {
         aria-live="polite"
         aria-atomic="true"
       >
-        <div key={selected} className="discovery-result-copy">
+        <div className="discovery-result-copy">
           <h3>{current.result}</h3>
-          <p>{current.detail}</p>
+          <p>{current.description}</p>
         </div>
         <div className="discovery-measurement">
           <strong>{current.value}</strong>

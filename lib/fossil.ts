@@ -38,18 +38,18 @@ void main() {
   if(pass==2){
     float k=float(j);
     float u=noise1(k+1.), v=noise1(.56*k+4.), w=noise1(.832*k+17.);
-    bool stone=j<24;
+    bool stone=j<34;
     float a=(stone?k*2.4:k*.0167)+turn.x*.7+scan*.35;
-    float jitter=stone?.265:pow(u,2.)*.34;
-    float r=1.205+.037*sin(3.*a+.23*turn.x)+jitter*(v-.5)+.025*cos(w*13.);
+    float jitter=stone?.285:pow(u,2.)*.31;
+    float r=1.145+.042*sin(3.*a+.23*turn.x)+jitter*(v-.5)+.025*cos(w*13.);
     vec3 p=vec3(r*cos(a),r*sin(a),jitter*(w-.5));
-    p.yz=rotate(1.12+turn.y*.27)*p.yz;
-    p.xy=rotate(-.553+turn.x*.097)*p.xy;
+    p.yz=rotate(1.17+turn.y*.27)*p.yz;
+    p.xy=rotate(-.523+turn.x*.097)*p.xy;
     normal=vec3(0.,0.,1.);
     weight=stone?1.:(.4+.55*w)*(1.-u*.71);
     uvw=vec3(stone?1.:0.,0.,0.);
     float d=noise1(k*.815+5.);
-    gl_PointSize=stone?size*(5.+19.*pow(v,4.)):max(1.,size*(1.2+1.49*v+pow(d,40.)*3.));
+    gl_PointSize=stone?size*(4.+33.*pow(v,5.)):max(1.,size*(1.5+1.69*v+pow(d,33.)*3.6));
     point=p;
     gl_Position=vec4(p.x*.776,-p.y*.776,-p.z*.45,1.-p.z*.062);
     weight*=1.-smoothstep(.915,1.,max(abs(gl_Position.x),abs(gl_Position.y))/gl_Position.w);
@@ -113,7 +113,7 @@ void main(){
       color=vec4(c+.37*pow(1.-n.z,2.),weight*(1.-smoothstep(.4,.5,d)));
       return;
     }
-    vec3 tint=point.z<0.?vec3(.06,.21,.85):vec3(.12,.37,1.);
+    vec3 tint=point.z<0.?vec3(.06,.21,.85):mix(vec3(.12,.37,1.),vec3(1.),smoothstep(.56,.86,point.z)*smoothstep(-.35,.32,point.x));
     color=vec4(tint,weight*(1.-smoothstep(.24,.5,d)));
     return;
   }
@@ -138,20 +138,20 @@ void main(){
   float cavity=smoothstep(-1.,.15,cos(v));
   float occlusion=(.46+.54*cavity)*(.79+.21*smoothstep(.0,.85,r));
   float lumen=.26+.315*light+.20*ribs+.27*n.z;
-  float etch=.04*grooves+.025*trace+.10*grain+.068*flake;
+  float etch=.026*grooves+.017*trace+.069*grain+.042*flake;
   lumen=(lumen+etch)*occlusion;
-  vec3 ink=vec3(.018,.044,.206);
-  vec3 blue=vec3(.039,.222,.77);
-  vec3 pearl=vec3(.91,.965,1.);
+  vec3 ink=vec3(.007,.018,.105);
+  vec3 blue=vec3(.026,.19,.735);
+  vec3 pearl=vec3(.90,.949,1.);
   vec3 c=mix(ink,blue,smoothstep(.06,.54,lumen));
-  c=mix(c,pearl,smoothstep(.355,.93,lumen));
+  c=mix(c,pearl,smoothstep(.371,.98,lumen));
   float shine=max(0.,dot(n,normalize(vec3(-.46,-.42,.77))));
   float bounce=max(0.,dot(n,normalize(vec3(.83,.5,.22))));
   vec3 reflection=reflect(vec3(0.,0.,-1.),n);
   float strip=1.-smoothstep(.04,.29,abs(reflection.x+.35*reflection.y-.48));
-  c+=vec3(.71,.88,1.)*(pow(shine,30.)*.59+pow(bounce,8.)*.43+strip*.42*smoothstep(-.55,.91,reflection.y))*occlusion;
-  c+=vec3(.19,.37,.64)*pow(1.-abs(n.z),3.);
-  c+=.043*grain;
+  c+=vec3(.97,.93,1.)*(pow(shine,30.)*.59+pow(bounce,8.)*.43+strip*.42*smoothstep(-.55,.91,reflection.y))*occlusion;
+  c+=vec3(.12,.25,.49)*pow(1.-abs(n.z),3.);
+  c+=.045*grain;
   if(n.z<0.) c=mix(ink*.62,c,.39+.46*exp(a*4.));
   float lip=1.-smoothstep(.0,.014,-a);
   c=mix(c,pearl,.72*lip);
@@ -206,7 +206,7 @@ export function createShell(canvas: HTMLCanvasElement) {
         gl.depthMask(true);
       }
       gl.uniform1i(pass, 2);
-      gl.drawArrays(gl.POINTS, 0, 4200);
+      gl.drawArrays(gl.POINTS, 0, 7200);
     },
     destroy() {
       gl.deleteProgram(program);

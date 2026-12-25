@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import type { Publication } from "@/lib/research";
+import { PaperCover } from "./paper-cover";
 import { Sculpture } from "./sculpture";
 
 export type ResearchEntry = Omit<
@@ -46,16 +47,12 @@ function PaperRow({ paper }: { paper: ResearchEntry }) {
         prefetch={false}
         tabIndex={-1}
         aria-hidden="true"
-        className={`cover${paper.article ? "" : " system-cover"}`}
+        className="publication-cover"
       >
-        <img
-          alt=""
-          loading="lazy"
-          width="1200"
-          height="720"
-          src={
-            paper.article ? paper.href + "/cover.webp" : `/${paper.slug}.webp`
-          }
+        <PaperCover
+          slug={paper.slug}
+          name={paper.name}
+          artwork={paper.article ? paper.href + "/cover.webp" : undefined}
         />
       </Link>
       <div className="publication-info">
@@ -181,7 +178,7 @@ export function Research({ papers }: { papers: ResearchEntry[] }) {
             <span className="sr-only">Search publications</span>
             <input
               type="search"
-              placeholder="Search by paper, topic or author"
+              placeholder="Search papers and authors"
               value={query}
               onChange={(event) => updateFilters({ query: event.target.value })}
             />

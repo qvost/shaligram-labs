@@ -48,12 +48,24 @@ export function Shell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <a className="contact-link" href="#contact">
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            aria-hidden="true"
+          >
+            <rect x="1.75" y="3.75" width="16.5" height="12.5" rx="2.5" />
+            <path d="m2.5 5 6.3 5.3a1.85 1.85 0 0 0 2.4 0L17.5 5" />
+          </svg>
           Contact
         </a>
       </header>
       <main id="main">{children}</main>
       <footer id="contact">
-        <div className="footer-top">
+        <div className="page-width footer-top">
           <div className="footer-credit">
             <span className="muted">Designed &amp; built by</span>
             <a
@@ -101,13 +113,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </li>
           </ul>
         </div>
-        <Link className="footer-logo" href="/" aria-label="Shaligram Labs home">
-          <LabMark />
-        </Link>
-        <div className="footer-bottom">
+        <div className="page-width footer-bottom">
           <span>© {new Date().getFullYear()} Shaligram Labs</span>
           <a href="https://github.com/qvost/shaligram-labs">Source on GitHub</a>
         </div>
+        <Link
+          className="footer-logo"
+          href="/"
+          aria-label="Shaligram Labs home"
+          prefetch={false}
+        >
+          Shaligram <em>Labs</em>
+          <img
+            src="/shaligram-stones.webp"
+            loading="lazy"
+            width="2200"
+            height="630"
+            alt=""
+          />
+        </Link>
       </footer>
       <LabCursor key={path} />
     </>

@@ -124,10 +124,16 @@ export function Home() {
               language models and build open tools for the web.
             </p>
             <div className="actions">
-              <a className="button" href="#selected-research">
+              <Link
+                className="button"
+                href="#selected-research"
+                prefetch={false}
+              >
                 Explore research <Arrow />
-              </a>
-              <a href="#projects">Our projects</a>
+              </Link>
+              <Link href="#projects" prefetch={false}>
+                Our projects
+              </Link>
             </div>
           </div>
           <Fossil />

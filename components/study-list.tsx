@@ -32,20 +32,24 @@ export function StudyList({ children }: { children: ReactNode }) {
 
     const origin: StudyFocus | null | undefined = history.state?.studyFocus;
     // History state can survive a reload. Only restore within the same document.
-    if (
-      origin?.timeOrigin === performance.timeOrigin &&
-      document.activeElement === document.body
-    ) {
-      // The heading and Read article share a URL.
-      const selector = origin.heading ? ".study-link" : ".link-pair a";
-      const links = studies.querySelectorAll<HTMLAnchorElement>(selector);
-      Array.from(links)
-        .find((link) => link.href === origin.href)
-        ?.focus({ preventScroll: true });
+    let frame: number | undefined;
+    if (origin?.timeOrigin === performance.timeOrigin) {
+      // Back to a fragment can clear focus as the browser restores the scroll.
+      frame = requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return;
+        const selector = origin.heading ? ".study-link" : ".link-pair a";
+        const links = studies.querySelectorAll<HTMLAnchorElement>(selector);
+        Array.from(links)
+          .find((link) => link.href === origin.href)
+          ?.focus({ preventScroll: true });
+      });
     }
 
     document.addEventListener("click", rememberLink, true);
-    return () => document.removeEventListener("click", rememberLink, true);
+    return () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      document.removeEventListener("click", rememberLink, true);
+    };
   }, []);
 
   return (

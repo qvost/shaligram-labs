@@ -1,4 +1,5 @@
 import { Research, type ResearchEntry } from "@/components/research";
+import { articleTitle as scoreQuestion, study as scores } from "@/lib/pass-at-16";
 import { publications, publicationPath } from "@/lib/research";
 import { labMetadata } from "@/lib/seo";
 import { uncede } from "@/lib/uncede";
@@ -16,7 +17,7 @@ const entries: ResearchEntry[] = [
     name: paper.name,
     slug: paper.slug,
     title: paper.title,
-    archiveTitle: paper.archiveTitle,
+    archiveTitle: paper.slug === scores.slug ? scoreQuestion : paper.archiveTitle,
     category: paper.category,
     author: paper.byline ?? paper.author,
     summary: paper.summary,

@@ -112,7 +112,6 @@ export function Opening() {
             <label>
               Chance of scoring{" "}
               <select
-                aria-label="Score out of 100"
                 value={score}
                 onChange={(e) => setScore(e.target.value)}
               >

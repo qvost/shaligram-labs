@@ -9,6 +9,7 @@ import {
 import { labMetadata, pageMetadata, siteUrl } from "@/lib/seo";
 import { Benchmarks } from "@/components/benchmarks";
 import { Copy } from "@/components/copy";
+import { PaperCover } from "@/components/paper-cover";
 import { PaperNavigation } from "@/components/paper-navigation";
 import { BookingTrace, TradeoffCurve } from "@/components/research-figures";
 import { LatencyBench } from "@/components/latency-bench";
@@ -173,74 +174,87 @@ export default async function Page({
           {!paper.preprintDate && <em>{paper.name}: </em>}
           {paper.title}
         </h1>
+        <Link
+          className="publication-cover"
+          href={paper.article ?? paper.system ?? paper.pdf}
+          prefetch={false}
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          <PaperCover
+            name={paper.name}
+            slug={paper.slug}
+            artwork={
+              paper.article ? publicationPath(paper) + "/cover.webp" : undefined
+            }
+          />
+        </Link>
         <div className="paper-meta">
-          <div>
-            <strong>{paper.byline ?? paper.author}</strong>
-            <span>
-              {paper.preprintDate
-                ? "Unreviewed preprint"
-                : "Shaligram Labs, Kathmandu"}
-            </span>
-            <time dateTime={paper.updated}>
-              {paper.preprintDate ??
-                `Updated ${new Date(paper.updated).toLocaleDateString("en-US", {
-                  dateStyle: "long",
-                  timeZone: "UTC",
-                })}`}
-            </time>
-            {paper.resources
-              .filter(
-                ({ previousEdition, href }) =>
-                  previousEdition && href.endsWith(".pdf"),
-              )
-              .map(({ href, label }) => (
-                <a key={href} href={href} className="text-link">
-                  {label}
-                </a>
-              ))}
-          </div>
-          <div className="paper-resources">
-            {paper.article && (
-              <Link className="button" href={paper.article}>
-                Interactive article
-              </Link>
-            )}
-            <a
-              className={paper.article ? "text-link" : "button"}
-              href={paper.pdf}
-              download={paper.slug + ".pdf"}
-            >
-              Download PDF
-            </a>
-            {paper.resources
-              .filter(
-                ({ href, previousEdition }) =>
-                  !previousEdition && /\.(tex|zip|csv)$/.test(href),
-              )
-              .map((resource) => (
-                <a
-                  className="text-link"
-                  href={resource.href}
-                  key={resource.href}
-                  download
-                >
-                  {resource.label}
-                </a>
-              ))}
-            {paper.source && (
-              <a className="text-link" href={paper.source}>
-                Source code
+          <strong>{paper.byline ?? paper.author}</strong>
+          <span>
+            {paper.preprintDate
+              ? "Unreviewed preprint"
+              : "Shaligram Labs, Kathmandu"}
+          </span>
+          <time dateTime={paper.updated}>
+            {paper.preprintDate ??
+              `Updated ${new Date(paper.updated).toLocaleDateString("en-US", {
+                dateStyle: "long",
+                timeZone: "UTC",
+              })}`}
+          </time>
+          {paper.resources
+            .filter(
+              ({ previousEdition, href }) =>
+                previousEdition && href.endsWith(".pdf"),
+            )
+            .map(({ href, label }) => (
+              <a key={href} href={href} className="text-link">
+                {label}
               </a>
-            )}
-            {paper.system && (
-              <Link className="text-link" href={paper.system}>
-                Use {paper.name}
-              </Link>
-            )}
-            <a className="text-link" href="#citation">
-              Cite this paper
+            ))}
+        </div>
+        <div className="paper-resources">
+          {paper.article && (
+            <Link className="button" href={paper.article}>
+              Interactive article
+            </Link>
+          )}
+          <a
+            className={paper.article ? "text-link" : "button"}
+            href={paper.pdf}
+            download={paper.slug + ".pdf"}
+          >
+            Download PDF
+          </a>
+          {paper.resources
+            .filter(
+              ({ href, previousEdition }) =>
+                !previousEdition && /\.(tex|zip|csv)$/.test(href),
+            )
+            .map((resource) => (
+              <a
+                className="text-link"
+                href={resource.href}
+                key={resource.href}
+                download
+              >
+                {resource.label}
+              </a>
+            ))}
+          {paper.source && (
+            <a className="text-link" href={paper.source}>
+              Source code
             </a>
-          </div>
+          )}
+          {paper.system && (
+            <Link className="text-link" href={paper.system}>
+              Use {paper.name}
+            </Link>
+          )}
+          <a className="text-link" href="#citation">
+            Cite this paper
+          </a>
         </div>
         {paper.metrics.length > 0 && (
           <div className="paper-metrics">

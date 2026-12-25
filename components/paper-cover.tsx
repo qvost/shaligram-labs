@@ -22,6 +22,7 @@ function tilt(event: PointerEvent<HTMLDivElement>) {
   const y = (event.clientY - rect.top) / rect.height - 0.5;
   cover.style.setProperty("--tilt-x", String(-y * 24) + "deg");
   cover.style.setProperty("--tilt-y", String(x * 30) + "deg");
+  cover.style.setProperty("--reflection", String(x * 95) + "%");
 }
 
 export function PaperCover({ slug, name, artwork }: CoverProps) {

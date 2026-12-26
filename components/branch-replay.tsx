@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import replay from "@/app/research/mc-ucb/article/replay.json";
+import { RiverLight } from "./river-light";
+import styles from "./river-light.module.css";
 
 const count = new Intl.NumberFormat("en-US");
 export const rules = [
@@ -20,13 +22,15 @@ const channels = {
 export function BranchMap({
   rule,
   step,
+  onSelect,
 }: {
   rule: keyof typeof replay;
   step: number;
+  onSelect?: (step: number) => void;
 }) {
   const mistakes = replay[rule].slice(1, end);
   return (
-    <div className="branch-map" aria-hidden="true">
+    <div className="branch-map" aria-hidden={onSelect ? undefined : true}>
       <img
         src="/branch-river.webp"
         width="1560"
@@ -34,21 +38,33 @@ export function BranchMap({
         loading="lazy"
         alt=""
       />
+      {onSelect && <RiverLight />}
       <span>Direct</span>
       <span>Detour</span>
-      {mistakes.map(({ missed }, index) => (
+      {mistakes.map(({ missed, episode }, index) => (
         <i
           key={index}
+          aria-hidden={index >= step}
           style={{
             left: 21.2 + 6.4 * index + "%",
             top:
-              channels[missed === "direct" ? "direct" : "detour"][index] +
-              "%",
+              channels[missed === "direct" ? "direct" : "detour"][index] + "%",
             opacity: Number(index < step),
           }}
           data-current={index + 1 === step}
+          className={onSelect && index < step ? styles.marker : undefined}
+          data-route={missed}
         >
           {index + 1}
+          {onSelect && index < step && (
+            <button
+              type="button"
+              tabIndex={-1}
+              data-episode={"Episode " + count.format(episode)}
+              aria-label={`Go to mistake ${index + 1} on the ${missed} route, episode ${count.format(episode)}`}
+              onClick={() => onSelect(index + 1)}
+            />
+          )}
         </i>
       ))}
     </div>
@@ -92,7 +108,7 @@ export function BranchReplay() {
           </button>
         ))}
       </div>
-      <BranchMap rule={rule} step={step} />
+      <BranchMap rule={rule} step={step} onSelect={setStep} />
       <div className="branch-progress">
         <label htmlFor="home-replay">{episode}</label>
         <button onClick={() => setStep(step === end ? 1 : end)}>
@@ -102,6 +118,7 @@ export function BranchReplay() {
       <input
         type="range"
         id="home-replay"
+        className={styles.scrubber}
         min={0}
         max={end}
         value={step}

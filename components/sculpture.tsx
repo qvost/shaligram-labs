@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createSculpture, type Shape } from "@/lib/sculpture";
+import { watchModel } from "./pointer-field";
 
 export function Sculpture({ shape }: { shape: Shape }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -17,7 +18,9 @@ export function Sculpture({ shape }: { shape: Shape }) {
     let x = 0,
       y = 0,
       toX = 0,
-      toY = 0;
+      toY = 0,
+      light = 0,
+      toLight = 0;
 
     const stop = () => {
       listeners.abort();
@@ -30,7 +33,7 @@ export function Sculpture({ shape }: { shape: Shape }) {
       const bounds = canvas.getBoundingClientRect();
       // A scroll can move the sculpture away while it is returning to rest.
       if (bounds.bottom <= 0 || bounds.top >= innerHeight || reduced.matches) {
-        previous = x = y = toX = toY = 0;
+        previous = x = y = toX = toY = light = toLight = 0;
         delete canvas.dataset.painted;
         return;
       }
@@ -38,9 +41,12 @@ export function Sculpture({ shape }: { shape: Shape }) {
       const amount = 1 - Math.exp(-delta / 72);
       x += (toX - x) * amount;
       y += (toY - y) * amount;
-      const settled = Math.abs(toX - x) + Math.abs(toY - y) < 0.001;
+      light += (toLight - light) * amount;
+      const settled =
+        Math.abs(toX - x) + Math.abs(toY - y) + Math.abs(toLight - light) <
+        0.001;
       previous = settled ? 0 : time;
-      if (settled && !toX && !toY) {
+      if (settled && !toX && !toY && !toLight) {
         delete canvas.dataset.painted;
         return;
       }
@@ -55,20 +61,43 @@ export function Sculpture({ shape }: { shape: Shape }) {
       }
       renderer ??= createSculpture(canvas, shape);
       if (!renderer) return stop();
-      renderer.paint(x, y);
+      renderer.paint(x, y, light);
       if (!canvas.hasAttribute("data-painted")) canvas.dataset.painted = "";
       if (!settled) frame = requestAnimationFrame(paint);
     };
-    const move = (event?: PointerEvent) => {
-      if (event && (reduced.matches || !event.isPrimary)) return;
-      toX = event ? (event.offsetX / canvas.clientWidth - 0.5) * 0.86 : 0;
-      toY = event ? (0.5 - event.offsetY / canvas.clientHeight) * 0.38 : 0;
-      if (!frame) frame = requestAnimationFrame(paint);
+    const aim = (u: number, v: number, strength: number, speed = 0) => {
+      toX = u * strength * 0.43;
+      toY = -v * strength * 0.19;
+      toLight = strength * (1 + 0.45 * speed);
+      if (!frame && (toLight || renderer)) frame = requestAnimationFrame(paint);
     };
-    const reset = () => move();
-    // A tap or the start of a scroll alone should not create a WebGL context.
-    canvas.addEventListener("pointermove", move, { signal });
-    canvas.addEventListener("pointerleave", reset, { signal });
+    const reset = () => aim(0, 0, 0);
+    watchModel(canvas, aim, signal);
+    // Direct touch or pen motion stays local to the canvas.
+    canvas.addEventListener(
+      "pointermove",
+      (event) => {
+        if (
+          event.pointerType === "mouse" ||
+          reduced.matches ||
+          !event.isPrimary
+        )
+          return;
+        aim(
+          (2 * event.offsetX) / canvas.clientWidth - 1,
+          (2 * event.offsetY) / canvas.clientHeight - 1,
+          1,
+        );
+      },
+      { signal },
+    );
+    canvas.addEventListener(
+      "pointerleave",
+      (event) => {
+        if (event.pointerType !== "mouse") reset();
+      },
+      { signal },
+    );
     canvas.addEventListener("pointercancel", reset, { signal });
     canvas.addEventListener("webglcontextlost", stop, { signal });
     reduced.addEventListener("change", reset, { signal });

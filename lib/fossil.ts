@@ -5,6 +5,7 @@ import { createProgram } from "./webgl";
 const vertex = `#version 300 es
 precision highp float;
 uniform vec2 turn;
+uniform vec4 lamp;
 uniform float split, scan, size, section;
 uniform highp int pass;
 out vec3 normal;
@@ -60,6 +61,10 @@ void main() {
     vec3 p=vec3(r*cos(a),r*sin(a),jitter*(w-.5)+.082*strand*sin(a*3.+turn.x));
     p.yz=rotate(1.17+turn.y*.27)*p.yz;
     p.xy=rotate(-.523+turn.x*.097)*p.xy;
+    // The lighter grains move farther than the stones when the pointer passes.
+    vec2 offset=p.xy*.776/(1.-p.z*.062)-lamp.xy;
+    float wake=lamp.z*exp(-dot(offset,offset)*7.);
+    p.xy+=wake*(stone?.25:.68)*(offset+vec2(-offset.y,offset.x)*lamp.w);
     normal=vec3(0.,0.,1.);
     weight=stone?1.:(.5+.43*w)*(1.-u*.71);
     uvw=vec3(stone?1.:0.,0.,0.);
@@ -125,7 +130,8 @@ in vec3 uvw;
 in vec3 point;
 in float weight;
 in vec2 chamber;
-uniform float scan;
+uniform float scan, resolution;
+uniform vec4 lamp;
 uniform highp int pass;
 out vec4 color;
 float hash(vec2 p) { vec3 c=fract(vec3(p.xyx)*.1031); c+=dot(c,c.yzx+33.33);return fract((c.x+c.y)*c.z); }
@@ -151,6 +157,13 @@ vec3 calcite(vec3 n, float f, float v, float a) {
   body=mix(body,silver,.6*(1.-smoothstep(.002,.014,abs(band-.079))));
   return mix(silver*(.89+.18*key+.13*grain),body,smoothstep(.026,.055,band));
 }
+vec3 glint(vec3 n){
+  if(lamp.z==0.) return vec3(0.);
+  vec2 delta=vec2(1.,-1.)*(gl_FragCoord.xy*(2./resolution)-1.)-lamp.xy;
+  float falloff=lamp.z*exp(-dot(delta,delta)*mix(13.,5.,lamp.w));
+  float reflection=max(0.,dot(n,normalize(vec3(-delta,.34))));
+  return vec3(.27,.73,1.)*falloff*(.17+.76*pow(reflection,10.));
+}
 void main(){
   if(pass==2){
     float d=length(gl_PointCoord-.5);
@@ -161,7 +174,7 @@ void main(){
       float l=max(0.,dot(n,normalize(vec3(-.7,-.9,.6))));
       vec3 c=mix(vec3(.025,.065,.4),vec3(.16,.44,1.),l);
       c+=pow(max(0.,dot(n,normalize(vec3(-.4,-.5,.8)))),12.);
-      color=vec4(c+.37*pow(1.-n.z,2.),weight*(1.-smoothstep(.4,.5,d)));
+      color=vec4(c+glint(n)+.37*pow(1.-n.z,2.),weight*(1.-smoothstep(.4,.5,d)));
       return;
     }
     vec3 tint=point.z<0.?vec3(.06,.21,.85):mix(vec3(.12,.37,1.),vec3(1.),smoothstep(.56,.86,point.z)*smoothstep(-.35,.32,point.x));
@@ -176,13 +189,14 @@ void main(){
   if(pass==1) {
     float d=length(gl_PointCoord-.5);
     float alpha=weight*reveal*(1.-smoothstep(.28,.5,d));
-    color=vec4(mix(vec3(.01,.045,.35),vec3(.11,.4,1.),light*.5+.45),alpha);
+    color=vec4(mix(vec3(.01,.045,.35),vec3(.11,.4,1.),light*.5+.45)+glint(n),alpha);
     return;
   }
   if(reveal>.998) discard;
   vec3 face=cross(dFdy(point),dFdx(point));
   if (chamber.y>=.999) {
-    color=vec4(calcite(normalize(face),chamber.x,v,a),1.-reveal);
+    vec3 wall=normalize(face);
+    color=vec4(calcite(wall,chamber.x,v,a)+glint(wall),1.-reveal);
     return;
   }
   float phase=a*32.-1.23*cos(v)-1.31*cos(v*2.)+.4*sin(8.*a+cos(v))+.081*cos(a*15.-v*6.);
@@ -220,13 +234,15 @@ void main(){
   if (chamber.y>0.) {
     c=mix(c,calcite(normalize(face),chamber.x,v,a),chamber.y);
   }
-  color=vec4(c,1.-reveal);
+  color=vec4(c+glint(n),1.-reveal);
 }`;
 
 export function createShell(canvas: HTMLCanvasElement) {
   const renderer = createProgram(canvas, vertex, fragment);
   if (!renderer) return;
   const { gl, program } = renderer;
+  const viewport = gl.getUniformLocation(program, "resolution");
+  const lamp = gl.getUniformLocation(program, "lamp");
   const turn = gl.getUniformLocation(program, "turn");
   const split = gl.getUniformLocation(program, "split");
   const scan = gl.getUniformLocation(program, "scan");
@@ -246,6 +262,7 @@ export function createShell(canvas: HTMLCanvasElement) {
       points: number,
       cutaway: number,
       moving: boolean,
+      light: Float32Array,
       slow = false,
     ) {
       // Supersample the fine ribs, but cap the cost of a drag or mode change.
@@ -259,6 +276,8 @@ export function createShell(canvas: HTMLCanvasElement) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(turn, x, y);
+      gl.uniform4fv(lamp, light);
+      gl.uniform1f(viewport, resolution);
       gl.uniform1f(split, layers);
       gl.uniform1f(scan, points);
       gl.uniform1f(section, cutaway);

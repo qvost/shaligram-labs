@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createShell } from "@/lib/fossil";
+import { watchModel } from "./pointer-field";
 import styles from "./fossil.module.css";
 
 const views = ["Shell", "Cutaway", "Segments", "Points"] as const;
@@ -41,6 +42,9 @@ export function Fossil() {
     let pitch = tilt;
     let hoverX = 0;
     let hoverY = 0;
+    const lamp = new Float32Array(4);
+    let power = 0;
+    let speed = 0;
     let split = 0;
     let scan = 0;
     let section = 0;
@@ -83,8 +87,12 @@ export function Fossil() {
       split = follow(split, layers, 80);
       scan = follow(scan, points, 84);
       section = scrubbing ? cutaway : follow(section, cutaway, 82);
+      lamp[2] = follow(lamp[2], power, 60);
+      lamp[3] = follow(lamp[3], speed, 85);
       deferred = false;
       const moving =
+        Math.abs(lamp[2] - power) > 0.001 ||
+        Math.abs(lamp[3] - speed) > 0.001 ||
         (scrubbing && !reduced.matches) ||
         yaw !== targetX ||
         pitch !== targetY ||
@@ -99,6 +107,7 @@ export function Fossil() {
         scan,
         section,
         moving || !!drag,
+        lamp,
         slow,
       );
       if (!canvas.hasAttribute("data-painted")) canvas.dataset.painted = "";
@@ -122,7 +131,7 @@ export function Fossil() {
     const turn = (next: number, vertical = initialTilt) => {
       angle = Math.max(-180, Math.min(180, next));
       tilt = Math.max(-0.38, Math.min(0.38, vertical));
-      hoverX = hoverY = 0;
+      hoverX = hoverY = power = speed = 0;
       setTurned(angle !== opening || tilt !== initialTilt);
       canvas.setAttribute("aria-valuenow", String(Math.round(angle)));
       redraw();
@@ -164,7 +173,7 @@ export function Fossil() {
     reduced.addEventListener(
       "change",
       () => {
-        hoverX = hoverY = 0;
+        hoverX = hoverY = power = speed = 0;
         redraw();
       },
       { signal },
@@ -206,22 +215,25 @@ export function Fossil() {
             drag.angle + (dx * 250) / canvas.clientWidth,
             drag.tilt + dy / canvas.clientHeight,
           );
-        } else if (event.pointerType === "mouse" && !reduced.matches) {
-          hoverX = (event.offsetX / canvas.clientWidth - 0.5) * 12;
-          hoverY = (event.offsetY / canvas.clientHeight - 0.5) * 0.17;
-          redraw();
         }
       },
       { signal },
     );
-    canvas.addEventListener(
-      "pointerleave",
-      () => {
-        if (!hoverX && !hoverY) return;
-        hoverX = hoverY = 0;
+    watchModel(
+      canvas,
+      (x, y, strength, intensity) => {
+        if (drag || reduced.matches) return;
+        if (strength) {
+          lamp[0] = x;
+          lamp[1] = y;
+        }
+        power = strength;
+        speed = intensity;
+        hoverX = x * 6 * strength;
+        hoverY = y * 0.085 * strength;
         redraw();
       },
-      { signal },
+      signal,
     );
     const alternate = () => (Math.abs(angle - opening) < 12 ? -48 : opening);
     canvas.addEventListener(

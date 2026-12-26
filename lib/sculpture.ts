@@ -83,6 +83,7 @@ void main() {
 const fragment = `
 in vec3 normal;
 in vec3 position;
+uniform vec3 lamp;
 in vec2 uv;
 out vec4 color;
 float hash(vec2 p) { vec3 c=fract(vec3(p.xyx)*.1031); c+=dot(c,c.yzx+33.33);return fract((c.x+c.y)*c.z); }
@@ -109,6 +110,9 @@ void main(){
   c+=.56*(1.-smoothstep(.023,.21,stripe))*(.18+.72*facing);
   c+=.44*smoothstep(.23,.67,r.y)*smoothstep(.98,1.,r.y);
   c+=.45*pow(max(0.,dot(n,normalize(vec3(-.37,.54,.8)))),33.);
+  vec2 delta=position.xy-lamp.xy;
+  float sweep=exp(-dot(delta,delta)*3.)*lamp.z;
+  c+=vec3(.31,.71,1.)*sweep*(.15+.65*pow(max(0.,r.z),6.));
   c+=.09*(hash(gl_FragCoord.xy)-.5);
   color=vec4(c,1.);
 }`;
@@ -121,12 +125,14 @@ const int shape = ${shapes[shape]};`;
   const renderer = createProgram(canvas, header + vertex, header + fragment);
   if (!renderer) return;
   const { gl, program } = renderer;
+  const lamp = gl.getUniformLocation(program, "lamp");
   const turn = gl.getUniformLocation(program, "turn");
   return {
-    paint(x: number, y: number) {
+    paint(x: number, y: number, light = 0) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(turn, x, y);
+      gl.uniform3f(lamp, x * 3.3, y * 5.26, light);
       if (shape === "archive" || shape === "emend") {
         // Each disk connects adjacent cross sections, from center to center.
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 64 * 16, 33);

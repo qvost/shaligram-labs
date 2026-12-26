@@ -1,0 +1,76 @@
+.figure {
+  width: min(100%, max(390px, 61svh), 660px);
+  justify-self: center;
+  text-align: center;
+  user-select: none;
+}
+.piece {
+  position: relative;
+  aspect-ratio: 1;
+}
+.piece img {
+  width: 100%;
+}
+.piece canvas {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  border-radius: 12%;
+}
+.piece canvas[data-active] {
+  display: block;
+}
+.piece canvas:active {
+  cursor: grabbing;
+}
+.piece:has(canvas[data-active]) img {
+  opacity: 0;
+}
+.figure figcaption {
+  position: relative;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 570;
+}
+.figure :global(.views) {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: 5px;
+  background: var(--surface);
+}
+.figure :global(.views) button {
+  transition: none;
+}
+.hint {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  min-height: 20px;
+  color: var(--muted);
+}
+.hint span:last-child,
+.figure:has(canvas:focus-visible) .hint span:first-child {
+  display: none;
+}
+.figure:has(canvas:focus-visible) .hint span:last-child {
+  display: inline;
+}
+@media (max-width: 740px) {
+  .figure {
+    width: min(100%, 380px);
+  }
+  .piece {
+    width: min(100%, 78vw, 42svh);
+    margin: auto;
+  }
+  .figure :global(.views) button {
+    min-height: 44px;
+    padding-inline: clamp(8px, 3.2vw, 15px);
+  }
+}

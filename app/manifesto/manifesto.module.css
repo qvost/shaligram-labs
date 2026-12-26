@@ -1,0 +1,162 @@
+.hero {
+  display: grid;
+  grid-template-columns: 53% 47%;
+  align-items: center;
+  padding-block: clamp(12px, 2vw, 36px) var(--space);
+}
+.hero > div {
+  container-type: inline-size;
+}
+.hero h1 {
+  font-size: clamp(62px, 8.55vw, 142px);
+}
+.hero p {
+  margin-top: 24px;
+  max-width: 36ch;
+}
+.hero nav {
+  column-gap: clamp(16px, 1.8vw, 28px);
+}
+.story h2 {
+  font-size: clamp(44px, 4.85vw, 78px);
+  margin-bottom: 24px;
+}
+.demo,
+.method {
+  display: grid;
+  grid-template-columns: 34% 59%;
+  gap: 36px 7%;
+}
+.demo :global(.manifesto-contract) {
+  margin: 0;
+}
+.demo :global(.contract-presets) button {
+  transition: none;
+}
+.demo :global(.contract-workbench) {
+  grid-template-columns: 40% 55%;
+  column-gap: 5%;
+}
+.demo :global(.contract-output) {
+  padding: clamp(18px, 1.9vw, 30px);
+  color: white;
+  background:
+    linear-gradient(130deg, #061754f5 10%, #143aaed9 64%, #043bbf77),
+    url("/reify-wave.webp") center / cover,
+    #071a65;
+}
+.demo :global(.contract-status) {
+  color: #affff1;
+  font-weight: 640;
+  font-size: 16px;
+}
+.demo [data-valid="false"] :global(.contract-status) {
+  color: #ffdeb8;
+}
+.demo pre {
+  font-size: clamp(13px, 1.05vw, 16px);
+  line-height: 1.6;
+  min-height: 11.2em;
+}
+.demo pre:focus-visible {
+  outline-color: white;
+}
+.evidence {
+  margin-block: var(--space);
+  padding-block: var(--space);
+  background: linear-gradient(120deg, #eff5ff, #f7faff);
+}
+.evidence h3 {
+  margin-top: clamp(36px, 4.4vw, 72px);
+}
+.evidence :global(.metric-strip) {
+  margin-top: 32px;
+}
+.evidence :global(.note) {
+  margin-top: 0;
+}
+.name {
+  text-align: center;
+  padding-bottom: clamp(182px, 21vw, 440px);
+  background: url("/kali-gandaki.webp") center bottom / max(100%, 860px) auto
+    no-repeat;
+  margin-bottom: calc(-1 * var(--space));
+}
+.name p {
+  margin-inline: auto;
+  max-width: 58ch;
+}
+.name a {
+  margin-top: 28px;
+}
+@media (max-width: 1120px) {
+  .demo,
+  .method {
+    grid-template-columns: 100%;
+  }
+  .demo > div:first-child,
+  .method {
+    display: grid;
+    grid-template-columns: 35% 59%;
+    gap: 0 6%;
+  }
+  .demo h2 {
+    grid-row: span 2;
+  }
+  .demo {
+    row-gap: 54px;
+  }
+  .demo :global(.contract-workbench) {
+    grid-template-columns: 43% 52%;
+  }
+}
+@media (max-width: 740px) {
+  .hero {
+    grid-template-columns: 100%;
+    gap: 28px;
+    padding-top: 38px;
+  }
+  .hero h1 {
+    font-size: clamp(51px, 15vw, 88px);
+  }
+  .hero p {
+    margin-top: 16px;
+  }
+  .hero nav {
+    margin-top: 20px;
+    gap: 12px 18px;
+  }
+  .demo > div:first-child,
+  .method,
+  .demo :global(.contract-workbench) {
+    grid-template-columns: 100%;
+  }
+  .demo {
+    row-gap: 34px;
+  }
+  .story h2 {
+    margin-bottom: 16px;
+  }
+  .name {
+    background-position: left bottom;
+  }
+}
+@container (max-width: 460px) {
+  .hero nav {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+  }
+  .hero nav :global(.button) {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+@media (max-width: 510px) {
+  .hero nav :global(.button) {
+    width: 100%;
+  }
+  .hero nav {
+    display: flex;
+    justify-content: center;
+  }
+}

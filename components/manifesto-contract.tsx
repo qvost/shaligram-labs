@@ -47,9 +47,10 @@ export function ManifestoContract() {
         Enter a query and a result limit from 1 to 30. The examples show what
         happens when an argument is missing or out of range.
       </p>
-      <div className="contract-presets" aria-label="Example calls">
+      <div className="contract-presets" role="group" aria-label="Example calls">
         <button
           type="button"
+          aria-pressed={query === "web agents" && limit === "5"}
           onClick={() => {
             setQuery("web agents");
             setLimit("5");
@@ -59,6 +60,7 @@ export function ManifestoContract() {
         </button>
         <button
           type="button"
+          aria-pressed={query === "" && limit === "5"}
           onClick={() => {
             setQuery("");
             setLimit("5");
@@ -68,6 +70,7 @@ export function ManifestoContract() {
         </button>
         <button
           type="button"
+          aria-pressed={query === "web agents" && limit === "100"}
           onClick={() => {
             setQuery("web agents");
             setLimit("100");

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LabCursor } from "./lab-cursor";
+import { RiverWordmark } from "./river-wordmark";
 import { LabMark } from "./lab-mark";
 import { uncede } from "@/lib/uncede";
 
@@ -66,18 +67,22 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <main id="main">{children}</main>
       <footer id="contact">
         <div className="page-width footer-top">
-          <div className="footer-credit">
-            <span className="muted">Designed &amp; built by</span>
-            <a
-              className="footer-author"
-              href="https://github.com/qvost"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              qvost<span>Siddid Pandey</span>
+          <div className="footer-contact">
+            <a className="footer-email" href="mailto:qvostwon@gmail.com">
+              qvostwon<em>@gmail.com</em>
             </a>
-            <span className="muted">Kathmandu, Nepal</span>
+            <span>
+              <LabMark />
+              Kathmandu, Nepal
+            </span>
           </div>
+          <nav aria-label="Footer">
+            {navigation.map(([name, href]) => (
+              <Link key={href} href={href} prefetch={false}>
+                {name}
+              </Link>
+            ))}
+          </nav>
           <ul className="footer-connections" aria-label="Connect with qvost">
             <li>
               <a
@@ -107,31 +112,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </a>
             </li>
             <li>
-              <a href="mailto:qvostwon@gmail.com">
-                Email <span>qvostwon@gmail.com</span>
+              <a href="https://github.com/qvost/shaligram-labs">
+                Source on GitHub
               </a>
             </li>
           </ul>
         </div>
         <div className="page-width footer-bottom">
           <span>© {new Date().getFullYear()} Shaligram Labs</span>
-          <a href="https://github.com/qvost/shaligram-labs">Source on GitHub</a>
+          <span>
+            Designed &amp; built by{" "}
+            <a
+              href="https://github.com/qvost"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Siddid Pandey
+            </a>
+          </span>
         </div>
-        <Link
-          className="footer-logo"
-          href="/"
-          aria-label="Shaligram Labs home"
-          prefetch={false}
-        >
-          Shaligram <em>Labs</em>
-          <img
-            src="/shaligram-stones.webp"
-            loading="lazy"
-            width="2200"
-            height="630"
-            alt=""
-          />
-        </Link>
+        <RiverWordmark />
       </footer>
       <LabCursor key={path} />
     </>
